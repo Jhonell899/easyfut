@@ -291,8 +291,9 @@ function Resumen({ datos, horario, irA }: { datos: DatosCancha; horario: Horario
           [
             datos.pagos.yape && `Yape ${datos.pagos.yape}`,
             datos.pagos.plin && `Plin ${datos.pagos.plin}`,
-            (datos.pagos.cuenta || datos.pagos.cci) && datos.pagos.banco,
+            (datos.pagos.cuenta || datos.pagos.cci) && `${datos.pagos.banco}${datos.pagos.deposito ? " (transferencia o depósito)" : ""}`,
             datos.pagos.qr && "QR",
+            datos.pagos.efectivo && "Efectivo en la cancha",
           ]
             .filter(Boolean)
             .join(" · ") + (datos.pagos.titular ? ` — ${datos.pagos.titular}` : ""),

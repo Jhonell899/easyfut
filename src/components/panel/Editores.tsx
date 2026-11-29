@@ -561,8 +561,8 @@ export function EditorPagos({ datos, cambiar }: EditorProps) {
   return (
     <div className="flex flex-col gap-4">
       <p className="rounded-xl bg-[#EDE9FE] p-3 text-sm text-[#6D28D9]">
-        El cliente tiene <strong>10 minutos</strong> para pagarte y avisarte por WhatsApp; si no, el horario se
-        libera. Cuando avise que pagó, confírmalo desde tu panel lo antes posible.
+        El cliente tiene <strong>10 minutos</strong> para pagarte (o avisarte que pagará en efectivo) y avisarte por
+        WhatsApp; si no, el horario se libera. Cuando avise, confírmalo desde tu panel lo antes posible.
       </p>
 
       <div className="grid grid-cols-2 gap-3">
@@ -621,8 +621,28 @@ export function EditorPagos({ datos, cambiar }: EditorProps) {
         <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => subirQr(e.target.files?.[0])} />
       </div>
 
-      <details className="rounded-xl border border-[#E3E3E3] p-3" open={!!(p.cuenta || p.cci)}>
-        <summary className="cursor-pointer text-sm font-bold">Transferencia bancaria (opcional)</summary>
+      <div className="flex flex-col gap-2">
+        <Etiqueta>Otras formas de pago</Etiqueta>
+        <OpcionPago
+          icono="💵"
+          titulo="Efectivo en la cancha"
+          detalle="El cliente separa el horario y te paga al llegar."
+          activa={!!p.efectivo}
+          alternar={() => poner({ efectivo: p.efectivo ? "" : "si" })}
+        />
+        <OpcionPago
+          icono="🏦"
+          titulo="Depósito en cuenta"
+          detalle="En agente o ventanilla de tu banco. Escribe tu número de cuenta abajo."
+          activa={!!p.deposito}
+          alternar={() => poner({ deposito: p.deposito ? "" : "si" })}
+        />
+      </div>
+
+      <details className="rounded-xl border border-[#E3E3E3] p-3" open={!!(p.cuenta || p.cci || p.deposito)}>
+        <summary className="cursor-pointer text-sm font-bold">
+          Cuenta bancaria: transferencia{p.deposito ? " o depósito" : ""} (opcional)
+        </summary>
         <div className="mt-3 flex flex-col gap-3">
           <label className="flex flex-col gap-1.5">
             <Etiqueta>Banco</Etiqueta>
@@ -649,6 +669,49 @@ export function EditorPagos({ datos, cambiar }: EditorProps) {
 
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     </div>
+  );
+}
+
+/** Interruptor con icono para aceptar (o no) una forma de pago. */
+function OpcionPago({
+  icono,
+  titulo,
+  detalle,
+  activa,
+  alternar,
+}: {
+  icono: string;
+  titulo: string;
+  detalle: string;
+  activa: boolean;
+  alternar: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={activa}
+      onClick={alternar}
+      className={`flex items-center gap-3 rounded-xl border-2 p-3 text-left transition-colors ${
+        activa ? "border-[#6D28D9] bg-[#F5F3FF]" : "border-[#E3E3E3] bg-white hover:border-[#C4B5FD]"
+      }`}
+    >
+      <span className="text-2xl" aria-hidden="true">
+        {icono}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold">{titulo}</span>
+        <span className="block text-xs text-[#5A5A5A]">{detalle}</span>
+      </span>
+      <span
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${activa ? "bg-[#6D28D9]" : "bg-[#D4D4D4]"}`}
+        aria-hidden="true"
+      >
+        <span
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${activa ? "left-[22px]" : "left-0.5"}`}
+        />
+      </span>
+    </button>
   );
 }
 

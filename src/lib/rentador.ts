@@ -10,9 +10,23 @@ export type Pagos = {
   cuenta: string;
   cci: string;
   qr: string;
+  /** "si" = acepta efectivo: el cliente paga al llegar a la cancha */
+  efectivo: string;
+  /** "si" = acepta depósitos en su cuenta (agente o ventanilla del banco) */
+  deposito: string;
 };
 
-export const PAGOS_VACIOS: Pagos = { yape: "", plin: "", titular: "", banco: "BCP", cuenta: "", cci: "", qr: "" };
+export const PAGOS_VACIOS: Pagos = {
+  yape: "",
+  plin: "",
+  titular: "",
+  banco: "BCP",
+  cuenta: "",
+  cci: "",
+  qr: "",
+  efectivo: "",
+  deposito: "",
+};
 
 export const BANCOS = ["BCP", "Interbank", "BBVA", "Scotiabank", "BanBif", "Banco de la Nación", "Caja Arequipa", "Caja Huancayo", "Otro"];
 
@@ -29,6 +43,8 @@ export function pagosParaGuardar(p: Pagos) {
   const r: Partial<Pagos> = {};
   for (const [k, v] of Object.entries(p) as [keyof Pagos, string][]) if (v.trim()) r[k] = v.trim();
   if (!r.cuenta && !r.cci) delete r.banco;
+  // Los depósitos van a la cuenta: sin número de cuenta no hay depósito
+  if (!r.cuenta) delete r.deposito;
   return r;
 }
 
@@ -36,7 +52,9 @@ export function validarPagos(p: Pagos): string | null {
   const cel = (x: string) => /^9\d{8}$/.test(x.replace(/\D/g, ""));
   if (p.yape && !cel(p.yape)) return "El número de Yape debe tener 9 dígitos y empezar con 9.";
   if (p.plin && !cel(p.plin)) return "El número de Plin debe tener 9 dígitos y empezar con 9.";
-  if (!p.yape && !p.plin && !p.cuenta && !p.cci && !p.qr) return "Agrega al menos un medio de pago (Yape, Plin o cuenta).";
+  if (p.deposito && !p.cuenta) return "Para recibir depósitos, escribe tu número de cuenta.";
+  if (!p.yape && !p.plin && !p.cuenta && !p.cci && !p.qr && !p.efectivo)
+    return "Agrega al menos un medio de pago (Yape, Plin, cuenta o efectivo).";
   if ((p.yape || p.plin || p.cuenta || p.cci) && p.titular.trim().length < 3)
     return "Escribe el nombre del titular: así el cliente sabe que paga a la persona correcta.";
   return null;

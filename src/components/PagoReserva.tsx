@@ -22,7 +22,7 @@ type Props = {
   pagosCambiadoEn?: string | null;
 };
 
-type Medio = { clave: string; titulo: string; dato: string; detalle?: string };
+type Medio = { clave: string; titulo: string; dato: string; detalle?: string; sinCopiar?: boolean };
 
 function mmss(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -42,13 +42,21 @@ export default function PagoReserva(p: Props) {
   // El cliente debe confirmar que el nombre que le muestra Yape/Plin coincide
   const [nombreVerificado, setNombreVerificado] = useState(false);
 
+  const conDeposito = !!pagos.deposito && !!pagos.cuenta;
   const medios: Medio[] = [
     pagos.yape && { clave: "Yape", titulo: "Yape", dato: pagos.yape },
     pagos.plin && { clave: "Plin", titulo: "Plin", dato: pagos.plin },
-    pagos.cuenta && { clave: "Transferencia", titulo: `Cuenta ${pagos.banco}`, dato: pagos.cuenta },
+    pagos.cuenta && {
+      clave: conDeposito ? "transferencia o depósito" : "Transferencia",
+      titulo: `Cuenta ${pagos.banco}${conDeposito ? " · transferencia o depósito" : ""}`,
+      dato: pagos.cuenta,
+    },
     pagos.cci && { clave: "Transferencia", titulo: "CCI", dato: pagos.cci },
+    // Efectivo: no hay nada que copiar, se paga al llegar a la cancha
+    pagos.efectivo && { clave: "Efectivo", titulo: "Efectivo en la cancha", dato: "Pagas al llegar", sinCopiar: true },
   ].filter(Boolean) as Medio[];
   const [medio, setMedio] = useState(medios[0]?.clave ?? "");
+  const enEfectivo = medio === "Efectivo";
 
   const avisado = !!p.pagoAvisadoEn;
   const restante = p.expiraEn && ahora !== null ? new Date(p.expiraEn).getTime() - ahora : null;
@@ -106,7 +114,9 @@ export default function PagoReserva(p: Props) {
   const mensaje = [
     `Hola${p.duenoNombre ? ` ${p.duenoNombre.split(" ")[0]}` : ""}, soy ${p.nombreCliente ?? "un cliente"}.`,
     `Reservé ${p.canchaNombre} el ${p.cuando}.`,
-    `Código: ${p.codigo}. Ya te pagué ${soles(p.monto)}${medio ? ` por ${medio}` : ""}.`,
+    enEfectivo
+      ? `Código: ${p.codigo}. Te pagaré ${soles(p.monto)} en efectivo al llegar.`
+      : `Código: ${p.codigo}. Ya te pagué ${soles(p.monto)}${medio ? ` por ${medio}` : ""}.`,
     `Confírmala aquí: ${origen}/panel/c/${p.canchaId}`,
   ].join("\n");
   const whatsapp = celularDueno ? `https://wa.me/51${celularDueno}?text=${encodeURIComponent(mensaje)}` : null;
@@ -148,11 +158,24 @@ export default function PagoReserva(p: Props) {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#18A058] opacity-75" />
             <span className="relative inline-flex h-3 w-3 rounded-full bg-[#18A058]" />
           </span>
-          <p className="font-bold">Tu horario está separado. Esperando que el dueño confirme tu pago.</p>
+          <p className="font-bold">
+            {enEfectivo
+              ? "Tu horario está separado. Esperando que el dueño confirme tu reserva."
+              : "Tu horario está separado. Esperando que el dueño confirme tu pago."}
+          </p>
         </div>
         <p className="text-[#4C1D95]">
-          Ya no se cae: queda reservado hasta que {p.duenoNombre?.split(" ")[0] ?? "el dueño"} revise su{" "}
-          {medio || "cuenta"} y lo confirme. Esta página se actualiza sola.
+          {enEfectivo ? (
+            <>
+              Pagarás {soles(p.monto)} en efectivo al llegar a la cancha. Lleva el monto exacto. Esta página se actualiza
+              sola.
+            </>
+          ) : (
+            <>
+              Ya no se cae: queda reservado hasta que {p.duenoNombre?.split(" ")[0] ?? "el dueño"} revise su{" "}
+              {medio || "cuenta"} y lo confirme. Esta página se actualiza sola.
+            </>
+          )}
         </p>
         {whatsapp && (
           <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="self-start font-bold underline-offset-2 hover:underline">
@@ -176,12 +199,12 @@ export default function PagoReserva(p: Props) {
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-[#E3E3E3] bg-white p-4">
       <div className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
-        <span className="text-sm">Paga y avisa antes de</span>
+        <span className="text-sm">{enEfectivo ? "Avisa al dueño antes de" : "Paga y avisa antes de"}</span>
         <span className="font-mono text-xl font-bold tabular-nums">{restante !== null ? mmss(restante) : "--:--"}</span>
       </div>
 
       <div>
-        <p className="text-sm text-[#5A5A5A]">Paga exactamente</p>
+        <p className="text-sm text-[#5A5A5A]">{enEfectivo ? "Pagarás al llegar a la cancha" : "Paga exactamente"}</p>
         <button type="button" onClick={() => copiar(String(p.monto))} className="text-3xl font-extrabold text-[#1B1B1B]">
           {soles(p.monto)}
         </button>
@@ -195,8 +218,8 @@ export default function PagoReserva(p: Props) {
         </p>
       )}
 
-      {/* Verificación del titular: evita pagar a un número equivocado */}
-      {pagos.titular && (
+      {/* Verificación del titular: evita pagar a un número equivocado (no aplica al efectivo) */}
+      {pagos.titular && !enEfectivo && (
         <div className="flex flex-col gap-2 rounded-xl border-2 border-[#6D28D9] bg-[#F5F3FF] p-3">
           <p className="text-xs font-bold uppercase tracking-wide text-[#6D28D9]">Paga solo si el nombre coincide</p>
           <p className="text-xl font-extrabold leading-tight text-[#14231D]">{pagos.titular}</p>
@@ -207,7 +230,7 @@ export default function PagoReserva(p: Props) {
         </div>
       )}
 
-      {pagos.qr && (
+      {pagos.qr && !enEfectivo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={pagos.qr} alt="QR para pagar" className="mx-auto h-56 w-56 rounded-xl border border-[#E3E3E3] object-contain" />
       )}
@@ -215,7 +238,15 @@ export default function PagoReserva(p: Props) {
       {/* Referencia única: el dueño la busca en su app para conciliar el pago */}
       <div className="flex items-center justify-between gap-3 rounded-xl bg-[#0A3D2E] px-3 py-2.5 text-white">
         <span className="text-sm leading-tight">
-          Escribe este código en el <strong>mensaje</strong> del Yape o Plin
+          {enEfectivo ? (
+            <>
+              Muestra este <strong>código</strong> al llegar a la cancha
+            </>
+          ) : (
+            <>
+              Escribe este código en el <strong>mensaje</strong> del Yape, Plin o depósito
+            </>
+          )}
         </span>
         <button
           type="button"
@@ -234,7 +265,7 @@ export default function PagoReserva(p: Props) {
                 type="button"
                 onClick={() => {
                   setMedio(m.clave);
-                  copiar(m.dato);
+                  if (!m.sinCopiar) copiar(m.dato);
                 }}
                 className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 px-3 py-2.5 text-left ${
                   medio === m.clave ? "border-[#6D28D9] bg-[#F5F3FF]" : "border-[#E3E3E3]"
@@ -242,9 +273,13 @@ export default function PagoReserva(p: Props) {
               >
                 <span>
                   <span className="block text-xs text-[#5A5A5A]">{m.titulo}</span>
-                  <span className="font-mono text-base font-bold tracking-wide">{m.dato}</span>
+                  <span className={m.sinCopiar ? "text-base font-bold" : "font-mono text-base font-bold tracking-wide"}>
+                    {m.dato}
+                  </span>
                 </span>
-                <span className="text-xs font-bold text-[#6D28D9]">{copiado === m.dato ? "¡Copiado!" : "Copiar"}</span>
+                <span className="text-xs font-bold text-[#6D28D9]">
+                  {m.sinCopiar ? (medio === m.clave ? "✓ Elegido" : "Elegir") : copiado === m.dato ? "¡Copiado!" : "Copiar"}
+                </span>
               </button>
             </li>
           ))}
@@ -257,7 +292,7 @@ export default function PagoReserva(p: Props) {
         )
       )}
 
-      {pagos.titular && (
+      {pagos.titular && !enEfectivo && (
         <label className="flex items-start gap-3 rounded-xl bg-[#F7F8F7] p-3 text-sm">
           <input
             type="checkbox"
@@ -274,16 +309,22 @@ export default function PagoReserva(p: Props) {
       <button
         type="button"
         onClick={yaPague}
-        disabled={avisando || (!!pagos.titular && !nombreVerificado)}
+        disabled={avisando || (!!pagos.titular && !nombreVerificado && !enEfectivo)}
         className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 font-bold text-white disabled:opacity-60"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" />
         </svg>
-        {avisando ? "Avisando…" : "Ya pagué · Avisar al dueño por WhatsApp"}
+        {avisando
+          ? "Avisando…"
+          : enEfectivo
+            ? "Pagaré en efectivo · Avisar al dueño por WhatsApp"
+            : "Ya pagué · Avisar al dueño por WhatsApp"}
       </button>
       <p className="text-center text-xs text-[#5A5A5A]">
-        Al avisar, tu horario queda separado hasta que el dueño confirme el pago.
+        {enEfectivo
+          ? "Al avisar, tu horario queda separado hasta que el dueño confirme tu reserva. Lleva el monto exacto."
+          : "Al avisar, tu horario queda separado hasta que el dueño confirme el pago."}
       </p>
 
       {error && (
