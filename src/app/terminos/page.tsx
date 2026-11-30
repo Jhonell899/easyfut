@@ -1,15 +1,15 @@
 import PaginaLegal, { type Seccion } from "@/components/PaginaLegal";
+import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Términos y condiciones" };
 
-// BORRADOR: describe cómo funciona hoy la app. Antes de lanzar, completa los datos
-// marcados con [COMPLETAR] y hazlo revisar por un abogado.
+// Describe las condiciones del servicio de la plataforma.
 const SECCIONES: Seccion[] = [
   {
     titulo: "Qué es EasyFut",
     parrafos: [
       "EasyFut es una plataforma que conecta a jugadores con dueños de canchas deportivas (\"rentadores\") para reservar horarios. EasyFut no es dueña de las canchas ni presta el servicio de alquiler: ese servicio lo presta cada rentador.",
-      "Responsable de la plataforma: Jhonell Jhonny Huamani Llallico, RUC 10607895045. Contacto: easyfutinquiries@gmail.com.",
+      `Responsable de la plataforma: ${EMPRESA.responsable}, RUC ${EMPRESA.ruc}. Contacto: ${EMPRESA.contactoEmail}.`,
     ],
   },
   {
@@ -55,7 +55,7 @@ const SECCIONES: Seccion[] = [
     titulo: "Cambios y contacto",
     parrafos: [
       "Podemos actualizar estos términos; la fecha de arriba indica la última versión. Si sigues usando EasyFut después de un cambio, se entiende que lo aceptas.",
-      "Consultas y reclamos: easyfutinquiries@gmail.com.",
+      `Consultas y reclamos: ${EMPRESA.contactoEmail}.`,
     ],
   },
 ];

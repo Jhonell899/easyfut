@@ -1,13 +1,13 @@
 import PaginaLegal, { type Seccion } from "@/components/PaginaLegal";
+import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Política de privacidad" };
 
-// BORRADOR basado en los datos que la app realmente guarda. Antes de lanzar, completa
-// los [COMPLETAR] y revísalo con un abogado (Ley 29733 de Protección de Datos Personales).
+// Basado en los datos que la app realmente guarda (Ley 29733 de Protección de Datos Personales).
 const SECCIONES: Seccion[] = [
   {
     titulo: "Quién es responsable de tus datos",
-    parrafos: ["Jhonell Jhonny Huamani Llallico, RUC 10607895045. Contacto: easyfutinquiries@gmail.com."],
+    parrafos: [`${EMPRESA.responsable}, RUC ${EMPRESA.ruc}. Contacto: ${EMPRESA.contactoEmail}.`],
   },
   {
     titulo: "Qué datos guardamos",
@@ -44,7 +44,7 @@ const SECCIONES: Seccion[] = [
   {
     titulo: "Tus derechos",
     parrafos: [
-      "Puedes pedir acceso, corrección o eliminación de tus datos, u oponerte a su uso, escribiendo a easyfutinquiries@gmail.com. Responderemos dentro de los plazos de la Ley 29733.",
+      `Puedes pedir acceso, corrección o eliminación de tus datos, u oponerte a su uso, escribiendo a ${EMPRESA.contactoEmail}. Responderemos dentro de los plazos de la Ley 29733.`,
     ],
   },
 ];

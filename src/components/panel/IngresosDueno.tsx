@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { diaSemana, fmtFecha, hoyLima, inicioDia, soles, sumarDias } from "@/lib/horario";
 
-type Fila = { monto: number; inicio: string };
+type Fila = { monto: number; inicio: string; estado: string };
 
-/** Ingresos confirmados del dueño: hoy, esta semana y este mes, con una barra por día. */
+/** Ingresos confirmados y analítica rápida del dueño: hoy, semana, mes, hora punta y ticket promedio. */
 export default function IngresosDueno({ duenoId }: { duenoId: string }) {
   const [filas, setFilas] = useState<Fila[] | null>(null);
 
@@ -18,9 +18,9 @@ export default function IngresosDueno({ duenoId }: { duenoId: string }) {
   useEffect(() => {
     supabaseNavegador()
       ?.from("reservas")
-      .select("monto, inicio, canchas!inner(dueno_id)")
+      .select("monto, inicio, estado, canchas!inner(dueno_id)")
       .eq("canchas.dueno_id", duenoId)
-      .eq("estado", "confirmada")
+      .in("estado", ["confirmada", "cancelada", "expirada"])
       .gte("inicio", inicioDia(desde).toISOString())
       .lt("inicio", inicioDia(sumarDias(hoy, 1)).toISOString())
       .then(({ data }) => setFilas((data ?? []) as unknown as Fila[]));
@@ -28,9 +28,10 @@ export default function IngresosDueno({ duenoId }: { duenoId: string }) {
 
   if (!filas) return <div className="h-28 animate-pulse rounded-2xl bg-white" />;
 
-  const entre = (a: string, b: string) => {
+  const confirmadas = filas.filter((f) => f.estado === "confirmada");
+  const entre = (lista: Fila[], a: string, b: string) => {
     const [ini, fin] = [inicioDia(a).getTime(), inicioDia(b).getTime()];
-    return filas.filter((f) => {
+    return lista.filter((f) => {
       const t = new Date(f.inicio).getTime();
       return t >= ini && t < fin;
     });
@@ -40,10 +41,21 @@ export default function IngresosDueno({ duenoId }: { duenoId: string }) {
 
   const semana = Array.from({ length: 7 }, (_, i) => {
     const d = sumarDias(lunes, i);
-    return { d, total: d <= hoy ? suma(entre(d, sumarDias(d, 1))) : 0, futuro: d > hoy };
+    return { d, total: d <= hoy ? suma(entre(confirmadas, d, sumarDias(d, 1))) : 0, futuro: d > hoy };
   });
   const maximo = Math.max(1, ...semana.map((x) => x.total));
-  const delMes = entre(inicioMes, manana);
+  const delMes = entre(confirmadas, inicioMes, manana);
+  const todasMes = entre(filas, inicioMes, manana);
+
+  // Hora punta y ticket promedio del mes
+  const ticketPromedio = delMes.length > 0 ? suma(delMes) / delMes.length : 0;
+  const tasaConfirmacion = todasMes.length > 0 ? Math.round((delMes.length / todasMes.length) * 100) : null;
+  const porHora = new Map<string, number>();
+  for (const f of delMes) {
+    const h = fmtFecha(f.inicio, { hour: "2-digit", hour12: false });
+    porHora.set(h, (porHora.get(h) ?? 0) + 1);
+  }
+  const horaPunta = [...porHora.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
@@ -55,10 +67,18 @@ export default function IngresosDueno({ duenoId }: { duenoId: string }) {
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-center">
-        <Cifra valor={soles(suma(entre(hoy, manana)))} texto="Hoy" />
-        <Cifra valor={soles(suma(entre(lunes, manana)))} texto="Esta semana" />
+        <Cifra valor={soles(suma(entre(confirmadas, hoy, manana)))} texto="Hoy" />
+        <Cifra valor={soles(suma(entre(confirmadas, lunes, manana)))} texto="Esta semana" />
         <Cifra valor={soles(suma(delMes))} texto={`Este mes · ${delMes.length} reserva${delMes.length === 1 ? "" : "s"}`} />
       </div>
+
+      {delMes.length > 0 && (
+        <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2 text-center">
+          <Cifra valor={soles(Math.round(ticketPromedio))} texto="Ticket promedio" />
+          <Cifra valor={horaPunta ? `${horaPunta}:00` : "—"} texto="Hora más pedida" />
+          <Cifra valor={tasaConfirmacion !== null ? `${tasaConfirmacion}%` : "—"} texto="Tasa de éxito" />
+        </div>
+      )}
 
       {/* Barras de lunes a domingo */}
       <div className="flex h-20 items-end gap-1.5" role="img" aria-label="Ingresos por día de esta semana">

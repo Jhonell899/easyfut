@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
 import { fmtFecha, soles } from "@/lib/horario";
+import { pitarAviso } from "@/lib/audio";
 
 type Pendiente = {
   id: string;
@@ -25,21 +26,6 @@ const mmss = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
-
-/** Pitido corto para avisar al dueño (sin archivos de audio). */
-function pitar() {
-  try {
-    const ctx = new AudioContext();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.frequency.value = 880;
-    g.gain.setValueAtTime(0.15, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + 0.5);
-  } catch {}
-}
 
 /**
  * Reservas que esperan al dueño, en vivo: aparecen al instante cuando un
@@ -72,7 +58,7 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
     if (avisados.current) {
       const recien = nuevas.filter((r) => r.pago_avisado_en && !avisados.current!.has(r.id));
       if (recien.length) {
-        pitar();
+        pitarAviso();
         if (typeof Notification !== "undefined" && Notification.permission === "granted") {
           for (const r of recien)
             new Notification("💸 Pago por confirmar", {
@@ -129,16 +115,22 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
   const visibles = lista.filter(
     (r) => r.pago_avisado_en || (ahora !== null && r.expira_en && new Date(r.expira_en).getTime() > ahora)
   );
+  const conAvisoCount = visibles.filter((r) => r.pago_avisado_en).length;
 
   return (
     <section className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-bold">
           <span className="relative flex h-2.5 w-2.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#18A058] opacity-75" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#18A058]" />
           </span>
           Por confirmar
+          {visibles.length > 0 && (
+            <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-xs font-extrabold text-[#6D28D9]">
+              {conAvisoCount > 0 ? `${conAvisoCount} con aviso` : visibles.length}
+            </span>
+          )}
         </h2>
         {permiso === "default" && (
           <button
@@ -179,9 +171,21 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
                     <p className="text-[#5A5A5A] first-letter:uppercase">
                       {fmtFecha(r.inicio, { weekday: "short", day: "numeric", month: "short" })} · {hora(r.inicio)}–{hora(r.fin)}
                     </p>
-                    <Link href={`/panel/c/${r.canchas?.id}`} className="text-xs text-[#8A968F] hover:underline">
-                      {r.canchas?.nombre} · #{r.codigo}
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/panel/c/${r.canchas?.id}`} className="text-xs text-[#8A968F] hover:underline">
+                        {r.canchas?.nombre} · #{r.codigo}
+                      </Link>
+                      {r.celular_cliente && (
+                        <a
+                          href={`https://wa.me/51${r.celular_cliente.replace(/\D/g, "").slice(-9)}?text=${encodeURIComponent(`Hola ${r.nombre_cliente ?? ""}, sobre tu reserva #${r.codigo} en ${r.canchas?.nombre ?? "la cancha"}...`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full bg-[#DCF5EA] px-2 py-0.5 text-[11px] font-bold text-[#0F7A55] hover:bg-[#c6eedc]"
+                        >
+                          WhatsApp
+                        </a>
+                      )}
+                    </div>
                     <InsigniaHistorial h={r.celular_cliente ? historial[r.celular_cliente] : undefined} />
                   </div>
                   {pago ? (

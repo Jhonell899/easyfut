@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { pagosDe } from "@/lib/rentador";
 import { soles } from "@/lib/horario";
+import { pitarAviso } from "@/lib/audio";
 
 type Props = {
   codigo: string;
@@ -56,10 +57,32 @@ export default function PagoReserva(p: Props) {
     pagos.efectivo && { clave: "Efectivo", titulo: "Efectivo en la cancha", dato: "Pagas al llegar", sinCopiar: true },
   ].filter(Boolean) as Medio[];
   const [medio, setMedio] = useState(medios[0]?.clave ?? "");
+  const [operacion, setOperacion] = useState("");
+  const [permisoNotif, setPermisoNotif] = useState<NotificationPermission | "no">("default");
   const enEfectivo = medio === "Efectivo";
 
   const avisado = !!p.pagoAvisadoEn;
   const restante = p.expiraEn && ahora !== null ? new Date(p.expiraEn).getTime() - ahora : null;
+
+  // Recuperar medio y operación guardados en este navegador para esta reserva
+  useEffect(() => {
+    try {
+      const guardado = localStorage.getItem(`easyfut:pago:${p.codigo}`);
+      if (guardado) {
+        const parsed = JSON.parse(guardado) as { medio?: string; operacion?: string };
+        if (parsed.medio && medios.some((m) => m.clave === parsed.medio)) setMedio(parsed.medio);
+        if (parsed.operacion) setOperacion(parsed.operacion);
+      }
+    } catch {}
+    setPermisoNotif(typeof Notification === "undefined" ? "no" : Notification.permission);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.codigo]);
+
+  function guardarSeleccion(nuevoMedio: string, nuevaOp: string) {
+    try {
+      localStorage.setItem(`easyfut:pago:${p.codigo}`, JSON.stringify({ medio: nuevoMedio, operacion: nuevaOp }));
+    } catch {}
+  }
 
   // Reloj y actualización del estado en tiempo real (cuando el dueño confirme)
   useEffect(() => {
@@ -80,7 +103,25 @@ export default function PagoReserva(p: Props) {
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "reservas", filter: `codigo=eq.${p.codigo}` },
-        () => router.refresh()
+        (cambio) => {
+          const nuevoEstado = (cambio.new as { estado?: string } | null)?.estado;
+          if (nuevoEstado === "confirmada" || nuevoEstado === "cancelada") {
+            pitarAviso(nuevoEstado === "confirmada" ? 987 : 440);
+            if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+              new Notification(
+                nuevoEstado === "confirmada" ? "⚽ ¡Reserva confirmada!" : "Reserva cancelada",
+                {
+                  body:
+                    nuevoEstado === "confirmada"
+                      ? `${p.canchaNombre} confirmó tu pago (${p.cuando}).`
+                      : `El dueño indicó que no recibió el pago de ${p.canchaNombre}.`,
+                  tag: `reserva-${p.codigo}`,
+                }
+              );
+            }
+          }
+          router.refresh();
+        }
       )
       .subscribe();
 
@@ -94,7 +135,7 @@ export default function PagoReserva(p: Props) {
       document.removeEventListener("visibilitychange", alVolver);
       if (canal) supabase?.removeChannel(canal);
     };
-  }, [router, p.codigo]);
+  }, [router, p.codigo, p.canchaNombre, p.cuando]);
 
   useEffect(() => {
     if (restante !== null && restante <= 0 && !avisado) router.refresh();
@@ -110,21 +151,23 @@ export default function PagoReserva(p: Props) {
     return "ayer";
   })();
 
+  const opLimpia = operacion.replace(/[\s-]/g, "").toUpperCase();
   const celularDueno = p.duenoCelular?.replace(/\D/g, "").slice(-9) ?? "";
   const mensaje = [
     `Hola${p.duenoNombre ? ` ${p.duenoNombre.split(" ")[0]}` : ""}, soy ${p.nombreCliente ?? "un cliente"}.`,
     `Reservé ${p.canchaNombre} el ${p.cuando}.`,
     enEfectivo
       ? `Código: ${p.codigo}. Te pagaré ${soles(p.monto)} en efectivo al llegar.`
-      : `Código: ${p.codigo}. Ya te pagué ${soles(p.monto)}${medio ? ` por ${medio}` : ""}.`,
+      : `Código: ${p.codigo}. Ya te pagué ${soles(p.monto)}${medio ? ` por ${medio}` : ""}${opLimpia ? ` (Operación: ${opLimpia})` : ""}.`,
     `Confírmala aquí: ${origen}/panel/c/${p.canchaId}`,
   ].join("\n");
   const whatsapp = celularDueno ? `https://wa.me/51${celularDueno}?text=${encodeURIComponent(mensaje)}` : null;
 
-  async function yaPague() {
+  async function yaPague(abrirWhatsapp = true) {
     if (!supabase) return;
     setAvisando(true);
     setError(null);
+    guardarSeleccion(medio, opLimpia);
     const { error } = await supabase.rpc("avisar_pago", { p_codigo: p.codigo });
     if (error) {
       setAvisando(false);
@@ -136,7 +179,7 @@ export default function PagoReserva(p: Props) {
             : "No pudimos registrar tu aviso. Inténtalo de nuevo."
       );
     }
-    if (whatsapp) window.location.href = whatsapp;
+    if (abrirWhatsapp && whatsapp) window.location.href = whatsapp;
     else router.refresh();
     setAvisando(false);
   }
@@ -173,15 +216,33 @@ export default function PagoReserva(p: Props) {
           ) : (
             <>
               Ya no se cae: queda reservado hasta que {p.duenoNombre?.split(" ")[0] ?? "el dueño"} revise su{" "}
-              {medio || "cuenta"} y lo confirme. Esta página se actualiza sola.
+              {medio || "cuenta"}
+              {opLimpia ? (
+                <>
+                  {" "}
+                  (Op. <strong className="font-mono">{opLimpia}</strong>)
+                </>
+              ) : null}{" "}
+              y lo confirme. Esta página se actualiza sola.
             </>
           )}
         </p>
-        {whatsapp && (
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="self-start font-bold underline-offset-2 hover:underline">
-            Escribirle otra vez por WhatsApp
-          </a>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {whatsapp && (
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-bold underline-offset-2 hover:underline">
+              Escribirle otra vez por WhatsApp
+            </a>
+          )}
+          {permisoNotif === "default" && (
+            <button
+              type="button"
+              onClick={async () => setPermisoNotif(await Notification.requestPermission())}
+              className="rounded-full bg-[#6D28D9] px-3 py-1 text-xs font-bold text-white"
+            >
+              🔔 Avísame cuando confirme
+            </button>
+          )}
+        </div>
       </section>
     );
   }
@@ -292,6 +353,22 @@ export default function PagoReserva(p: Props) {
         )
       )}
 
+      {!enEfectivo && medios.length > 0 && (
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="font-bold text-[#1B1B1B]">
+            N° de operación <span className="font-normal text-[#8A968F]">(opcional, ayuda a confirmar más rápido)</span>
+          </span>
+          <input
+            type="text"
+            value={operacion}
+            onChange={(e) => setOperacion(e.target.value)}
+            placeholder="Ej. 0123456"
+            maxLength={24}
+            className="rounded-xl border border-[#E3E3E3] px-3 py-2 font-mono text-sm outline-none focus:border-[#6D28D9]"
+          />
+        </label>
+      )}
+
       {pagos.titular && !enEfectivo && (
         <label className="flex items-start gap-3 rounded-xl bg-[#F7F8F7] p-3 text-sm">
           <input
@@ -308,7 +385,7 @@ export default function PagoReserva(p: Props) {
 
       <button
         type="button"
-        onClick={yaPague}
+        onClick={() => yaPague(true)}
         disabled={avisando || (!!pagos.titular && !nombreVerificado && !enEfectivo)}
         className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 font-bold text-white disabled:opacity-60"
       >
@@ -321,6 +398,16 @@ export default function PagoReserva(p: Props) {
             ? "Pagaré en efectivo · Avisar al dueño por WhatsApp"
             : "Ya pagué · Avisar al dueño por WhatsApp"}
       </button>
+      {whatsapp && (
+        <button
+          type="button"
+          onClick={() => yaPague(false)}
+          disabled={avisando || (!!pagos.titular && !nombreVerificado && !enEfectivo)}
+          className="text-center text-xs font-semibold text-[#6D28D9] underline-offset-2 hover:underline disabled:opacity-50"
+        >
+          Registrar aviso en la app sin abrir WhatsApp
+        </button>
+      )}
       <p className="text-center text-xs text-[#5A5A5A]">
         {enEfectivo
           ? "Al avisar, tu horario queda separado hasta que el dueño confirme tu reserva. Lleva el monto exacto."

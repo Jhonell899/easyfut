@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import { EMPRESA } from "@/lib/empresa";
 
 const MOTIVOS = [
   { clave: "acoso", texto: "Insultos o acoso" },
@@ -12,7 +13,7 @@ const MOTIVOS = [
 
 const ERRORES: Record<string, string> = {
   ya_reportado: "Ya reportaste este chat. El equipo de EasyFut lo está revisando.",
-  demasiados_reportes: "Enviaste muchos reportes hoy. Inténtalo mañana o escríbenos a easyfutinquiries@gmail.com.",
+  demasiados_reportes: `Enviaste muchos reportes hoy. Inténtalo mañana o escríbenos a ${EMPRESA.contactoEmail}.`,
   sin_permiso: "No participas en este chat.",
   motivo_invalido: "Elige un motivo.",
 };
