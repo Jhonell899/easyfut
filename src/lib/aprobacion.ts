@@ -239,3 +239,57 @@ export async function pedirRecuperacion(
   const error = await mandarEnlaceRecuperacion(supabase, email, destino, solicitud);
   return { correo: email, solicitud, secreto, error };
 }
+
+// ---------------------------------------------------------------------------
+// El enlace sigue en la pestaña que lo pidió (mismo navegador)
+//
+// Al tocar el enlace del correo se abre otra pestaña. Si en este navegador hay una
+// pantalla "Revisa tu correo" esperando, la pestaña del enlace le entrega la sesión y
+// todo continúa ahí (crear la contraseña nueva, entrar). La pestaña del enlace solo avisa.
+
+export const CANAL_ENLACE = "easyfut-enlace";
+
+export type MensajeEnlace = {
+  tipo: "enlace";
+  id: string;
+  /** Correo de la sesión del enlace, en minúsculas */
+  correo: string;
+  motivo: TipoEnlace;
+  solicitud: string | null;
+  access_token: string;
+  refresh_token: string;
+};
+
+/** Pestaña del enlace: entrega la sesión a la pestaña que espera. true si alguna la recibió. */
+export function entregarAPestanaQueEspera(
+  datos: Omit<MensajeEnlace, "tipo" | "id">,
+  esperaMs = 1500
+): Promise<boolean> {
+  if (typeof BroadcastChannel === "undefined") return Promise.resolve(false);
+  return new Promise((resolver) => {
+    const canal = new BroadcastChannel(CANAL_ENLACE);
+    const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+    let temporizador: ReturnType<typeof setTimeout> | undefined = undefined;
+    const fin = (ok: boolean) => {
+      clearTimeout(temporizador);
+      canal.close();
+      resolver(ok);
+    };
+    canal.onmessage = (ev: MessageEvent) => {
+      const r = ev.data as { tipo?: string; id?: string } | null;
+      if (r?.tipo === "recibido" && r.id === id) fin(true);
+    };
+    temporizador = setTimeout(() => fin(false), esperaMs);
+    const mensaje: MensajeEnlace = { ...datos, tipo: "enlace", id };
+    canal.postMessage(mensaje);
+  });
+}
+
+/** Mensaje claro cuando Supabase no acepta la contraseña nueva. */
+export function traducirErrorClave(msg: string): string {
+  if (/should be different|same.*password|different from the old/i.test(msg)) return "Usa una contraseña distinta a la anterior.";
+  if (/pwned|leaked|compromised|breach/i.test(msg)) return "Esa contraseña apareció en filtraciones de datos. Elige otra.";
+  if (/session|jwt|expired|reauth/i.test(msg)) return "El enlace venció. Pide otro desde la app.";
+  if (/weak|at least|characters|password/i.test(msg)) return "La contraseña debe tener al menos 8 caracteres.";
+  return "No pudimos guardar la contraseña. Inténtalo de nuevo.";
+}

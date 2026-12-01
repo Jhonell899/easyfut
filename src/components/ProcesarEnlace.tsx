@@ -2,9 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import { clienteTemporal } from "@/lib/clienteCorreo";
 import { confiarDispositivo } from "@/lib/dispositivo";
-import { borrarEspera, describirNavegador, leerEspera, type EstadoAprobacion } from "@/lib/aprobacion";
+import {
+  borrarEspera,
+  describirNavegador,
+  entregarAPestanaQueEspera,
+  leerEspera,
+  traducirErrorClave,
+  type EstadoAprobacion,
+} from "@/lib/aprobacion";
 import { Aviso, Boton } from "@/components/ui";
 import CampoTexto from "@/components/CampoTexto";
 
@@ -39,19 +48,13 @@ type Pantalla =
   | { tipo: "claveCambiada" }
   | { tipo: "recuperacionAnulada" }
   /** La solicitud ya no sirve (venció, se anuló o ya se usó): no se entra */
-  | { tipo: "inactiva"; mensaje: string; volverA: string; textoVolver: string };
+  | { tipo: "inactiva"; mensaje: string; volverA: string; textoVolver: string }
+  /** Mismo navegador: todo sigue en la pestaña que pidió el enlace */
+  | { tipo: "enOtraPestana"; recuperar: boolean };
 
 function haceCuanto(fecha: string): string {
   const min = Math.max(0, Math.round((Date.now() - new Date(fecha).getTime()) / 60_000));
   return min < 1 ? "hace un momento" : min === 1 ? "hace 1 minuto" : `hace ${min} minutos`;
-}
-
-function traducirClave(msg: string): string {
-  if (/should be different|same.*password|different from the old/i.test(msg)) return "Usa una contraseña distinta a la anterior.";
-  if (/pwned|leaked|compromised|breach/i.test(msg)) return "Esa contraseña apareció en filtraciones de datos. Elige otra.";
-  if (/session|jwt|expired|reauth/i.test(msg)) return "El enlace venció. Pide otro desde la app.";
-  if (/weak|at least|characters|password/i.test(msg)) return "La contraseña debe tener al menos 8 caracteres.";
-  return "No pudimos guardar la contraseña. Inténtalo de nuevo.";
 }
 
 const INACTIVA: Record<string, string> = {
@@ -76,13 +79,15 @@ function DatosSolicitud({ s }: { s: Solicitud }) {
 }
 
 /**
- * Recibe el enlace del correo (#access_token=…&refresh_token=… en la dirección) e inicia la sesión.
+ * Recibe el enlace del correo (#access_token=…&refresh_token=… en la dirección).
  *
+ * La sesión del enlace se abre primero en un cliente SOLO en memoria (las otras pestañas no
+ * la ven) y se guarda en el navegador recién cuando corresponde entrar:
  * · Abierto en el mismo navegador que lo pidió: entra directo y este dispositivo queda de confianza.
  * · Abierto en otro dispositivo (por ejemplo, el celular):
  *   – crear cuenta: avisa que quedó confirmada; la otra pantalla entra sola;
  *   – dispositivo nuevo: pregunta "¿Eres tú?" con el navegador e IP de quien pidió entrar.
- * · Recuperar la cuenta: pide la contraseña nueva; la otra pantalla entra con ella.
+ * · Recuperar la cuenta: nadie entra hasta guardar la contraseña nueva.
  * Cada enlace dura 10 minutos (migración 025).
  */
 export default function ProcesarEnlace() {
@@ -92,11 +97,33 @@ export default function ProcesarEnlace() {
   const [nuevaClave, setNuevaClave] = useState("");
   const [errorClave, setErrorClave] = useState<string | null>(null);
   const hecho = useRef(false);
+  // Sesión del enlace, solo en memoria hasta decidir entrar
+  const temporal = useRef<SupabaseClient | null>(null);
+  const adoptada = useRef(false);
 
   const error = (mensaje: string) => setPantalla({ tipo: "error", mensaje });
 
+  /** Pasa la sesión del enlace al navegador: desde aquí esta y las otras pestañas quedan dentro. */
+  async function adoptarSesion(): Promise<boolean> {
+    if (adoptada.current) return true;
+    const supabase = supabaseNavegador();
+    const sesion = (await temporal.current?.auth.getSession())?.data.session;
+    if (!supabase || !sesion) return false;
+    const { error: errSesion } = await supabase.auth.setSession({
+      access_token: sesion.access_token,
+      refresh_token: sesion.refresh_token,
+    });
+    if (errSesion) return false;
+    adoptada.current = true;
+    return true;
+  }
+
   async function entrarAqui(dest = destino) {
     setOcupado(true);
+    if (!(await adoptarSesion())) {
+      setOcupado(false);
+      return error("Este enlace ya venció o ya se usó. Pide uno nuevo desde la app.");
+    }
     // Entró con el enlace de su correo: este dispositivo queda de confianza (migración 018)
     await confiarDispositivo();
     borrarEspera();
@@ -133,8 +160,10 @@ export default function ProcesarEnlace() {
     if (!accessToken || !refreshToken) return error("Este enlace está incompleto. Vuelve a pedirlo desde la app.");
 
     (async () => {
-      const supabase = supabaseNavegador();
+      // Solo en memoria: hasta decidir entrar, ninguna pestaña de este navegador queda dentro
+      const supabase = clienteTemporal();
       if (!supabase) return error("La app no está conectada a la base de datos.");
+      temporal.current = supabase;
       const { data, error: errSesion } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
       if (errSesion) return error("Este enlace ya venció o ya se usó. Pide uno nuevo desde la app.");
       // Quita la sesión de la dirección para que no quede en el historial
@@ -166,6 +195,26 @@ export default function ProcesarEnlace() {
         });
       }
 
+      // Mismo navegador y la pestaña "Revisa tu correo" sigue abierta: todo continúa ahí
+      // (crear la contraseña nueva, entrar). Esta pestaña no guarda la sesión, solo avisa.
+      if (mismoNavegador && espera && correoSesion) {
+        const sesion = (await supabase.auth.getSession()).data.session;
+        const entregado =
+          !!sesion &&
+          (await entregarAPestanaQueEspera({
+            correo: correoSesion,
+            motivo: esRecuperacion ? "recuperacion" : espera.tipo,
+            solicitud: solicitud && UUID.test(solicitud) ? solicitud : null,
+            access_token: sesion.access_token,
+            refresh_token: sesion.refresh_token,
+          }));
+        if (entregado) {
+          setPantalla({ tipo: "enOtraPestana", recuperar: esRecuperacion });
+          window.close(); // Solo funciona si el navegador lo permite; si no, el aviso queda en pantalla
+          return;
+        }
+      }
+
       if (esRecuperacion) return setPantalla({ tipo: "nuevaClave", solicitud: fila, mismo: mismoNavegador });
 
       if (solicitud && UUID.test(solicitud)) {
@@ -186,7 +235,7 @@ export default function ProcesarEnlace() {
   }, []);
 
   async function responder(solicitud: Solicitud, aprobar: boolean) {
-    const supabase = supabaseNavegador();
+    const supabase = temporal.current;
     if (!supabase) return;
     setOcupado(true);
     const { data, error: errAprobar } = await supabase.rpc("aprobar_ingreso", {
@@ -210,7 +259,8 @@ export default function ProcesarEnlace() {
   // Recuperar la cuenta: guarda la contraseña nueva y avisa a la pantalla que espera
   async function guardarClave(e: React.FormEvent, p: Extract<Pantalla, { tipo: "nuevaClave" }>) {
     e.preventDefault();
-    const supabase = supabaseNavegador();
+    // Todavía con la sesión en memoria: nadie entra hasta que la contraseña nueva quede guardada
+    const supabase = temporal.current;
     if (!supabase) return;
     if (nuevaClave.length < 8) return setErrorClave("La contraseña debe tener al menos 8 caracteres.");
     setOcupado(true);
@@ -218,7 +268,7 @@ export default function ProcesarEnlace() {
     const { error: errClave } = await supabase.auth.updateUser({ password: nuevaClave });
     if (errClave) {
       setOcupado(false);
-      return setErrorClave(traducirClave(errClave.message));
+      return setErrorClave(traducirErrorClave(errClave.message));
     }
     // Se cierran las sesiones abiertas en otros dispositivos
     await supabase.auth.signOut({ scope: "others" });
@@ -231,7 +281,7 @@ export default function ProcesarEnlace() {
   }
 
   async function noPediEsto(s: Solicitud) {
-    const supabase = supabaseNavegador();
+    const supabase = temporal.current;
     if (!supabase) return;
     setOcupado(true);
     await supabase.rpc("aprobar_ingreso", { p_solicitud: s.id, p_aprobar: false });
@@ -260,6 +310,19 @@ export default function ProcesarEnlace() {
         <Link href="/ingresar" className="boton-morado w-full rounded-xl py-3 font-bold text-white">
           Ir a Ingresar
         </Link>
+      </div>
+    );
+  }
+
+  if (pantalla.tipo === "enOtraPestana") {
+    return (
+      <div className="flex flex-col gap-4">
+        <Aviso tono="exito" titulo="Listo, sigue en la otra pestaña">
+          {pantalla.recuperar
+            ? "Vuelve a la pestaña de EasyFut donde pediste recuperar tu cuenta: ahí ya puedes crear tu contraseña nueva."
+            : "Vuelve a la pestaña de EasyFut donde lo pediste: ya está entrando."}
+        </Aviso>
+        <p className="text-center text-sm text-tinta-suave">Ya puedes cerrar esta pestaña.</p>
       </div>
     );
   }

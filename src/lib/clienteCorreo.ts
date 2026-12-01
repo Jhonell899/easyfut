@@ -23,6 +23,27 @@ export function clienteCorreo(): SupabaseClient | null {
 }
 
 /**
+ * Cliente de un solo uso para la sesión que trae un enlace del correo, guardada SOLO en
+ * memoria: el navegador no la guarda y las otras pestañas no la ven. La página del enlace
+ * la pasa al cliente normal recién cuando corresponde (por ejemplo, después de crear la
+ * contraseña nueva al recuperar la cuenta).
+ */
+export function clienteTemporal(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  return url && key
+    ? createClient(url, key, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+          storageKey: "easyfut-enlace-temporal",
+        },
+      })
+    : null;
+}
+
+/**
  * Dirección a la que vuelve el enlace del correo.
  * `solicitud`: ingreso desde un dispositivo nuevo que espera aprobación (migración 025).
  * `registro`: confirmar una cuenta nueva. `recuperar`: crear una contraseña nueva.

@@ -1,9 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import { clienteTemporal } from "@/lib/clienteCorreo";
 import { confiarDispositivo, esConfiable, esperaParaEnviar, registrarEnvio } from "@/lib/dispositivo";
-import { borrarEspera, estadoAprobacion, type TipoEnlace } from "@/lib/aprobacion";
+import {
+  borrarEspera,
+  CANAL_ENLACE,
+  estadoAprobacion,
+  traducirErrorClave,
+  type MensajeEnlace,
+  type TipoEnlace,
+} from "@/lib/aprobacion";
 import { Aviso, Boton } from "@/components/ui";
 import CampoTexto from "@/components/CampoTexto";
 
@@ -23,7 +32,8 @@ const ENLACE: Record<TipoEnlace, string> = {
  * dispositivo nuevo o recuperar la cuenta), en este dispositivo o en otro (por ejemplo,
  * el celular), y entonces continúa sola.
  *
- * · En este navegador: otra pestaña abre el enlace y esta pantalla lo nota.
+ * · En este navegador: la pestaña que abre el enlace se lo entrega a esta pantalla y todo
+ *   sigue aquí (crear la contraseña nueva o entrar); la otra pestaña solo avisa.
  * · En otro dispositivo: pregunta a la base cada pocos segundos con su `secreto`
  *   (migración 025). Al quedar aprobada, entra con la `clave` (si se dio) y deja
  *   este dispositivo de confianza. Al recuperar la cuenta, pide la contraseña nueva
@@ -62,6 +72,10 @@ export default function EsperarEnlace({
   const [espera, setEspera] = useState(0);
   const [reenviando, setReenviando] = useState(false);
   const [nuevaClave, setNuevaClave] = useState("");
+  // Recuperar la cuenta con el enlace abierto en otra pestaña de este navegador:
+  // la sesión del enlace queda solo en memoria hasta guardar la contraseña nueva
+  const [recuperacion, setRecuperacion] = useState<{ temp: SupabaseClient; solicitud: string | null } | null>(null);
+  const [claveCreada, setClaveCreada] = useState("");
   const ocupado = useRef(false);
   const terminado = useRef(false);
   const vueltasConSesion = useRef(0);
@@ -71,6 +85,90 @@ export default function EsperarEnlace({
     borrarEspera();
     window.location.assign(`/auth/destino?next=${encodeURIComponent(destino)}`);
   }, [destino]);
+
+  /** Guarda en el navegador la sesión que trajo el enlace (desde aquí, entra). */
+  const adoptar = useCallback(async (temp: SupabaseClient) => {
+    const supabase = supabaseNavegador();
+    const sesion = (await temp.auth.getSession()).data.session;
+    if (!supabase || !sesion) return false;
+    const { error } = await supabase.auth.setSession({ access_token: sesion.access_token, refresh_token: sesion.refresh_token });
+    return !error;
+  }, []);
+
+  // La pestaña del enlace (este mismo navegador) entrega la sesión: todo sigue aquí
+  const recibirEnlace = useCallback(
+    async (m: MensajeEnlace) => {
+      terminado.current = true; // deja de revisar
+      ocupado.current = true;
+      setEntrando(true);
+      setError(null);
+      const temp = clienteTemporal();
+      const { error } = temp
+        ? await temp.auth.setSession({ access_token: m.access_token, refresh_token: m.refresh_token })
+        : { error: new Error("sin_configurar") };
+      if (!temp || error) {
+        ocupado.current = false;
+        terminado.current = false;
+        setEntrando(false);
+        setPausado(true);
+        return setError("Ese enlace ya venció o ya se usó. Pide otro con “Reenviar correo”.");
+      }
+      // Recuperar la cuenta: primero la contraseña nueva, aquí mismo; nadie entra antes
+      if (m.motivo === "recuperacion") {
+        setEntrando(false);
+        return setRecuperacion({ temp, solicitud: m.solicitud });
+      }
+      // Crear cuenta o dispositivo nuevo: el enlace prueba que eres tú, así que entra
+      if (m.solicitud) {
+        await temp.rpc("aprobar_ingreso", { p_solicitud: m.solicitud, p_aprobar: true, p_este_dispositivo: true });
+      }
+      if (!(await adoptar(temp))) {
+        ocupado.current = false;
+        setEntrando(false);
+        return setError("No pudimos iniciar tu sesión con ese enlace. Ingresa de nuevo.");
+      }
+      await confiarDispositivo();
+      irAdentro();
+    },
+    [adoptar, irAdentro]
+  );
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const canal = new BroadcastChannel(CANAL_ENLACE);
+    canal.onmessage = (ev: MessageEvent) => {
+      const m = ev.data as MensajeEnlace | null;
+      if (m?.tipo !== "enlace" || m.correo !== correo.trim().toLowerCase() || terminado.current) return;
+      canal.postMessage({ tipo: "recibido", id: m.id });
+      recibirEnlace(m);
+    };
+    return () => canal.close();
+  }, [correo, recibirEnlace]);
+
+  // Contraseña nueva creada aquí: se guarda, se cierran las otras sesiones y entra
+  async function guardarClaveCreada(e: React.FormEvent) {
+    e.preventDefault();
+    if (!recuperacion) return;
+    if (claveCreada.length < 8) return setError("La contraseña debe tener al menos 8 caracteres.");
+    setEntrando(true);
+    setError(null);
+    const { temp, solicitud } = recuperacion;
+    const { error } = await temp.auth.updateUser({ password: claveCreada });
+    if (error) {
+      setEntrando(false);
+      return setError(traducirErrorClave(error.message));
+    }
+    await temp.auth.signOut({ scope: "others" });
+    if (solicitud) {
+      await temp.rpc("aprobar_ingreso", { p_solicitud: solicitud, p_aprobar: true, p_este_dispositivo: true });
+    }
+    if (!(await adoptar(temp))) {
+      setEntrando(false);
+      return setError("Tu contraseña se cambió. Ingresa con tu contraseña nueva.");
+    }
+    await confiarDispositivo();
+    irAdentro();
+  }
 
   const terminar = useCallback((estado: Final) => {
     terminado.current = true;
@@ -196,6 +294,36 @@ export default function EsperarEnlace({
     }
     if (secreto) await confiarDispositivo(secreto);
     irAdentro();
+  }
+
+  // El enlace llegó a esta pestaña: aquí mismo se crea la contraseña nueva
+  if (recuperacion) {
+    return (
+      <form onSubmit={guardarClaveCreada} className="flex flex-col gap-4">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-marca-tinte text-2xl" aria-hidden="true">
+            🔑
+          </span>
+          <h2 className="text-lg font-bold">Crea tu contraseña nueva</h2>
+          <p className="text-sm text-tinta-suave">Abriste el enlace del correo. Escribe tu contraseña nueva para entrar.</p>
+        </div>
+        <CampoTexto
+          etiqueta="Contraseña nueva"
+          type="password"
+          autoComplete="new-password"
+          value={claveCreada}
+          onChange={(e) => setClaveCreada(e.target.value)}
+          ayuda="Mínimo 8 caracteres. Mejor si mezclas letras y números."
+          minLength={8}
+          required
+          autoFocus
+        />
+        {error && <Aviso tono="error">{error}</Aviso>}
+        <Boton type="submit" ancho tamano="lg" cargando={entrando}>
+          Guardar y entrar
+        </Boton>
+      </form>
+    );
   }
 
   if (final === "nueva_clave") {
