@@ -28,8 +28,9 @@
 --   (interna), pedir_aprobacion_ingreso, pedir_recuperacion, estado_aprobacion,
 --   ver_aprobacion, aprobar_ingreso, confiar_dispositivo_aprobado.
 -- Cambian: handle_new_user (guarda la huella del registro), confiar_dispositivo
---   (misma regla, ahora usa emitir_token_dispositivo), sesion_con_codigo_reciente
---   (también cuenta el enlace de recuperación).
+--   (misma regla, ahora usa emitir_token_dispositivo).
+-- Nombres claros: sesion_con_codigo_reciente pasa a sesion_con_enlace_reciente (también
+--   cuenta el enlace de recuperación) y el error requiere_codigo pasa a requiere_enlace.
 -- Requiere la 018, la 019 y la 024. Todo va en una sola transacción: si algo falla, no cambia nada.
 -- =============================================================================
 
@@ -108,9 +109,10 @@ begin
   return new;
 end $$;
 
--- ¿La sesión empezó con un enlace del correo hace menos de 10 minutos? (antes en la 018)
--- Ahora también cuenta el enlace de recuperar la cuenta: también prueba que eres el dueño del correo.
-create or replace function sesion_con_codigo_reciente() returns boolean
+-- ¿La sesión empezó con un enlace del correo hace menos de 10 minutos?
+-- (antes sesion_con_codigo_reciente, en la 018). También cuenta el enlace de recuperar la
+-- cuenta: también prueba que eres el dueño del correo.
+create or replace function sesion_con_enlace_reciente() returns boolean
 language sql stable as $$
   select exists (
     select 1
@@ -158,7 +160,7 @@ returns text
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   if auth.uid() is null then raise exception 'sin_sesion'; end if;
-  if not sesion_con_codigo_reciente() then raise exception 'requiere_codigo'; end if;
+  if not sesion_con_enlace_reciente() then raise exception 'requiere_enlace'; end if;
   return emitir_token_dispositivo(p_ip, p_agente);
 end $$;
 revoke execute on function confiar_dispositivo(text, text) from public, anon;
@@ -279,7 +281,7 @@ grant execute on function ver_aprobacion(uuid) to authenticated;
 
 -- p_este_dispositivo = el enlace se abrió en el mismo navegador que pidió entrar:
 -- ese navegador ya queda de confianza con el enlace, así que la solicitud se da por usada.
--- Errores: sin_sesion, requiere_codigo, no_existe
+-- Errores: sin_sesion, requiere_enlace, no_existe
 create or replace function aprobar_ingreso(p_solicitud uuid, p_aprobar boolean, p_este_dispositivo boolean default false)
 returns text
 language plpgsql security definer set search_path = public as $$
@@ -287,7 +289,7 @@ declare
   a aprobaciones_ingreso%rowtype;
 begin
   if auth.uid() is null then raise exception 'sin_sesion'; end if;
-  if not sesion_con_codigo_reciente() then raise exception 'requiere_codigo'; end if;
+  if not sesion_con_enlace_reciente() then raise exception 'requiere_enlace'; end if;
 
   select * into a from aprobaciones_ingreso
    where id = p_solicitud and usuario_id = auth.uid() and motivo in ('dispositivo', 'recuperacion')
@@ -344,6 +346,9 @@ comment on function aprobar_ingreso(uuid, boolean, boolean) is
   'Página del enlace: aprueba o rechaza la solicitud (dispositivo nuevo o recuperación). Exige la sesión del enlace del correo.';
 comment on function confiar_dispositivo_aprobado(text, text, text) is
   'Pantalla que esperaba: con una solicitud aprobada, este dispositivo queda de confianza (una sola vez).';
+
+-- El nombre viejo ya no lo usa nadie (confiar_dispositivo y aprobar_ingreso usan el nuevo)
+drop function if exists sesion_con_codigo_reciente();
 
 commit;
 

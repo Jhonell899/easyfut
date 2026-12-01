@@ -3,14 +3,19 @@
 // El token del dispositivo lo crea y guarda el servidor en una cookie que esta
 // página no puede leer (ver /api/dispositivo y la migración 018).
 
-/** true = de confianza, false = pide verificación, null = la migración 018 aún no existe. */
+/**
+ * true = de confianza, false = pide verificación, null = la migración 018 aún no existe.
+ * Si la consulta falla (sin conexión, error del servidor) se trata como "no confiable":
+ * es más seguro pedir el enlace del correo que dejar pasar.
+ */
 export async function esConfiable(): Promise<boolean | null> {
   try {
     const r = await fetch("/api/dispositivo", { cache: "no-store" });
+    if (!r.ok) return false;
     const { confiable } = (await r.json()) as { confiable: boolean | null };
-    return confiable;
+    return confiable === true ? true : confiable === null ? null : false;
   } catch {
-    return null; // sin conexión con el servidor: no se bloquea el ingreso
+    return false;
   }
 }
 
@@ -19,15 +24,21 @@ export async function esConfiable(): Promise<boolean | null> {
  * enlace del correo, o con el secreto de una solicitud ya aprobada (migración 025).
  */
 export async function confiarDispositivo(secreto?: string | null): Promise<boolean> {
-  try {
-    const r = await fetch("/api/dispositivo", {
-      method: "POST",
-      ...(secreto ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secreto }) } : {}),
-    });
-    return r.ok;
-  } catch {
-    return false;
-  }
+  const pedir = async () => {
+    try {
+      const r = await fetch("/api/dispositivo", {
+        method: "POST",
+        ...(secreto ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secreto }) } : {}),
+      });
+      return r.ok;
+    } catch {
+      return false;
+    }
+  };
+  // Un reintento: justo después de entrar, la cookie de sesión puede tardar un instante
+  if (await pedir()) return true;
+  await new Promise((r) => setTimeout(r, 800));
+  return pedir();
 }
 
 // ---------------------------------------------------------------------------

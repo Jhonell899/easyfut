@@ -83,7 +83,8 @@ export default function FormularioIngreso({
     if ((await esConfiable()) === false) {
       // El enlace va solo al correo registrado de la cuenta (el de la sesión)
       const ingreso = await prepararIngresoNuevo(supabase, data.user.email ?? correo.trim(), siguiente ?? "/");
-      await supabase.auth.signOut();
+      // Solo en este navegador: sin "local" cerraría la cuenta en TODOS tus dispositivos
+      await supabase.auth.signOut({ scope: "local" });
       setEnviando(false);
       if (ingreso.bloqueado)
         return setError("Hubo demasiados intentos de ingreso en la última hora. Espera un rato e inténtalo de nuevo.");

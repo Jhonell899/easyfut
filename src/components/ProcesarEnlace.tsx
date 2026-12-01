@@ -246,7 +246,7 @@ export default function ProcesarEnlace() {
     setOcupado(false);
     if (errAprobar)
       return error(
-        /requiere_codigo/.test(errAprobar.message)
+        /requiere_(codigo|enlace)/.test(errAprobar.message)
           ? "Pasó mucho tiempo desde que abriste el enlace. Vuelve a ingresar en el otro dispositivo para recibir uno nuevo."
           : "No pudimos guardar tu respuesta. Inténtalo de nuevo."
       );

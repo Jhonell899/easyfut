@@ -44,8 +44,8 @@ export async function POST(request: NextRequest) {
       ? "migracion_pendiente"
       : /demasiados_intentos/.test(error ?? "")
         ? "demasiados_intentos"
-        : /requiere_codigo/.test(error ?? "")
-          ? "requiere_codigo"
+        : /requiere_(codigo|enlace)/.test(error ?? "")
+          ? "requiere_enlace"
           : /sin_aprobacion/.test(error ?? "")
             ? "sin_aprobacion"
             : "error";
