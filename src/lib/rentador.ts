@@ -38,6 +38,21 @@ export function pagosDe(v: unknown): Pagos {
   return r;
 }
 
+export type IdMedio = "efectivo" | "yape" | "plin" | "banco";
+
+/** Formas de pago que el dueño activó, en el orden en que se ofrecen al reservar. */
+export function mediosDisponibles(p: Pagos): { id: IdMedio; texto: string; icono: string }[] {
+  const r: { id: IdMedio; texto: string; icono: string }[] = [];
+  if (p.efectivo) r.push({ id: "efectivo", texto: "Efectivo", icono: "💵" });
+  if (p.yape) r.push({ id: "yape", texto: "Yape", icono: "📱" });
+  if (p.plin) r.push({ id: "plin", texto: "Plin", icono: "📲" });
+  // Solo QR (sin número): se paga escaneando con Yape o Plin
+  if (p.qr && !p.yape && !p.plin) r.push({ id: "yape", texto: "Yape / Plin (QR)", icono: "📱" });
+  if (p.cuenta || p.cci)
+    r.push({ id: "banco", texto: p.deposito && p.cuenta ? "Transferencia o depósito" : "Transferencia", icono: "🏦" });
+  return r;
+}
+
 /** Solo los campos con valor (para guardar en canchas.medios_pago). */
 export function pagosParaGuardar(p: Pagos) {
   const r: Partial<Pagos> = {};

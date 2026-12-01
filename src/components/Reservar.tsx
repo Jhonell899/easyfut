@@ -6,6 +6,7 @@ import Link from "next/link";
 import ComprobarWhatsapp from "@/components/ComprobarWhatsapp";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { guardarCodigo } from "@/lib/misReservas";
+import type { IdMedio } from "@/lib/rentador";
 import {
   aMinutos,
   diaSemana,
@@ -26,6 +27,8 @@ export type FranjaReserva = {
 
 type Props = {
   canchaId: string;
+  /** Formas de pago que activó el dueño; el jugador elige una primero */
+  medios?: { id: IdMedio; texto: string; icono: string }[];
   turnoMin: number;
   franjas: FranjaReserva[];
 };
@@ -80,7 +83,7 @@ const conMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const CLAVE_WHATSAPP = "easyfut:whatsapp-confirmados";
 
-export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
+export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: Props) {
   const router = useRouter();
   const supabase = supabaseNavegador();
   const ruta = usePathname();
@@ -113,6 +116,9 @@ export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
   const [errorCelular, setErrorCelular] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Paso 1: cómo va a pagar (si el dueño tiene una sola forma de pago, ya queda elegida)
+  const [medio, setMedio] = useState<IdMedio | null>(medios.length === 1 ? medios[0].id : null);
+  const faltaMedio = medios.length > 0 && !medio;
   const [conCuenta, setConCuenta] = useState<boolean | null>(null);
 
   // Si hay sesión, autocompletar con los datos del perfil
@@ -271,7 +277,7 @@ export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
 
   async function reservar(e: React.FormEvent) {
     e.preventDefault();
-    if (!elegido || !supabase || !nombreValido || !celularValido || editandoCelular || !whatsappOk) return;
+    if (!elegido || !supabase || !nombreValido || !celularValido || editandoCelular || !whatsappOk || faltaMedio) return;
     setEnviando(true);
     setError(null);
 
@@ -292,8 +298,13 @@ export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
     }
 
     guardarCodigo(codigo);
-    router.push(`/r/${codigo}`);
+    // La página de la reserva abre directo con la forma de pago elegida
+    router.push(`/r/${codigo}${medio ? `?medio=${medio}` : ""}`);
   }
+
+  // Números de los pasos: el pago va primero cuando hay formas de pago
+  const pasoDia = medios.length > 0 ? 2 : 1;
+  const pasoHora = pasoDia + (duraciones.length > 1 ? 2 : 1);
 
   return (
     <section className="flex flex-col gap-6" aria-labelledby="titulo-reserva">
@@ -301,8 +312,41 @@ export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
         Reserva tu horario
       </h2>
 
-      {/* Paso 1: día */}
-      <Paso numero={1} titulo="Elige el día" detalle={<span className="capitalize">{fmtFecha(`${fecha}T12:00:00Z`, { month: "long" })}</span>}>
+      {/* Paso 1: cómo vas a pagar (lo que activó el dueño) */}
+      {medios.length > 0 && (
+        <Paso numero={1} titulo="¿Cómo vas a pagar?">
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Forma de pago">
+            {medios.map((m) => {
+              const activo = medio === m.id;
+              return (
+                <button
+                  key={`${m.id}-${m.texto}`}
+                  type="button"
+                  role="radio"
+                  aria-checked={activo}
+                  onClick={() => setMedio(m.id)}
+                  className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left text-sm transition-colors ${
+                    activo
+                      ? "border-[#6D28D9] bg-[#F5F3FF] font-bold text-[#5B21B6]"
+                      : "border-[#E3E3E3] bg-white text-[#1B1B1B] hover:border-[#C4B5FD]"
+                  }`}
+                >
+                  <span className="text-lg" aria-hidden="true">
+                    {m.icono}
+                  </span>
+                  <span className="min-w-0 leading-tight">{m.texto}</span>
+                </button>
+              );
+            })}
+          </div>
+          {medio === "efectivo" && (
+            <p className="text-xs text-[#5A5A5A]">Pagas al llegar a la cancha. Igual avisas al dueño para que confirme.</p>
+          )}
+        </Paso>
+      )}
+
+      {/* Paso: día */}
+      <Paso numero={pasoDia} titulo="Elige el día" detalle={<span className="capitalize">{fmtFecha(`${fecha}T12:00:00Z`, { month: "long" })}</span>}>
         <div className="sin-scroll -mx-5 flex gap-2 overflow-x-auto px-5">
           {fechas.map((f) => {
             const activo = f === fecha;
@@ -332,7 +376,7 @@ export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
 
       {/* Paso 2: duración */}
       {duraciones.length > 1 && (
-        <Paso numero={2} titulo="¿Cuánto tiempo vas a jugar?">
+        <Paso numero={pasoDia + 1} titulo="¿Cuánto tiempo vas a jugar?">
           <div className="grid grid-cols-3 gap-2">
             {duraciones.map((d) => (
               <button
@@ -354,7 +398,7 @@ export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
       )}
 
       {/* Paso 3: hora */}
-      <Paso numero={duraciones.length > 1 ? 3 : 2} titulo="Elige la hora de inicio">
+      <Paso numero={pasoHora} titulo="Elige la hora de inicio">
         {errorCarga ? (
           <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
             No pudimos cargar la disponibilidad. Recarga la página.
@@ -427,7 +471,7 @@ export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
       {/* Paso 4: sin cuenta no se reserva */}
       {elegido && conCuenta === false && (
         <div ref={formRef} className="scroll-mt-6">
-          <Paso numero={duraciones.length > 1 ? 4 : 3} titulo="Ingresa para reservar">
+          <Paso numero={pasoHora + 1} titulo="Ingresa para reservar">
             <div className="flex flex-col gap-3 rounded-2xl border border-[#E3E3E3] bg-white p-4">
               <p className="text-sm text-[#4A4A4A]">
                 Para reservar necesitas una cuenta. Así el dueño sabe quién reservó y tus reservas quedan guardadas.
@@ -454,7 +498,7 @@ export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
       {/* Paso 4: datos */}
       {elegido && conCuenta === true && (
         <form id="form-reserva" ref={formRef} onSubmit={reservar} className="scroll-mt-6">
-          <Paso numero={duraciones.length > 1 ? 4 : 3} titulo="Tus datos">
+          <Paso numero={pasoHora + 1} titulo="Tus datos">
             <div className="flex flex-col gap-3">
               <Campo etiqueta="Nombre y apellido">
                 <input
@@ -565,13 +609,18 @@ export default function Reservar({ canchaId, turnoMin, franjas }: Props) {
               <button
                 type="submit"
                 form="form-reserva"
-                disabled={conCuenta !== true || !nombreValido || !celularValido || editandoCelular || !whatsappOk || enviando}
+                disabled={
+                  conCuenta !== true || !nombreValido || !celularValido || editandoCelular || !whatsappOk || faltaMedio || enviando
+                }
                 className="boton-verde shrink-0 rounded-2xl px-6 py-3 font-bold text-white transition-opacity disabled:opacity-40 shadow-md"
               >
                 {enviando ? "Reservando…" : "Reservar"}
               </button>
             )}
           </div>
+          {faltaMedio && conCuenta === true && (
+            <p className="mx-auto max-w-xl px-5 text-xs font-bold text-amber-700">Elige arriba cómo vas a pagar.</p>
+          )}
           <p className="mx-auto max-w-xl px-5 pb-3 text-[11px] text-[#5A5A5A]">
             Separamos tu horario por 10 minutos para que pagues y avises al dueño. Al reservar aceptas la <a href="#politica" className="underline">política de cancelación</a> de la cancha.
           </p>

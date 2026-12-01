@@ -7,6 +7,22 @@ import type { NextResponse } from "next/server";
 export const COOKIE_DISPOSITIVO = "ef_disp";
 const TREINTA_DIAS = 60 * 60 * 24 * 30;
 
+/**
+ * Una cookie por cuenta: si en el mismo navegador se entra con otra cuenta (por ejemplo,
+ * dueño y jugador), la confianza de la primera no se pierde. Antes había una sola cookie
+ * y la segunda cuenta la pisaba, así que la primera volvía a pedir el correo.
+ */
+export function cookieDispositivoDe(usuarioId: string): string {
+  return `${COOKIE_DISPOSITIVO}_${usuarioId.replace(/[^0-9a-f]/gi, "")}`;
+}
+
+type LectorCookies = { get(nombre: string): { value: string } | undefined };
+
+/** Token de este dispositivo para la cuenta (o el de la cookie antigua, de antes de separarlas). */
+export function tokenDispositivo(cookies: LectorCookies, usuarioId: string): string | undefined {
+  return cookies.get(cookieDispositivoDe(usuarioId))?.value ?? cookies.get(COOKIE_DISPOSITIVO)?.value;
+}
+
 /** IP del visitante según las cabeceras que pone Vercel. */
 export function ipDe(cabeceras: Headers): string | null {
   const reenviada = cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -58,8 +74,8 @@ export async function dispositivoEsConfiable(
   return data === true;
 }
 
-export function ponerCookieDispositivo(respuesta: NextResponse, token: string) {
-  respuesta.cookies.set(COOKIE_DISPOSITIVO, token, {
+export function ponerCookieDispositivo(respuesta: NextResponse, token: string, usuarioId: string) {
+  respuesta.cookies.set(cookieDispositivoDe(usuarioId), token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

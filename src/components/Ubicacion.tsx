@@ -1,4 +1,5 @@
 import DistanciaCancha from "@/components/DistanciaCancha";
+import MapaCancha from "@/components/MapaCancha";
 
 type Props = {
   nombre: string;
@@ -19,23 +20,12 @@ export default function Ubicacion({ nombre, direccion, distrito, latitud, longit
         `${direccion}, ${distrito}, Lima, Perú`
       )}`;
 
-  const d = 0.004; // margen del mapa alrededor del punto
-  const mapa = tieneCoords
-    ? `https://www.openstreetmap.org/export/embed.html?bbox=${lng! - d},${lat! - d},${lng! + d},${lat! + d}&layer=mapnik&marker=${lat},${lng}`
-    : null;
-
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-xl font-bold text-[#1B1B1B]">Ubicación</h2>
       <div className="overflow-hidden rounded-2xl border border-[#E3E3E3] bg-white">
-        {mapa && (
-          <iframe
-            title={`Mapa de ${nombre}`}
-            src={mapa}
-            loading="lazy"
-            className="pointer-events-none h-44 w-full border-0"
-          />
-        )}
+        {/* Mapa propio (sin la barra larga de créditos del mapa incrustado de OpenStreetMap) */}
+        {tieneCoords && <MapaCancha lat={lat!} lng={lng!} nombre={nombre} />}
         <div className="flex items-center justify-between gap-3 p-4">
           <p className="text-sm text-[#1B1B1B]">
             {direccion}

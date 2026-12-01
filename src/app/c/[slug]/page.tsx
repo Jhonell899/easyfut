@@ -12,6 +12,7 @@ import ResenasCancha, { type ResenaPublica } from "@/components/ResenasCancha";
 import ConfianzaCancha, { type DatosConfianza } from "@/components/ConfianzaCancha";
 import Logo from "@/components/Logo";
 import { aMinutos, fmtMinutos, soles } from "@/lib/horario";
+import { mediosDisponibles, pagosDe } from "@/lib/rentador";
 
 export const revalidate = 60;
 
@@ -39,6 +40,7 @@ type CanchaDetalle = {
   longitud?: number | null;
   modalidades?: number[] | null;
   politica_cancelacion?: string | null;
+  medios_pago?: unknown;
   franjas: Franja[];
 };
 
@@ -135,6 +137,8 @@ export default async function DetalleCancha({
   const confianza = ((datosConfianza ?? []) as DatosConfianza[])[0] ?? null;
   const hayResenas = datosResenas !== null;
   const desde = franjas.length ? Math.min(...franjas.map((f) => Number(f.precio_hora))) : null;
+  // Formas de pago que activó el dueño (efectivo, Yape, Plin, banco): el jugador elige una al reservar
+  const medios = mediosDisponibles(pagosDe(cancha.medios_pago));
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-24 lg:pb-16">
@@ -326,14 +330,9 @@ export default async function DetalleCancha({
             <div className="rounded-3xl bg-white p-5 sm:p-7 sombra-fuerte border border-slate-100 flex flex-col gap-5">
               <div className="border-b border-slate-100 pb-4">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Tarifa por turno</span>
-                <div className="flex items-baseline justify-between mt-1">
-                  <div className="text-3xl font-black text-slate-900">
-                    {desde !== null ? soles(desde) : "Consultar"}
-                    <span className="text-xs font-medium text-slate-500"> /hora</span>
-                  </div>
-                  <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700 border border-violet-200">
-                    Pago con Yape / Plin
-                  </span>
+                <div className="mt-1 text-3xl font-black text-slate-900">
+                  {desde !== null ? soles(desde) : "Consultar"}
+                  <span className="text-xs font-medium text-slate-500"> /hora</span>
                 </div>
               </div>
 
@@ -341,6 +340,7 @@ export default async function DetalleCancha({
               {franjas.length > 0 ? (
                 <Reservar
                   canchaId={cancha.id}
+                  medios={medios}
                   turnoMin={cancha.duracion_turno_min ?? 60}
                   franjas={franjas.map((f) => ({
                     dia_semana: f.dia_semana!,

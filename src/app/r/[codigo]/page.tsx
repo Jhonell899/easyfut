@@ -45,10 +45,14 @@ const ESTADOS: Record<string, { texto: string; clase: string }> = {
 
 export default async function PaginaReserva({
   params,
+  searchParams,
 }: {
   params: Promise<{ codigo: string }>;
+  searchParams: Promise<{ medio?: string }>;
 }) {
   const { codigo } = await params;
+  // Forma de pago que el jugador eligió al reservar (efectivo, yape, plin, banco)
+  const { medio } = await searchParams;
 
   if (!supabase) {
     return (
@@ -123,6 +127,7 @@ export default async function PaginaReserva({
           expiraEn={reserva.expira_en}
           pagoAvisadoEn={reserva.pago_avisado_en ?? null}
           pagos={reserva.medios_pago}
+          medioInicial={medio}
           duenoNombre={reserva.dueno_nombre ?? null}
           duenoCelular={reserva.dueno_celular ?? null}
           nombreCliente={reserva.nombre_cliente ?? null}

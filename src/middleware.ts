@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE_DISPOSITIVO, dispositivoEsConfiable } from "@/lib/dispositivoServidor";
+import { dispositivoEsConfiable, tokenDispositivo } from "@/lib/dispositivoServidor";
 
 // Zonas que manejan dinero y datos de clientes: piden el código de correo
 // la primera vez que se entra desde un dispositivo nuevo (migración 018).
@@ -43,11 +43,7 @@ export async function middleware(request: NextRequest) {
     }
 
     // Token único del dispositivo (cookie httpOnly). Si la migración 018 no existe, no se bloquea a nadie.
-    const confiable = await dispositivoEsConfiable(
-      supabase,
-      request.cookies.get(COOKIE_DISPOSITIVO)?.value,
-      request.headers
-    );
+    const confiable = await dispositivoEsConfiable(supabase, tokenDispositivo(request.cookies, user.id), request.headers);
     if (confiable === false) {
       const destino = request.nextUrl.clone();
       destino.pathname = "/verificar-dispositivo";

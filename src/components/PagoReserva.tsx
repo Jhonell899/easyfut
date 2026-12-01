@@ -20,9 +20,11 @@ type Props = {
   cuando: string; // "sábado 15 de noviembre, 19:00 – 20:00"
   /** Última vez que el dueño cambió sus medios de pago (migración 015). */
   pagosCambiadoEn?: string | null;
+  /** Forma de pago elegida al reservar: efectivo, yape, plin o banco */
+  medioInicial?: string;
 };
 
-type Medio = { clave: string; titulo: string; dato: string; detalle?: string; sinCopiar?: boolean };
+type Medio = { id: string; clave: string; titulo: string; dato: string; detalle?: string; sinCopiar?: boolean };
 
 function mmss(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -44,18 +46,20 @@ export default function PagoReserva(p: Props) {
 
   const conDeposito = !!pagos.deposito && !!pagos.cuenta;
   const medios: Medio[] = [
-    pagos.yape && { clave: "Yape", titulo: "Yape", dato: pagos.yape },
-    pagos.plin && { clave: "Plin", titulo: "Plin", dato: pagos.plin },
+    pagos.yape && { id: "yape", clave: "Yape", titulo: "Yape", dato: pagos.yape },
+    pagos.plin && { id: "plin", clave: "Plin", titulo: "Plin", dato: pagos.plin },
     pagos.cuenta && {
+      id: "banco",
       clave: conDeposito ? "transferencia o depósito" : "Transferencia",
       titulo: `Cuenta ${pagos.banco}${conDeposito ? " · transferencia o depósito" : ""}`,
       dato: pagos.cuenta,
     },
-    pagos.cci && { clave: "Transferencia", titulo: "CCI", dato: pagos.cci },
+    pagos.cci && { id: "banco", clave: "Transferencia", titulo: "CCI", dato: pagos.cci },
     // Efectivo: no hay nada que copiar, se paga al llegar a la cancha
-    pagos.efectivo && { clave: "Efectivo", titulo: "Efectivo en la cancha", dato: "Pagas al llegar", sinCopiar: true },
+    pagos.efectivo && { id: "efectivo", clave: "Efectivo", titulo: "Efectivo en la cancha", dato: "Pagas al llegar", sinCopiar: true },
   ].filter(Boolean) as Medio[];
-  const [medio, setMedio] = useState(medios[0]?.clave ?? "");
+  // Empieza con la forma de pago que eligió al reservar
+  const [medio, setMedio] = useState((medios.find((m) => m.id === p.medioInicial) ?? medios[0])?.clave ?? "");
   const enEfectivo = medio === "Efectivo";
 
   const avisado = !!p.pagoAvisadoEn;

@@ -122,6 +122,7 @@ $$;
 
 -- 3. Dar el token de dispositivo de confianza (interna) ----------------------------
 --    Mismo cuerpo que confiar_dispositivo de la 019, sin la revisión de la sesión.
+--    Límite: 10 dispositivos de confianza por hora y cuenta (antes 5).
 create or replace function emitir_token_dispositivo(p_ip text, p_agente text)
 returns text
 language plpgsql security definer set search_path = public, extensions as $$
@@ -134,7 +135,7 @@ begin
   if auth.uid() is null then raise exception 'sin_sesion'; end if;
 
   if (select count(*) from historial_accesos
-      where usuario_id = auth.uid() and evento = 'confiado' and created_at > now() - interval '1 hour') >= 5 then
+      where usuario_id = auth.uid() and evento = 'confiado' and created_at > now() - interval '1 hour') >= 10 then
     insert into historial_accesos (usuario_id, evento, ip, agente) values (auth.uid(), 'limite', v_ip, v_ag);
     raise exception 'demasiados_intentos';
   end if;

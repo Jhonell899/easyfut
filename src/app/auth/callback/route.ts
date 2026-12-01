@@ -12,12 +12,13 @@ export async function GET(request: NextRequest) {
 
   if (codigo) {
     const supabase = await supabaseServidor();
-    const { error } = (await supabase?.auth.exchangeCodeForSession(codigo)) ?? { error: true };
-    if (!error) {
+    const canje = supabase ? await supabase.auth.exchangeCodeForSession(codigo) : null;
+    const usuarioId = canje?.data.user?.id;
+    if (supabase && canje && !canje.error && usuarioId) {
       // Entró con el enlace de su correo: este dispositivo recibe su token único (migración 018)
       const respuesta = NextResponse.redirect(`${origin}/auth/destino?next=${encodeURIComponent(destino)}`);
-      const { token } = await crearTokenDispositivo(supabase!, request.headers);
-      if (token) ponerCookieDispositivo(respuesta, token);
+      const { token } = await crearTokenDispositivo(supabase, request.headers);
+      if (token) ponerCookieDispositivo(respuesta, token, usuarioId);
       return respuesta;
     }
   }

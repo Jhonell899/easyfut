@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServidor } from "@/lib/sesionServidor";
 import {
-  COOKIE_DISPOSITIVO,
   crearTokenDispositivo,
   dispositivoEsConfiable,
   ponerCookieDispositivo,
+  tokenDispositivo,
 } from "@/lib/dispositivoServidor";
 
 export const dynamic = "force-dynamic";
@@ -18,11 +18,7 @@ export async function GET(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ confiable: false });
-  const confiable = await dispositivoEsConfiable(
-    supabase,
-    request.cookies.get(COOKIE_DISPOSITIVO)?.value,
-    request.headers
-  );
+  const confiable = await dispositivoEsConfiable(supabase, tokenDispositivo(request.cookies, user.id), request.headers);
   return NextResponse.json({ confiable }, { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -31,6 +27,10 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const supabase = await supabaseServidor();
   if (!supabase) return NextResponse.json({ ok: false, error: "sin_configurar" }, { status: 500 });
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ ok: false, error: "sin_sesion" }, { status: 401 });
   let secreto: string | null = null;
   try {
     const cuerpo = (await request.json()) as { secreto?: unknown };
@@ -52,6 +52,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: codigo }, { status: codigo === "migracion_pendiente" ? 200 : 400 });
   }
   const respuesta = NextResponse.json({ ok: true });
-  ponerCookieDispositivo(respuesta, token);
+  ponerCookieDispositivo(respuesta, token, user.id);
   return respuesta;
 }
