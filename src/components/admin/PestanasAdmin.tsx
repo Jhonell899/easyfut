@@ -10,6 +10,7 @@ import AdminResenas from "@/components/admin/AdminResenas";
 import AdminAccesos from "@/components/admin/AdminAccesos";
 import AdminRecargas from "@/components/admin/AdminRecargas";
 import AdminChats from "@/components/admin/AdminChats";
+import AdminPagosSinConfirmar from "@/components/admin/AdminPagosSinConfirmar";
 
 type Clave = "recargas" | "pagos" | "canchas" | "rentadores" | "clientes" | "resenas" | "chats" | "accesos";
 
@@ -195,6 +196,9 @@ export default function PestanasAdmin() {
           </ul>
         )}
       </section>
+
+      {/* Jugadores que avisaron el pago hace más de 2 h sin respuesta del dueño */}
+      <AdminPagosSinConfirmar />
 
       {/* Todas las secciones, agrupadas */}
       {GRUPOS.map((grupo) => (

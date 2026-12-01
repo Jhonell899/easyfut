@@ -16,8 +16,11 @@ type Pendiente = {
   celular_cliente: string | null;
   expira_en: string | null;
   pago_avisado_en: string | null;
+  medio_pago?: string | null;
   canchas: { id: string; nombre: string } | null;
 };
+
+const MEDIOS: Record<string, string> = { efectivo: "💵 Efectivo", yape: "📱 Yape", plin: "📲 Plin", banco: "🏦 Banco" };
 
 const PLAZO_DUENO_MS = 10 * 60 * 1000; // tiempo sugerido para responder
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -59,7 +62,7 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
     if (!supabase) return;
     const { data } = await supabase
       .from("reservas")
-      .select("id, codigo, inicio, fin, monto, nombre_cliente, celular_cliente, expira_en, pago_avisado_en, canchas!inner(id, nombre, dueno_id)")
+      .select("*, canchas!inner(id, nombre, dueno_id)")
       .eq("canchas.dueno_id", duenoId)
       .eq("estado", "pendiente")
       .gte("fin", new Date().toISOString())
@@ -175,6 +178,11 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
                   <div className="min-w-0">
                     <p className="font-bold">
                       {r.nombre_cliente} · {soles(r.monto)}
+                      {r.medio_pago && MEDIOS[r.medio_pago] && (
+                        <span className="ml-1.5 rounded-full bg-[#F5F3FF] px-1.5 py-0.5 text-[11px] font-bold text-[#5B21B6]">
+                          {MEDIOS[r.medio_pago]}
+                        </span>
+                      )}
                     </p>
                     <p className="text-[#5A5A5A] first-letter:uppercase">
                       {fmtFecha(r.inicio, { weekday: "short", day: "numeric", month: "short" })} · {hora(r.inicio)}–{hora(r.fin)}
@@ -197,8 +205,17 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
 
                 {pago && (
                   <p className="rounded-xl bg-[#F5F3FF] px-3 py-2 text-xs text-[#4C1D95]">
-                    Busca en tu Yape o Plin un pago de <strong>{soles(r.monto)}</strong> con el mensaje{" "}
-                    <strong className="font-mono">{r.codigo}</strong>.
+                    {r.medio_pago === "efectivo" ? (
+                      <>
+                        Te pagará <strong>{soles(r.monto)}</strong> en efectivo al llegar. Confirma para separarle el
+                        horario; muestra el código <strong className="font-mono">{r.codigo}</strong>.
+                      </>
+                    ) : (
+                      <>
+                        Busca en tu Yape, Plin o banco un pago de <strong>{soles(r.monto)}</strong> con el mensaje{" "}
+                        <strong className="font-mono">{r.codigo}</strong>.
+                      </>
+                    )}
                   </p>
                 )}
                 {pago ? (
@@ -215,7 +232,7 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
                       disabled={ocupado === r.id}
                       className="flex-1 rounded-xl border border-[#E3E3E3] py-2.5 font-bold disabled:opacity-50"
                     >
-                      No me llegó
+                      {r.medio_pago === "efectivo" ? "Rechazar" : "No me llegó"}
                     </button>
                     <button
                       type="button"
@@ -223,7 +240,7 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
                       disabled={ocupado === r.id}
                       className="flex-[2] rounded-xl bg-[#6D28D9] py-2.5 font-bold text-white disabled:opacity-50"
                     >
-                      Confirmar pago
+                      {r.medio_pago === "efectivo" ? "Confirmar reserva" : "Confirmar pago"}
                     </button>
                   </div>
                 ) : (

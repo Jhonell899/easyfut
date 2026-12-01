@@ -23,8 +23,12 @@ type ReservaPanel = {
   monto: number;
   nombre_cliente: string | null;
   celular_cliente: string | null;
+  cliente_id?: string | null;
+  medio_pago?: string | null;
   canchas: { id: string; nombre: string } | null;
 };
+
+const MEDIOS: Record<string, string> = { efectivo: "💵 Efectivo", yape: "📱 Yape", plin: "📲 Plin", banco: "🏦 Banco" };
 
 type SaldoPanel = { saldo: number; precio_reserva: number; reservas_disponibles: number };
 type Movimiento = { tipo: string; monto: number };
@@ -83,7 +87,7 @@ export default async function Panel() {
         .order("created_at"),
       supabase
         .from("reservas")
-        .select("codigo, estado, inicio, fin, monto, nombre_cliente, celular_cliente, canchas!inner(id, nombre, dueno_id)")
+        .select("*, canchas!inner(id, nombre, dueno_id)")
         .eq("canchas.dueno_id", user.id)
         .in("estado", ["pendiente", "confirmada", "bloqueo"])
         .gte("fin", new Date().toISOString())
@@ -236,7 +240,12 @@ export default async function Panel() {
                             {hora(r.inicio)}–{hora(r.fin)}
                           </p>
                           <p className="truncate text-[#5A5A5A]">
-                            {r.estado === "bloqueo" ? "Horario bloqueado" : `${r.nombre_cliente} · ${r.celular_cliente}`}
+                            {r.estado === "bloqueo"
+                              ? "Horario bloqueado"
+                              : // El celular del jugador se ve al confirmar (o si la reserva la anotó el dueño)
+                                `${r.nombre_cliente} · ${r.estado === "confirmada" || !r.cliente_id ? r.celular_cliente : "celular al confirmar"}${
+                                  r.medio_pago && MEDIOS[r.medio_pago] ? ` · ${MEDIOS[r.medio_pago]}` : ""
+                                }`}
                           </p>
                           <p className="truncate text-xs text-[#8A968F]">{r.canchas?.nombre}</p>
                         </div>
@@ -379,9 +388,15 @@ function TarjetaSaldo({ saldo, soloBono, bono }: { saldo: SaldoPanel; soloBono: 
     return (
       <Link href="/panel/saldo" className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 shadow-sm transition hover:shadow-md">
         <span className="min-w-0">
-          <span className="block text-xs text-[#5A5A5A]">{soloBono ? "Usaste tu bono de bienvenida" : "Saldo para reservas"}</span>
+          <span className="block text-xs text-[#5A5A5A]">
+            {Number(saldo.saldo) < 0 ? "Saldo en contra" : soloBono ? "Usaste tu bono de bienvenida" : "Saldo para reservas"}
+          </span>
           <span className="block text-xl font-extrabold text-[#1B1B1B]">{soles(Number(saldo.saldo))}</span>
-          <span className="block text-xs font-bold text-red-700">Tus canchas no reciben reservas. Recarga para seguir.</span>
+          <span className="block text-xs font-bold text-red-700">
+            {Number(saldo.saldo) < 0
+              ? `Confirmaste reservas sin saldo: debes ${soles(-Number(saldo.saldo))}. Recarga para que tus canchas vuelvan a recibir reservas.`
+              : "Tus canchas no reciben reservas. Recarga para seguir."}
+          </span>
         </span>
         <span className="boton-morado shrink-0 rounded-xl px-4 py-2 text-sm font-bold text-white">Recargar</span>
       </Link>

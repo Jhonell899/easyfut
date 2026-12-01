@@ -21,7 +21,7 @@ type Franja = { dia_semana: number; hora_inicio: string; hora_fin: string; preci
 type Reserva = {
   id: string;
   codigo: string;
-  estado: "pendiente" | "confirmada" | "cancelada" | "expirada" | "bloqueo";
+  estado: "pendiente" | "confirmada" | "cancelada" | "expirada" | "bloqueo" | "no_asistio";
   inicio: string;
   fin: string;
   monto: number;
@@ -30,7 +30,16 @@ type Reserva = {
   nota: string | null;
   expira_en: string | null;
   pago_avisado_en?: string | null;
+  /** Reserva hecha por un jugador en la app (null = la anotó el dueño) */
+  cliente_id?: string | null;
+  /** Cómo dijo que va a pagar (migración 026) */
+  medio_pago?: string | null;
 };
+
+const MEDIOS: Record<string, string> = { efectivo: "💵 Efectivo", yape: "📱 Yape", plin: "📲 Plin", banco: "🏦 Banco" };
+
+/** El celular del jugador se ve cuando la reserva está confirmada (o si la anotó el propio dueño). */
+const celularVisible = (r: Reserva) => r.estado === "confirmada" || r.estado === "no_asistio" || !r.cliente_id;
 
 const ACTIVOS = ["pendiente", "confirmada", "bloqueo"];
 const DIA = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -150,6 +159,26 @@ export default function ReservasDia({
     setRecarga((n) => n + 1);
   }
 
+  // El jugador no llegó: queda anotado (la comisión no se devuelve)
+  async function marcarNoAsistio(r: Reserva) {
+    if (!confirm(`¿Marcar que ${r.nombre_cliente ?? "el jugador"} no se presentó?`)) return;
+    setError(null);
+    const supabase = supabaseNavegador();
+    if (!supabase) return;
+    setOcupado(r.id);
+    const { error } = await supabase.rpc("marcar_no_asistio", { p_codigo: r.codigo });
+    setOcupado(null);
+    if (error)
+      return setError(
+        /no_aplica/.test(error.message)
+          ? "Solo se puede marcar cuando el partido ya empezó."
+          : /marcar_no_asistio|does not exist|schema cache/i.test(error.message)
+            ? "Falta ejecutar la migración 026 en Supabase."
+            : "No se pudo marcar."
+      );
+    setRecarga((n) => n + 1);
+  }
+
   async function quitarBloqueo(r: Reserva) {
     const supabase = supabaseNavegador();
     if (!supabase) return;
@@ -251,7 +280,9 @@ export default function ReservasDia({
                       <>
                         <p className="truncate font-bold">{r.nombre_cliente}</p>
                         <p className="text-xs text-[#5A5A5A]">
-                          {r.celular_cliente && /^9\d{8}$/.test(r.celular_cliente) ? (
+                          {!celularVisible(r) ? (
+                            <span title="Se ve cuando confirmas la reserva">Celular al confirmar</span>
+                          ) : r.celular_cliente && /^9\d{8}$/.test(r.celular_cliente) ? (
                             <a href={`https://wa.me/51${r.celular_cliente}`} target="_blank" rel="noopener noreferrer" className="text-[#6D28D9] underline-offset-2 hover:underline">
                               WhatsApp {r.celular_cliente}
                             </a>
@@ -259,6 +290,9 @@ export default function ReservasDia({
                             r.celular_cliente
                           )}{" "}
                           · {soles(r.monto)} · #{r.codigo}
+                          {r.medio_pago && MEDIOS[r.medio_pago] && (
+                            <span className="ml-1 rounded-full bg-[#F5F3FF] px-1.5 py-0.5 font-bold text-[#5B21B6]">{MEDIOS[r.medio_pago]}</span>
+                          )}
                         </p>
                         {r.nota && <p className="text-xs text-[#5A5A5A]">{r.nota}</p>}
                         <InsigniaHistorial h={r.celular_cliente ? historial[r.celular_cliente] : undefined} />
@@ -289,12 +323,17 @@ export default function ReservasDia({
                         {avisoPago ? "No me llegó" : "Cancelar"}
                       </Accion>
                       <Accion principal onClick={() => cambiarEstado(r, "confirmada")} disabled={ocupado === r.id}>
-                        Confirmar pago
+                        {r.medio_pago === "efectivo" ? "Confirmar reserva" : "Confirmar pago"}
                       </Accion>
                     </>
                   )}
                   {r.estado === "confirmada" && (
                     <>
+                      {new Date(r.inicio).getTime() <= ahora && (
+                        <Accion onClick={() => marcarNoAsistio(r)} disabled={ocupado === r.id}>
+                          No se presentó
+                        </Accion>
+                      )}
                       <Accion onClick={() => cambiarEstado(r, "cancelada")} disabled={ocupado === r.id}>
                         Cancelar
                       </Accion>
@@ -373,7 +412,9 @@ function Estado({ estado, vencida, avisoPago }: { estado: string; vencida: boole
       ? ["Esperando pago", "bg-amber-50 text-amber-800"]
       : estado === "confirmada"
         ? ["Pagada", "bg-[#DCF5EA] text-[#0F7A55]"]
-        : ["Bloqueo", "bg-[#F4F4F4] text-[#5A5A5A]"];
+        : estado === "no_asistio"
+          ? ["No se presentó", "bg-[#F4F4F4] text-[#5A5A5A]"]
+          : ["Bloqueo", "bg-[#F4F4F4] text-[#5A5A5A]"];
   return <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${clase}`}>{texto}</span>;
 }
 

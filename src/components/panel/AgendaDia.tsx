@@ -13,7 +13,7 @@ type Reserva = {
   id: string;
   codigo: string;
   cancha_id: string;
-  estado: "pendiente" | "confirmada" | "cancelada" | "expirada" | "bloqueo";
+  estado: "pendiente" | "confirmada" | "cancelada" | "expirada" | "bloqueo" | "no_asistio";
   inicio: string;
   fin: string;
   monto: number;
@@ -22,7 +22,11 @@ type Reserva = {
   nota: string | null;
   expira_en: string | null;
   pago_avisado_en: string | null;
+  cliente_id?: string | null;
+  medio_pago?: string | null;
 };
+
+const MEDIOS: Record<string, string> = { efectivo: "💵 Efectivo", yape: "📱 Yape", plin: "📲 Plin", banco: "🏦 Banco" };
 
 const PX_MIN = 1.1; // alto en píxeles por minuto (1 h ≈ 66 px)
 const DIA = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -68,7 +72,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
     if (!supabase) return;
     const { data, error } = await supabase
       .from("reservas")
-      .select("id, codigo, cancha_id, estado, inicio, fin, monto, nombre_cliente, celular_cliente, nota, expira_en, pago_avisado_en, canchas!inner(dueno_id)")
+      .select("*, canchas!inner(dueno_id)")
       .eq("canchas.dueno_id", duenoId)
       .in("estado", ["pendiente", "confirmada", "bloqueo"])
       .gte("inicio", inicioDia(fecha).toISOString())
@@ -410,7 +414,10 @@ function DetalleReserva({
 
         {r.estado !== "bloqueo" && (
           <div className="flex flex-col gap-1 text-sm">
-            {r.celular_cliente && /^9\d{8}$/.test(r.celular_cliente) && (
+            {/* El celular del jugador se ve al confirmar (o si la reserva la anotó el dueño) */}
+            {r.cliente_id && r.estado !== "confirmada" && r.estado !== "no_asistio" ? (
+              <p className="text-xs text-[#8A968F]">Su celular aparece cuando confirmas la reserva.</p>
+            ) : r.celular_cliente && /^9\d{8}$/.test(r.celular_cliente) && (
               <a
                 href={`https://wa.me/51${r.celular_cliente}`}
                 target="_blank"
@@ -422,6 +429,7 @@ function DetalleReserva({
             )}
             <p className="text-[#5A5A5A]">
               {soles(r.monto)} · Código #{r.codigo}
+              {r.medio_pago && MEDIOS[r.medio_pago] && <> · {MEDIOS[r.medio_pago]}</>}
             </p>
             <InsigniaHistorial h={h} />
           </div>

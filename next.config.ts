@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Los navegadores piden /favicon.ico por su cuenta: se sirve el ícono de la app (app/icon.svg)
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/icon.svg" }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: seguridad }];
   },

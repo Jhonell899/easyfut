@@ -115,7 +115,13 @@ export default async function DetalleCancha({
 
   const cancha = data as CanchaDetalle;
   const { data: contactos } = await supabase.rpc("contacto_cancha", { p_cancha_id: cancha.id });
-  const contacto = (contactos as { nombre: string | null; celular: string | null }[] | null)?.[0] ?? null;
+  // Desde la 026 solo trae nombre y si está verificado (el celular ya no es público);
+  // con la base antigua trae el celular, que aquí tampoco se muestra.
+  const filaContacto =
+    (contactos as { nombre: string | null; verificado?: boolean; celular?: string | null }[] | null)?.[0] ?? null;
+  const contacto = filaContacto
+    ? { nombre: filaContacto.nombre, verificado: filaContacto.verificado ?? !!filaContacto.celular }
+    : null;
   const fotos = cancha.fotos ?? [];
   const servicios = cancha.servicios ?? [];
   const modalidades = ordenarModalidades(cancha.modalidades);
@@ -235,7 +241,7 @@ export default async function DetalleCancha({
                     <span className="text-slate-500">Administrado por:</span>{" "}
                     <strong className="font-bold text-slate-900">{contacto.nombre}</strong>
                   </div>
-                  {contacto.celular && (
+                  {contacto.verificado && (
                     <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold text-violet-800">
                       ✓ Verificado
                     </span>
@@ -319,7 +325,7 @@ export default async function DetalleCancha({
             />
 
             {/* Contacto del dueño directo */}
-            {contacto && <ContactoDueno nombre={contacto.nombre} celular={contacto.celular} cancha={cancha.nombre} />}
+            {contacto && <ContactoDueno nombre={contacto.nombre} verificado={contacto.verificado} />}
 
             {/* Reseñas de jugadores */}
             {hayResenas && <ResenasCancha resenas={resenas} />}

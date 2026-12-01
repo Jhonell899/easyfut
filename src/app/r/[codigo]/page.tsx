@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 type Reserva = {
   codigo: string;
-  estado: "pendiente" | "confirmada" | "cancelada" | "expirada" | "bloqueo";
+  estado: "pendiente" | "confirmada" | "cancelada" | "expirada" | "bloqueo" | "no_asistio";
   inicio: string;
   fin: string;
   monto: number;
@@ -31,6 +31,7 @@ type Reserva = {
   pago_avisado_en?: string | null;
   medios_pago_cambiado_en?: string | null; // migración 015 (019: nombre nuevo)
   politica_cancelacion?: string | null; // migración 016
+  medio_pago?: string | null; // migración 026: cómo dijo que va a pagar
 };
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -41,6 +42,7 @@ const ESTADOS: Record<string, { texto: string; clase: string }> = {
   confirmada: { texto: "Confirmada", clase: "bg-[#DCF5EA] text-[#0F7A55]" },
   cancelada: { texto: "Cancelada", clase: "bg-red-50 text-red-700" },
   expirada: { texto: "Expirada", clase: "bg-[#F4F4F4] text-[#5A5A5A]" },
+  no_asistio: { texto: "No se presentó", clase: "bg-[#F4F4F4] text-[#5A5A5A]" },
 };
 
 export default async function PaginaReserva({
@@ -127,7 +129,7 @@ export default async function PaginaReserva({
           expiraEn={reserva.expira_en}
           pagoAvisadoEn={reserva.pago_avisado_en ?? null}
           pagos={reserva.medios_pago}
-          medioInicial={medio}
+          medioInicial={reserva.medio_pago ?? medio}
           duenoNombre={reserva.dueno_nombre ?? null}
           duenoCelular={reserva.dueno_celular ?? null}
           nombreCliente={reserva.nombre_cliente ?? null}

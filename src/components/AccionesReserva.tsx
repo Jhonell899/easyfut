@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabaseNavegador } from "@/lib/sesionNavegador";
 
 type Props = {
   codigo: string;
@@ -83,6 +83,7 @@ export default function AccionesReserva(p: Props) {
   }
 
   async function cancelar() {
+    const supabase = supabaseNavegador();
     if (!supabase) return;
     if (!confirm("¿Cancelar esta reserva? El horario quedará libre para otros jugadores.")) return;
     setCancelando(true);
@@ -93,6 +94,8 @@ export default function AccionesReserva(p: Props) {
       return setError(
         /contacta_al_dueno/.test(error.message)
           ? "Esta reserva ya tiene un pago avisado o confirmado. Coordina la cancelación con el dueño."
+          : /sin_permiso|permission denied/i.test(error.message)
+            ? "Ingresa con la cuenta con la que hiciste esta reserva para cancelarla."
           : /cancelar_reserva|does not exist|schema cache/i.test(error.message)
             ? "Falta ejecutar la migración 013 en Supabase."
             : "No pudimos cancelar la reserva. Inténtalo de nuevo."

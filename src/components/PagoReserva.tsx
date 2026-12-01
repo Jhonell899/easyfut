@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { pagosDe } from "@/lib/rentador";
 import { soles } from "@/lib/horario";
 
@@ -37,7 +37,6 @@ export default function PagoReserva(p: Props) {
   const pagos = pagosDe(p.pagos);
   // null hasta montar en el navegador (evita diferencias con el HTML del servidor)
   const [ahora, setAhora] = useState<number | null>(null);
-  const [origen, setOrigen] = useState("");
   const [avisando, setAvisando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiado, setCopiado] = useState<string | null>(null);
@@ -59,7 +58,14 @@ export default function PagoReserva(p: Props) {
     pagos.efectivo && { id: "efectivo", clave: "Efectivo", titulo: "Efectivo en la cancha", dato: "Pagas al llegar", sinCopiar: true },
   ].filter(Boolean) as Medio[];
   // Empieza con la forma de pago que eligió al reservar
+  const supabase = supabaseNavegador();
   const [medio, setMedio] = useState((medios.find((m) => m.id === p.medioInicial) ?? medios[0])?.clave ?? "");
+
+  // Guarda en la reserva cómo va a pagar, para que el dueño lo vea en su panel (migración 026)
+  function elegirMedio(m: Medio) {
+    setMedio(m.clave);
+    supabase?.rpc("elegir_medio_pago", { p_codigo: p.codigo, p_medio: m.id }).then(() => undefined);
+  }
   const enEfectivo = medio === "Efectivo";
 
   const avisado = !!p.pagoAvisadoEn;
@@ -68,7 +74,6 @@ export default function PagoReserva(p: Props) {
   // Reloj y actualización del estado en tiempo real (cuando el dueño confirme)
   useEffect(() => {
     setAhora(Date.now());
-    setOrigen(window.location.origin);
     const reloj = setInterval(() => setAhora(Date.now()), 1000);
 
     // Actualización inmediata al volver a la pestaña (por ejemplo tras pagar en Yape/Plin)
@@ -114,35 +119,26 @@ export default function PagoReserva(p: Props) {
     return "ayer";
   })();
 
-  const celularDueno = p.duenoCelular?.replace(/\D/g, "").slice(-9) ?? "";
-  const mensaje = [
-    `Hola${p.duenoNombre ? ` ${p.duenoNombre.split(" ")[0]}` : ""}, soy ${p.nombreCliente ?? "un cliente"}.`,
-    `Reservé ${p.canchaNombre} el ${p.cuando}.`,
-    enEfectivo
-      ? `Código: ${p.codigo}. Te pagaré ${soles(p.monto)} en efectivo al llegar.`
-      : `Código: ${p.codigo}. Ya te pagué ${soles(p.monto)}${medio ? ` por ${medio}` : ""}.`,
-    `Confírmala aquí: ${origen}/panel/c/${p.canchaId}`,
-  ].join("\n");
-  const whatsapp = celularDueno ? `https://wa.me/51${celularDueno}?text=${encodeURIComponent(mensaje)}` : null;
-
+  // El aviso llega al dueño en su panel, en vivo (ya no por WhatsApp: su celular se
+  // ve recién al confirmar la reserva, así todo pasa por la app)
   async function yaPague() {
     if (!supabase) return;
     setAvisando(true);
     setError(null);
     const { error } = await supabase.rpc("avisar_pago", { p_codigo: p.codigo });
+    setAvisando(false);
     if (error) {
-      setAvisando(false);
       return setError(
         /reserva_vencida/.test(error.message)
           ? "El plazo de 10 minutos ya venció y el horario se liberó."
-          : /avisar_pago|does not exist|schema cache/i.test(error.message)
-            ? "Falta ejecutar la migración 006 en Supabase."
-            : "No pudimos registrar tu aviso. Inténtalo de nuevo."
+          : /sin_permiso|permission denied|JWT|not authorized/i.test(error.message)
+            ? "Ingresa con la cuenta con la que hiciste esta reserva para avisar el pago."
+            : /avisar_pago|does not exist|schema cache/i.test(error.message)
+              ? "Falta ejecutar la migración 006 en Supabase."
+              : "No pudimos registrar tu aviso. Inténtalo de nuevo."
       );
     }
-    if (whatsapp) window.location.href = whatsapp;
-    else router.refresh();
-    setAvisando(false);
+    router.refresh();
   }
 
   async function copiar(texto: string) {
@@ -181,11 +177,10 @@ export default function PagoReserva(p: Props) {
             </>
           )}
         </p>
-        {whatsapp && (
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="self-start font-bold underline-offset-2 hover:underline">
-            Escribirle otra vez por WhatsApp
-          </a>
-        )}
+        <p className="text-xs text-[#4C1D95]">
+          El dueño ya ve tu aviso en su panel. Cuando confirme, aquí aparecerán su contacto y el chat. Si no responde,
+          escríbenos a <strong>easyfutinquiries@gmail.com</strong>.
+        </p>
       </section>
     );
   }
@@ -218,7 +213,7 @@ export default function PagoReserva(p: Props) {
       {cambioReciente && (
         <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
           <strong>Atención:</strong> los datos de pago de esta cancha se actualizaron {cambioReciente}. Antes de pagar,
-          comprueba el nombre del titular{whatsapp ? " o confírmalo con el dueño por WhatsApp" : ""}.
+          comprueba el nombre del titular.
         </p>
       )}
 
@@ -268,7 +263,7 @@ export default function PagoReserva(p: Props) {
               <button
                 type="button"
                 onClick={() => {
-                  setMedio(m.clave);
+                  elegirMedio(m);
                   if (!m.sinCopiar) copiar(m.dato);
                 }}
                 className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 px-3 py-2.5 text-left ${
@@ -314,16 +309,16 @@ export default function PagoReserva(p: Props) {
         type="button"
         onClick={yaPague}
         disabled={avisando || (!!pagos.titular && !nombreVerificado && !enEfectivo)}
-        className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 font-bold text-white disabled:opacity-60"
+        className="boton-morado flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold text-white disabled:opacity-60"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" />
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5" />
         </svg>
         {avisando
           ? "Avisando…"
           : enEfectivo
-            ? "Pagaré en efectivo · Avisar al dueño por WhatsApp"
-            : "Ya pagué · Avisar al dueño por WhatsApp"}
+            ? "Pagaré en efectivo · Avisar al dueño"
+            : "Ya pagué · Avisar al dueño"}
       </button>
       <p className="text-center text-xs text-[#5A5A5A]">
         {enEfectivo
