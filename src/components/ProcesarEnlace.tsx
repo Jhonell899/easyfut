@@ -220,7 +220,13 @@ export default function ProcesarEnlace() {
       if (solicitud && UUID.test(solicitud)) {
         if (mismoNavegador) {
           // Es el mismo dispositivo que pidió entrar: se aprueba y entra
-          await supabase.rpc("aprobar_ingreso", { p_solicitud: solicitud, p_aprobar: true, p_este_dispositivo: true });
+          const { error: errAprobarAqui } = await supabase.rpc("aprobar_ingreso", {
+            p_solicitud: solicitud,
+            p_aprobar: true,
+            p_este_dispositivo: true,
+          });
+          // La sesión del enlace ya es válida: se entra igual, pero queda registrado
+          if (errAprobarAqui) console.warn("No se pudo aprobar el ingreso:", errAprobarAqui.message);
           return entrarAqui(dest);
         }
         // Sin la migración 025 o solicitud de otra cuenta: se entra como antes
@@ -273,7 +279,12 @@ export default function ProcesarEnlace() {
     // Se cierran las sesiones abiertas en otros dispositivos
     await supabase.auth.signOut({ scope: "others" });
     if (p.solicitud) {
-      await supabase.rpc("aprobar_ingreso", { p_solicitud: p.solicitud.id, p_aprobar: true, p_este_dispositivo: p.mismo });
+      const { error: errAprobarClave } = await supabase.rpc("aprobar_ingreso", {
+        p_solicitud: p.solicitud.id,
+        p_aprobar: true,
+        p_este_dispositivo: p.mismo,
+      });
+      if (errAprobarClave) console.warn("No se pudo aprobar el ingreso:", errAprobarClave.message);
     }
     if (p.mismo || !p.solicitud) return entrarAqui();
     setOcupado(false);
@@ -284,7 +295,8 @@ export default function ProcesarEnlace() {
     const supabase = temporal.current;
     if (!supabase) return;
     setOcupado(true);
-    await supabase.rpc("aprobar_ingreso", { p_solicitud: s.id, p_aprobar: false });
+    const { error: errAnular } = await supabase.rpc("aprobar_ingreso", { p_solicitud: s.id, p_aprobar: false });
+    if (errAnular) console.warn("No se pudo anular la solicitud:", errAnular.message);
     await supabase.auth.signOut({ scope: "local" });
     setOcupado(false);
     setPantalla({ tipo: "recuperacionAnulada" });
@@ -303,7 +315,7 @@ export default function ProcesarEnlace() {
           ⚠️
         </span>
         <p className="text-sm text-[#4A4A4A]">{pantalla.mensaje}</p>
-        <p className="text-xs text-[#8A968F]">
+        <p className="text-xs text-[#6B7280]">
           Si estabas creando tu cuenta, es probable que ya haya quedado confirmada: prueba entrar con tu correo y
           contraseña.
         </p>

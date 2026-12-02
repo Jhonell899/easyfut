@@ -9,6 +9,7 @@ type Fila = { monto: number; inicio: string };
 /** Ingresos confirmados del dueño: hoy, esta semana y este mes, con una barra por día. */
 export default function IngresosDueno({ duenoId }: { duenoId: string }) {
   const [filas, setFilas] = useState<Fila[] | null>(null);
+  const [falla, setFalla] = useState(false);
 
   const hoy = hoyLima();
   const lunes = sumarDias(hoy, -((diaSemana(hoy) + 6) % 7));
@@ -23,10 +24,18 @@ export default function IngresosDueno({ duenoId }: { duenoId: string }) {
       .eq("estado", "confirmada")
       .gte("inicio", inicioDia(desde).toISOString())
       .lt("inicio", inicioDia(sumarDias(hoy, 1)).toISOString())
-      .then(({ data }) => setFilas((data ?? []) as unknown as Fila[]));
+      .then(({ data, error }) => {
+        if (error) return setFalla(true);
+        setFilas((data ?? []) as unknown as Fila[]);
+      });
   }, [duenoId, desde, hoy]);
 
-  if (!filas) return <div className="h-28 animate-pulse rounded-2xl bg-white" />;
+  if (!filas)
+    return falla ? (
+      <p className="rounded-2xl bg-white p-4 text-sm text-[#5A5A5A]">No pudimos cargar tus ingresos. Recarga la página.</p>
+    ) : (
+      <div className="h-28 animate-pulse rounded-2xl bg-white" />
+    );
 
   const entre = (a: string, b: string) => {
     const [ini, fin] = [inicioDia(a).getTime(), inicioDia(b).getTime()];
@@ -49,7 +58,7 @@ export default function IngresosDueno({ duenoId }: { duenoId: string }) {
     <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
       <div className="flex items-baseline justify-between">
         <h2 className="font-bold">Ingresos confirmados</h2>
-        <span className="text-xs text-[#8A968F] first-letter:uppercase">
+        <span className="text-xs text-[#6B7280] first-letter:uppercase">
           {fmtFecha(inicioDia(hoy), { month: "long", year: "numeric" })}
         </span>
       </div>
@@ -69,13 +78,13 @@ export default function IngresosDueno({ duenoId }: { duenoId: string }) {
               className={`w-full rounded-t-md ${x.d === hoy ? "bg-[#6D28D9]" : x.futuro ? "bg-[#F2F2F2]" : "bg-[#C4B5FD]"}`}
               style={{ height: `${Math.max(4, (x.total / maximo) * 56)}px` }}
             />
-            <span className={`text-[10px] ${x.d === hoy ? "font-bold text-[#6D28D9]" : "text-[#8A968F]"}`}>
+            <span className={`text-[10px] ${x.d === hoy ? "font-bold text-[#6D28D9]" : "text-[#6B7280]"}`}>
               {["D", "L", "M", "M", "J", "V", "S"][diaSemana(x.d)]}
             </span>
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-[#8A968F]">Solo cuenta reservas con pago confirmado, hasta hoy.</p>
+      <p className="text-[11px] text-[#6B7280]">Solo cuenta reservas con pago confirmado, hasta hoy.</p>
     </section>
   );
 }

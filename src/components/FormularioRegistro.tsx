@@ -249,7 +249,7 @@ export default function FormularioRegistro({
         {enviando ? "Creando cuenta…" : tipo === "dueno" ? "Crear cuenta de rentador" : "Crear cuenta"}
       </button>
 
-      <p className="text-center text-xs text-[#8A968F]">
+      <p className="text-center text-xs text-[#6B7280]">
         Al crear tu cuenta aceptas los{" "}
         <Link href="/terminos" target="_blank" className="underline">
           Términos

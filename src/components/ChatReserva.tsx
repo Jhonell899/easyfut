@@ -227,7 +227,7 @@ export default function ChatReserva({ chatId }: { chatId: string }) {
                 }`}
               >
                 {m.texto}
-                <span className={`mt-1 block text-right text-[10px] ${m.autor === datos.soy ? "text-white/70" : "text-[#8A968F]"}`}>
+                <span className={`mt-1 block text-right text-[10px] ${m.autor === datos.soy ? "text-white/70" : "text-[#6B7280]"}`}>
                   {dia(m.created_at)} · {hora(m.created_at)}
                 </span>
               </p>
@@ -271,7 +271,7 @@ export default function ChatReserva({ chatId }: { chatId: string }) {
               Enviar
             </button>
           </div>
-          <p className="text-[11px] text-[#8A968F]">No compartas contraseñas ni códigos de Yape por aquí.</p>
+          <p className="text-[11px] text-[#6B7280]">No compartas contraseñas ni códigos de Yape por aquí.</p>
         </form>
       ) : (
         <p className="rounded-2xl bg-[#F4F4F4] p-3 text-center text-sm text-[#5A5A5A]">

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCerrarConEscape } from "@/hooks/useCerrarConEscape";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import WhatsappCliente from "@/components/panel/WhatsappCliente";
 import CobrarEfectivo from "@/components/panel/CobrarEfectivo";
@@ -81,9 +82,13 @@ export default function ReservasDia({
   const [nuevo, setNuevo] = useState<Nuevo | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
 
+  // Último día pedido: si el dueño cambia rápido de día, una respuesta vieja se ignora
+  const pedido = useRef("");
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
+    const clave = `${canchaId}|${fecha}`;
+    pedido.current = clave;
     setError(null);
     const { data, error } = await supabase
       .from("reservas")
@@ -92,6 +97,7 @@ export default function ReservasDia({
       .gte("inicio", inicioDia(fecha).toISOString())
       .lt("inicio", inicioDia(sumarDias(fecha, 1)).toISOString())
       .order("inicio");
+    if (pedido.current !== clave) return;
     // Si falla, se avisa y se conserva lo que ya se veía (no se muestra el día vacío)
     if (error) return setError("No pudimos cargar las reservas. Revisa tu conexión y vuelve a intentar.");
     setReservas((data ?? []) as unknown as Reserva[]);
@@ -126,7 +132,12 @@ export default function ReservasDia({
   const activas = (reservas ?? []).filter((r) => ACTIVOS.includes(r.estado));
   const { mapa: historial, recargar: recargarHistorial } = useHistorial((reservas ?? []).map((r) => `${r.id}:${r.estado}`));
   const inactivas = (reservas ?? []).filter((r) => !ACTIVOS.includes(r.estado));
-  const ahora = Date.now();
+  // La hora avanza sola: "vencida", "Pasó" y "Libre" se actualizan con el panel abierto
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 30000);
+    return () => clearInterval(t);
+  }, []);
 
   const filas = useMemo(() => {
     type Fila = { tipo: "libre"; ini: number; fin: number; precio: number; finFranja: number } | { tipo: "reserva"; r: Reserva; ini: number };
@@ -218,13 +229,13 @@ export default function ReservasDia({
       {/* Selector de día */}
       <div className="rounded-2xl bg-white p-3 shadow-sm">
         <div className="mb-2 flex items-center justify-between">
-          <button type="button" onClick={() => setDesde(sumarDias(desde, -7))} className="rounded-lg px-2 py-1 text-[#6D28D9]" aria-label="Semana anterior">
+          <button type="button" onClick={() => setDesde(sumarDias(desde, -7))} className="min-h-[40px] min-w-[40px] rounded-lg px-2 py-1 text-[#6D28D9]" aria-label="Semana anterior">
             ‹
           </button>
           <span className="text-sm font-bold first-letter:uppercase">
             {fmtFecha(instante(fecha, 720), { weekday: "long", day: "numeric", month: "long" })}
           </span>
-          <button type="button" onClick={() => setDesde(sumarDias(desde, 7))} className="rounded-lg px-2 py-1 text-[#6D28D9]" aria-label="Semana siguiente">
+          <button type="button" onClick={() => setDesde(sumarDias(desde, 7))} className="min-h-[40px] min-w-[40px] rounded-lg px-2 py-1 text-[#6D28D9]" aria-label="Semana siguiente">
             ›
           </button>
         </div>
@@ -255,7 +266,7 @@ export default function ReservasDia({
         <Dato valor={soles(porCobrar)} etiqueta="Por cobrar" resaltar={porCobrar > 0} />
       </div>
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
 
       {reservas === null ? (
         <div className="h-40 animate-pulse rounded-2xl bg-white" />
@@ -273,7 +284,7 @@ export default function ReservasDia({
                   <span className="w-24 font-bold tabular-nums">
                     {fmtMinutos(f.ini)}–{fmtMinutos(f.fin)}
                   </span>
-                  <span className="flex-1 text-[#8A968F]">{paso ? "Pasó" : "Libre"}</span>
+                  <span className="flex-1 text-[#6B7280]">{paso ? "Pasó" : "Libre"}</span>
                   {!paso && (
                     <button
                       type="button"
@@ -545,21 +556,25 @@ export function NuevaReserva({
     onCreada();
   }
 
+  useCerrarConEscape(onCerrar);
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40 sm:items-center" onClick={onCerrar}>
       <form
         onSubmit={guardar}
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-nueva-reserva"
         className="flex w-full max-w-md flex-col gap-4 rounded-t-3xl bg-white p-5 sm:rounded-3xl"
       >
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="text-lg font-bold">Agregar a las {fmtMinutos(datos.ini)}</h3>
+            <h3 id="titulo-nueva-reserva" className="text-lg font-bold">Agregar a las {fmtMinutos(datos.ini)}</h3>
             <p className="text-sm text-[#5A5A5A] first-letter:uppercase">
               {fmtFecha(instante(fecha, 720), { weekday: "long", day: "numeric", month: "long" })}
             </p>
           </div>
-          <button type="button" onClick={onCerrar} className="p-1 text-[#8A968F]" aria-label="Cerrar">
+          <button type="button" onClick={onCerrar} className="min-h-[40px] min-w-[40px] p-1 text-[#6B7280]" aria-label="Cerrar">
             ✕
           </button>
         </div>
@@ -616,7 +631,7 @@ export function NuevaReserva({
           </label>
         )}
 
-        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
 
         <button type="submit" disabled={guardando} className="rounded-xl bg-[#6D28D9] py-3 font-bold text-white disabled:opacity-50">
           {guardando ? "Guardando…" : tipo === "presencial" ? "Guardar reserva (pagada)" : "Bloquear horario"}

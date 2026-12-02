@@ -224,7 +224,7 @@ export default function VerificarCelular({ celularInicial }: { celularInicial?: 
               type="button"
               onClick={enviar}
               disabled={espera > 0 || ocupado}
-              className="font-bold text-[#6D28D9] disabled:font-normal disabled:text-[#8A968F]"
+              className="font-bold text-[#6D28D9] disabled:font-normal disabled:text-[#6B7280]"
             >
               {espera > 0 ? `Reenviar en ${espera} s` : "Reenviar código"}
             </button>

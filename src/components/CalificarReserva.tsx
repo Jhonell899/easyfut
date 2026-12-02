@@ -62,7 +62,7 @@ export default function CalificarReserva({ codigo, canchaNombre }: { codigo: str
             <strong>Respuesta del dueño:</strong> {existente.respuesta}
           </p>
         )}
-        <p className="text-xs text-[#8A968F]">¡Gracias! Tu opinión ayuda a otros jugadores.</p>
+        <p className="text-xs text-[#6B7280]">¡Gracias! Tu opinión ayuda a otros jugadores.</p>
       </section>
     );
   }
@@ -103,7 +103,7 @@ export default function CalificarReserva({ codigo, canchaNombre }: { codigo: str
         placeholder="Cuéntales a otros jugadores: estado del grass, iluminación, atención… (opcional)"
         className="rounded-xl border border-[#E3E3E3] px-3 py-2.5 text-base outline-none focus:border-[#6D28D9]"
       />
-      <p className="-mt-2 text-right text-[11px] text-[#8A968F]">{comentario.length}/500</p>
+      <p className="-mt-2 text-right text-[11px] text-[#6B7280]">{comentario.length}/500</p>
 
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 

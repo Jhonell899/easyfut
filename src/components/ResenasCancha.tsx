@@ -64,7 +64,7 @@ export default function ResenasCancha({ resenas }: { resenas: ResenaPublica[] })
                   <p className="text-[11px] font-bold text-[#0F7A55]">✓ Jugó aquí</p>
                 </div>
               </div>
-              <span className="text-xs text-[#8A968F]">
+              <span className="text-xs text-[#6B7280]">
                 {fmtFecha(r.created_at, { day: "numeric", month: "short", year: "numeric" })}
               </span>
             </div>

@@ -53,7 +53,7 @@ export default function ActivarAvisos() {
     return (
       <p className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 text-xs text-[#5A5A5A] shadow-sm">
         <span>🔔 Avisos activados en este dispositivo.</span>
-        <button type="button" onClick={desactivar} disabled={ocupado} className="font-bold text-[#8A968F]">
+        <button type="button" onClick={desactivar} disabled={ocupado} className="font-bold text-[#6B7280]">
           Desactivar
         </button>
       </p>

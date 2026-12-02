@@ -162,15 +162,15 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
           <button
             type="button"
             onClick={async () => setPermiso(await Notification.requestPermission())}
-            className="rounded-full bg-[#0A3D2E] px-3 py-1 text-xs font-bold text-white"
+            className="min-h-[36px] rounded-full bg-[#0A3D2E] px-3 py-1 text-xs font-bold text-white"
           >
             🔔 Activar avisos
           </button>
         )}
-        {permiso === "denied" && <span className="text-xs text-[#8A968F]">Avisos bloqueados en el navegador</span>}
+        {permiso === "denied" && <span className="text-xs text-[#6B7280]">Avisos bloqueados en el navegador</span>}
       </div>
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
 
       {falloCarga && (
         <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900" role="alert">
@@ -207,7 +207,7 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
                     <p className="text-[#5A5A5A] first-letter:uppercase">
                       {fmtFecha(r.inicio, { weekday: "short", day: "numeric", month: "short" })} · {hora(r.inicio)}–{hora(r.fin)}
                     </p>
-                    <Link href={`/panel/c/${r.canchas?.id}`} className="text-xs text-[#8A968F] hover:underline">
+                    <Link href={`/panel/c/${r.canchas?.id}`} className="text-xs text-[#6B7280] hover:underline">
                       {r.canchas?.nombre} · #{r.codigo}
                     </Link>
                     <InsigniaHistorial h={historial[r.id]} />

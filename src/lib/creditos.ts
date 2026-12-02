@@ -15,10 +15,12 @@ export function creditos(n: number): string {
  * con tope de 1 crédito por cada S/ 0.80 pagado (igual que sumar_recarga en la base).
  */
 export function creditosDeRecarga(pagado: number, creditosPaquete: number | null, bonoPct: number, bonoDesde: number) {
-  const base = creditosPaquete ?? pagado;
-  const promo = bonoPct > 0 && pagado >= bonoDesde ? Math.round(pagado * bonoPct) / 100 : 0;
-  const tope = Math.floor(pagado * 125) / 100; // pagado / 0.80
-  return Math.min(base + promo, tope);
+  // En céntimos enteros: con decimales, 8.04 × 125 da 1004.999… y saldría 0.01 de menos
+  const pagadoC = Math.round(pagado * 100);
+  const baseC = Math.round((creditosPaquete ?? pagado) * 100);
+  const promoC = bonoPct > 0 && pagado >= bonoDesde ? Math.round((pagadoC * bonoPct) / 100) : 0;
+  const topeC = Math.floor((pagadoC * 125) / 100); // pagado / 0.80
+  return Math.min(baseC + promoC, topeC) / 100;
 }
 
 /** Precio de cada crédito en un paquete: "S/ 0.80". */

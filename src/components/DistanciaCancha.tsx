@@ -15,7 +15,7 @@ export default function DistanciaCancha({ lat, lng }: { lat: number; lng: number
         <span className="text-[#1B1B1B]">
           A <strong>{fmtDistancia(km)}</strong> de ti
         </span>
-        <span className="ml-auto text-xs text-[#8A968F]">en línea recta</span>
+        <span className="ml-auto text-xs text-[#6B7280]">en línea recta</span>
       </div>
     );
   }

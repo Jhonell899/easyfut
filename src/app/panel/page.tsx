@@ -270,7 +270,7 @@ export default async function Panel() {
                                   r.medio_pago && MEDIOS[r.medio_pago] ? ` · ${MEDIOS[r.medio_pago]}` : ""
                                 }`}
                           </p>
-                          <p className="truncate text-xs text-[#8A968F]">{r.canchas?.nombre}</p>
+                          <p className="truncate text-xs text-[#6B7280]">{r.canchas?.nombre}</p>
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
                           <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${ESTADOS[r.estado] ?? ""}`}>
@@ -385,7 +385,7 @@ function GuiaPrimerosPasos({ pasos }: { pasos: Paso[] }) {
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div>
-                  <p className={`text-sm font-bold ${p.hecho ? "text-[#8A968F] line-through decoration-1" : "text-[#1B1B1B]"}`}>
+                  <p className={`text-sm font-bold ${p.hecho ? "text-[#6B7280] line-through decoration-1" : "text-[#1B1B1B]"}`}>
                     {p.titulo}
                   </p>
                   {!p.hecho && p.detalle && <p className="text-xs text-[#5A5A5A]">{p.detalle}</p>}

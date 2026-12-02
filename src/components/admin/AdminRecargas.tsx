@@ -117,6 +117,8 @@ export default function AdminRecargas() {
   const [promoHasta, setPromoHasta] = useState("");
   const [promoMensaje, setPromoMensaje] = useState<string | null>(null);
 
+  const [guardandoAjuste, setGuardandoAjuste] = useState(false);
+
   const cargar = useCallback(async () => {
     if (!supabase) return;
     const [r, s, a, av] = await Promise.all([
@@ -290,12 +292,15 @@ export default function AdminRecargas() {
 
   async function guardarAjuste(e: React.FormEvent) {
     e.preventDefault();
-    if (!supabase || !ajuste) return;
+    // Un doble clic no debe ajustar dos veces el saldo
+    if (!supabase || !ajuste || guardandoAjuste) return;
+    setGuardandoAjuste(true);
     const { error } = await supabase.rpc("admin_ajustar_saldo", {
       p_dueno: ajuste.dueno,
       p_monto: Number(ajuste.monto.replace(",", ".")),
       p_nota: ajuste.nota,
     });
+    setGuardandoAjuste(false);
     if (error) return window.alert("Revisa el monto (no 0, máximo 1000) y escribe un motivo.");
     setAjuste(null);
     cargar();
@@ -822,7 +827,11 @@ export default function AdminRecargas() {
                       className="flex-1 rounded-lg border border-[#E3E3E3] px-2 py-1"
                     />
                     <div className="flex gap-2">
-                      <button type="submit" className="rounded-lg bg-[#6D28D9] px-3 py-1 font-bold text-white">
+                      <button
+                        type="submit"
+                        disabled={guardandoAjuste}
+                        className="rounded-lg bg-[#6D28D9] px-3 py-1 font-bold text-white disabled:opacity-50"
+                      >
                         Guardar
                       </button>
                       <button type="button" onClick={() => setAjuste(null)} className="rounded-lg px-3 py-1 font-bold text-[#5A5A5A]">

@@ -152,6 +152,7 @@ export default async function PaginaReserva({
           pagos={reserva.medios_pago}
           medioInicial={reserva.medio_pago ?? medio}
           falloAviso={aviso === "fallo"}
+          ahoraServidor={Date.now()}
           duenoNombre={reserva.dueno_nombre ?? null}
           duenoCelular={reserva.dueno_celular ?? null}
           nombreCliente={reserva.nombre_cliente ?? null}

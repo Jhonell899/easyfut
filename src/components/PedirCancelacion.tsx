@@ -79,7 +79,7 @@ export default function PedirCancelacion({
           Pedir cancelación al dueño
         </a>
       )}
-      <a href="/terminos" className="text-xs text-[#8A968F] underline">
+      <a href="/terminos" className="text-xs text-[#6B7280] underline">
         Cómo funcionan las cancelaciones
       </a>
     </section>

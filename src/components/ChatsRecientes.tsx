@@ -57,7 +57,7 @@ export default function ChatsRecientes({ titulo = "Chats" }: { titulo?: string }
                     {fmtFecha(c.proxima_inicio, { weekday: "short", day: "numeric", month: "short" })} · {c.proxima_cancha}
                   </span>
                 )}
-                {c.ultimo_texto && <span className="block truncate text-xs text-[#8A968F]">{c.ultimo_texto}</span>}
+                {c.ultimo_texto && <span className="block truncate text-xs text-[#6B7280]">{c.ultimo_texto}</span>}
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 {Number(c.no_leidos) > 0 ? (
@@ -65,7 +65,7 @@ export default function ChatsRecientes({ titulo = "Chats" }: { titulo?: string }
                     {c.no_leidos}
                   </span>
                 ) : !c.abierto ? (
-                  <span className="text-[11px] text-[#8A968F]">Cerrado</span>
+                  <span className="text-[11px] text-[#6B7280]">Cerrado</span>
                 ) : null}
               </span>
             </Link>

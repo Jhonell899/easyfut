@@ -9,10 +9,10 @@
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
---   "RESULTADO: 50 de 50 pruebas bien"  → todo funciona
---   "RESULTADO: 48 de 50 …" y la lista ✗ → qué falló y por qué
+--   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
+--   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 036. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 037. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -55,6 +55,9 @@ declare
   v_j uuid := gen_random_uuid();   -- jugador 1
   v_k uuid := gen_random_uuid();   -- jugador 2
   v_a uuid := gen_random_uuid();   -- admin
+  v_d2 uuid := gen_random_uuid();  -- otro dueño (no debe poder tocar lo del primero)
+  v_c3 uuid;                       -- segunda cancha del dueño (pruebas de devolución)
+  v_cod6 text; v_cod7 text; v_sql text; v_res text;
   v_c uuid;                        -- cancha
   v_dia1 date := (now() at time zone 'America/Lima')::date + 1;
   v_dia2 date := (now() at time zone 'America/Lima')::date + 2;
@@ -62,7 +65,7 @@ declare
   v_id1 uuid; v_id3 uuid; v_id4 uuid; v_id5 uuid; v_cod5 text; v_man uuid;
   v_txt text; v_num numeric; v_n int; v_bool boolean; v_json jsonb; v_uuid uuid;
   v_saldo0 numeric; v_saldo1 numeric;
-  v_paq uuid; v_rec1 uuid; v_rec2 uuid; v_cierre uuid; v_caso uuid; v_dev uuid;
+  v_paq uuid; v_rec1 uuid; v_rec2 uuid; v_cierre uuid; v_caso uuid; v_dev uuid; v_dev2 uuid;
   v_bien int; v_total int; v_fallas text;
   u record;
 begin
@@ -73,7 +76,8 @@ begin
       (v_d, 'Dueño Prueba',   '911111111', 'dueno',   false),
       (v_j, 'Jugador Uno',    '922222222', 'cliente', false),
       (v_k, 'Jugador Dos',    '933333333', 'cliente', false),
-      (v_a, 'Admin Prueba',   '944444444', 'cliente', true)
+      (v_a, 'Admin Prueba',   '944444444', 'cliente', true),
+      (v_d2, 'Dueño Dos',     '955555555', 'dueno',   false)
     ) as t(id, nombre, celular, rol, admin)
   loop
     insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -91,7 +95,8 @@ begin
 
   update ajustes_easyfut set yape_numero = coalesce(yape_numero, '987654321'),
                              yape_titular = coalesce(yape_titular, 'EasyFut Prueba'),
-                             auto_hasta = 20, auto_por_dia = 50
+                             auto_hasta = 20, auto_por_dia = 50,
+                             bono_porcentaje = 0   -- sin promoción: los montos esperados son exactos
    where id = 1;
 
   insert into canchas (dueno_id, nombre, slug, deporte, direccion, distrito, duracion_turno_min, activa,
@@ -108,6 +113,13 @@ begin
   values (v_d, 'regalo', 5, 'Regalo de prueba')
   on conflict do nothing;
   perform public._t_ok('0.1 El dueño nuevo tiene créditos de bienvenida', saldo_de(v_d) >= 5, 'saldo ' || saldo_de(v_d));
+  -- Créditos de sobra para todas las confirmaciones de la prueba
+  insert into movimientos_saldo (dueno_id, tipo, monto, detalle) values (v_d, 'ajuste', 20, 'Saldo de prueba');
+  insert into canchas (dueno_id, nombre, slug, deporte, direccion, distrito, duracion_turno_min, activa,
+                       medios_pago, politica_cancelacion)
+  values (v_d, 'Cancha de Prueba Dos', 'prueba2-' || substr(md5(random()::text), 1, 8), 'futbol', 'Av. Prueba 456',
+          'Lima', 60, true, '{"yape": "911111111", "titular": "Dueño Prueba"}'::jsonb, 'moderada')
+  returning id into v_c3;
 
   ---------------------------------------------------------------------------
   -- 1. Reserva pagada por Yape
@@ -195,6 +207,33 @@ begin
   end;
   perform public._t_sistema();
 
+  -- 1b. Límites: una reserva sin pagar a la vez y nada de horarios dobles
+  begin
+    perform public._t_como(v_j);
+    select r_codigo into v_cod6 from crear_reserva(v_c, (v_dia1 + time '12:00') at time zone 'America/Lima',
+                                                    (v_dia1 + time '13:00') at time zone 'America/Lima', 'Jugador Uno', null);
+    begin
+      perform crear_reserva(v_c, (v_dia1 + time '13:00') at time zone 'America/Lima',
+                            (v_dia1 + time '14:00') at time zone 'America/Lima', 'Jugador Uno', null);
+      perform public._t_ok('1.13 Solo una reserva sin pagar a la vez', false, 'lo dejó');
+    exception when others then
+      perform public._t_ok('1.13 Solo una reserva sin pagar a la vez', sqlerrm like '%pendiente_activa%', sqlerrm);
+    end;
+    perform public._t_ok('1.14 El jugador puede cancelar su reserva sin pagar', cancelar_reserva(v_cod6));
+  exception when others then perform public._t_ok('1.13 Límites de reserva', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_k);
+    perform crear_reserva(v_c, (v_dia1 + time '08:00') at time zone 'America/Lima',
+                          (v_dia1 + time '09:00') at time zone 'America/Lima', 'Jugador Dos', null);
+    perform public._t_ok('1.15 Nadie puede reservar un horario ya tomado', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('1.15 Nadie puede reservar un horario ya tomado', sqlerrm like '%horario_ocupado%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
   ---------------------------------------------------------------------------
   -- 2. Puertas traseras cerradas (034)
   ---------------------------------------------------------------------------
@@ -212,9 +251,10 @@ begin
     delete from reservas where id = v_id1;
     get diagnostics v_n = row_count;
     perform public._t_ok('2.2 El dueño no puede borrar reservas de jugadores', v_n = 0, v_n || ' borradas');
-  exception when others then perform public._t_ok('2.2 El dueño no puede borrar reservas de jugadores', true);
+  exception when others then perform public._t_ok('2.2 El dueño no puede borrar reservas de jugadores', sqlstate = '42501', sqlerrm);
   end;
   perform public._t_sistema();
+  perform public._t_ok('2.2b La reserva sigue ahí', exists (select 1 from reservas where id = v_id1));
 
   begin
     perform public._t_como(v_d);
@@ -222,7 +262,8 @@ begin
     values (v_c, v_j, now() - interval '3 hours', now() - interval '2 hours', 'Falsa', '922222222', 50, 'confirmada', 'efectivo');
     perform public._t_ok('2.3 El dueño no puede inventar reservas de un jugador', false, 'lo dejó');
   exception when others then
-    perform public._t_ok('2.3 El dueño no puede inventar reservas de un jugador', true, sqlerrm);
+    perform public._t_ok('2.3 El dueño no puede inventar reservas de un jugador',
+                         sqlerrm like '%cambio_no_permitido%' or sqlstate = '42501', sqlerrm);
   end;
   perform public._t_sistema();
 
@@ -231,27 +272,29 @@ begin
     update reservas set estado = 'cancelada' where id = v_id1;
     perform public._t_ok('2.4 El dueño no puede cancelar a mano una confirmada', false, 'lo dejó');
   exception when others then
-    perform public._t_ok('2.4 El dueño no puede cancelar a mano una confirmada', true, sqlerrm);
+    perform public._t_ok('2.4 El dueño no puede cancelar a mano una confirmada', sqlerrm like '%cambio_no_permitido%', sqlerrm);
   end;
   perform public._t_sistema();
 
   begin
     perform public._t_como(v_j);
-    update reservas set estado = 'confirmada' where id = v_id1;
+    update reservas set estado = 'cancelada' where id = v_id1;
     get diagnostics v_n = row_count;
     perform public._t_ok('2.5 El jugador no puede editar su reserva', v_n = 0, v_n || ' cambiadas');
-  exception when others then perform public._t_ok('2.5 El jugador no puede editar su reserva', true);
+  exception when others then perform public._t_ok('2.5 El jugador no puede editar su reserva', sqlstate = '42501', sqlerrm);
   end;
   perform public._t_sistema();
+  perform public._t_ok('2.5b La reserva sigue confirmada', exists (select 1 from reservas where id = v_id1 and estado = 'confirmada'));
 
   begin
     perform public._t_como(v_d);
     delete from canchas where id = v_c;
     get diagnostics v_n = row_count;
     perform public._t_ok('2.6 El dueño no puede borrar su cancha', v_n = 0, v_n || ' borradas');
-  exception when others then perform public._t_ok('2.6 El dueño no puede borrar su cancha', true);
+  exception when others then perform public._t_ok('2.6 El dueño no puede borrar su cancha', sqlstate = '42501', sqlerrm);
   end;
   perform public._t_sistema();
+  perform public._t_ok('2.6b La cancha sigue ahí', exists (select 1 from canchas where id = v_c));
 
   begin
     perform public._t_como(v_d);
@@ -290,6 +333,33 @@ begin
   exception when others then perform public._t_ok('2.10 Reserva presencial del dueño', false, sqlerrm);
   end;
   perform public._t_sistema();
+
+  -- 2b. Funciones del admin: ni el dueño ni el jugador las pueden usar
+  foreach v_sql in array array[
+    'select admin_revisar_recarga(gen_random_uuid(), true, null)',
+    'select admin_guardar_paquete(null, 10, 10, true)',
+    'select admin_resolver_falta(gen_random_uuid(), true)',
+    'select admin_suspender_cuenta(gen_random_uuid(), true)',
+    'select admin_cuadrar(array[gen_random_uuid()])',
+    'select * from admin_faltas()',
+    'select * from admin_devoluciones()',
+    'select * from admin_bitacora(null, 5)',
+    'select * from admin_casos()',
+    'select * from admin_recargas()'
+  ] loop
+    foreach v_uuid in array array[v_d, v_j] loop
+      begin
+        perform public._t_como(v_uuid);
+        execute v_sql;
+        perform public._t_ok('2.12 Solo el admin [' || case when v_uuid = v_d then 'dueño' else 'jugador' end || '] ' || v_sql,
+                             false, 'lo dejó');
+      exception when others then
+        perform public._t_ok('2.12 Solo el admin [' || case when v_uuid = v_d then 'dueño' else 'jugador' end || '] ' || v_sql,
+                             sqlerrm like '%sin_permiso%', sqlerrm);
+      end;
+      perform public._t_sistema();
+    end loop;
+  end loop;
 
   ---------------------------------------------------------------------------
   -- 3. Cancelación del dueño, devolución, reclamo y reportes aislados
@@ -341,6 +411,42 @@ begin
   end;
   perform public._t_sistema();
 
+  -- 3b. Devolución según la política moderada: 0 % (5 h antes), 50 % (7 h) y 100 % (25 h)
+  foreach v_num in array array[5, 7, 25]::numeric[] loop
+    perform set_config('request.jwt.claim.sub', v_j::text, true);
+    insert into reservas (cancha_id, cliente_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado, medio_pago)
+    values (v_c3, v_j, now() + make_interval(hours => v_num::int), now() + make_interval(hours => v_num::int + 1),
+            'Jugador Uno', '922222222', 50, 'pendiente', 'yape')
+    returning codigo into v_txt;
+    perform set_config('request.jwt.claim.sub', v_d::text, true);
+    update reservas set estado = 'confirmada' where codigo = v_txt;
+    perform set_config('request.jwt.claim.sub', '', true);
+    begin
+      perform public._t_como(v_d);
+      v_saldo1 := cancelar_reserva_dueno(v_txt, 'jugador', 'Lo pidió el jugador');
+      perform public._t_ok('3.11 Política moderada, ' || v_num || ' h antes: devuelve S/ ' ||
+                           case v_num when 5 then '0' when 7 then '25' else '50' end,
+                           v_saldo1 = case v_num when 5 then 0 when 7 then 25 else 50 end, v_saldo1::text);
+    exception when others then perform public._t_ok('3.11 Política moderada, ' || v_num || ' h antes', false, sqlerrm);
+    end;
+    perform public._t_sistema();
+    if v_num = 25 then   -- devolución sin marcar: la usa la prueba 4.6
+      select d.id into v_dev2 from devoluciones d join reservas r on r.id = d.reserva_id where r.codigo = v_txt;
+    end if;
+  end loop;
+
+  perform public._t_ok('3.12 Porcentajes de devolución iguales a los de la app (tests/politicas.test.ts)',
+    porcentaje_devolucion('moderada', now() + interval '24 hours') = 100
+    and porcentaje_devolucion('moderada', now() + interval '23 hours 59 minutes') = 50
+    and porcentaje_devolucion('moderada', now() + interval '6 hours') = 50
+    and porcentaje_devolucion('moderada', now() + interval '5 hours 59 minutes') = 0
+    and porcentaje_devolucion('flexible', now() + interval '12 hours') = 100
+    and porcentaje_devolucion('flexible', now() + interval '1 hour') = 50
+    and porcentaje_devolucion('estricta', now() + interval '48 hours') = 100
+    and porcentaje_devolucion('estricta', now() + interval '24 hours') = 50
+    and porcentaje_devolucion('estricta', now() + interval '23 hours') = 0
+    and porcentaje_devolucion('moderada', now() - interval '1 hour') = 0);
+
   ---------------------------------------------------------------------------
   -- 4. Efectivo con código de pago
   ---------------------------------------------------------------------------
@@ -372,7 +478,7 @@ begin
     perform public._t_como(v_d);
     select clave into v_txt from claves_efectivo limit 1;
     perform public._t_ok('4.3 El dueño no puede leer el código', false, 'lo leyó');
-  exception when others then perform public._t_ok('4.3 El dueño no puede leer el código', true);
+  exception when others then perform public._t_ok('4.3 El dueño no puede leer el código', sqlstate = '42501', sqlerrm);
   end;
   perform public._t_sistema();
 
@@ -388,6 +494,55 @@ begin
     perform public._t_como(v_d);
     perform public._t_ok('4.5 Con el código correcto queda pagada', marcar_pagada_efectivo(v_cod2, v_txt) = 'ok');
   exception when others then perform public._t_ok('4.5 Código correcto', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- 4b. Otro dueño no puede tocar lo de este
+  begin
+    perform public._t_como(v_d2);
+    perform public._t_ok('4.6 Otro dueño no puede marcar una devolución ajena', v_dev2 is not null and not marcar_devuelta(v_dev2, 'X'));
+    select count(*) into v_n from contactos_de_reservas(array[v_id1]);
+    perform public._t_ok('4.7 Otro dueño no ve contactos de reservas ajenas', v_n = 0);
+  exception when others then perform public._t_ok('4.6 Otro dueño', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('4.6b La devolución sigue sin marcar',
+                       exists (select 1 from devoluciones where id = v_dev2 and devuelta_en is null));
+  foreach v_sql in array array[
+    format('select cancelar_reserva_dueno(%L, %L, null)', v_cod2, 'cancha'),
+    format('select marcar_no_asistio(%L)', v_cod2),
+    format('select marcar_pagada_efectivo(%L, %L)', v_cod2, '000000'),
+    format('select cerrar_canchas(array[%L]::uuid[], %L::date, %L::date, %L, false)', v_c, v_dia2, v_dia2, 'x')
+  ] loop
+    begin
+      perform public._t_como(v_d2);
+      execute v_sql;
+      perform public._t_ok('4.8 Otro dueño no puede usar ' || split_part(split_part(v_sql, '(', 1), ' ', 2), false, 'lo dejó');
+    exception when others then
+      perform public._t_ok('4.8 Otro dueño no puede usar ' || split_part(split_part(v_sql, '(', 1), ' ', 2),
+                           sqlerrm like '%sin_permiso%', sqlerrm);
+    end;
+    perform public._t_sistema();
+  end loop;
+
+  -- 4c. El código se bloquea a los 5 intentos y después ni el correcto sirve
+  begin
+    perform public._t_como(v_k);
+    select r_codigo into v_cod7 from crear_reserva(v_c, (v_dia1 + time '16:00') at time zone 'America/Lima',
+                                                    (v_dia1 + time '17:00') at time zone 'America/Lima', 'Jugador Dos', null);
+    perform elegir_medio_pago(v_cod7, 'efectivo');
+    perform avisar_pago(v_cod7);
+    v_txt := clave_efectivo(v_cod7);
+    perform public._t_como(v_d);
+    update reservas set estado = 'confirmada', expira_en = null where codigo = v_cod7;
+    for v_n in 1..4 loop
+      v_res := marcar_pagada_efectivo(v_cod7, case when v_txt = '000000' then '111111' else '000000' end);
+    end loop;
+    perform public._t_ok('4.9 Los primeros intentos fallidos dicen "incorrecta"', v_res = 'incorrecta', v_res);
+    v_res := marcar_pagada_efectivo(v_cod7, case when v_txt = '000000' then '111111' else '000000' end);
+    perform public._t_ok('4.10 Al quinto intento fallido el código se bloquea', v_res = 'bloqueada', v_res);
+    perform public._t_ok('4.11 Bloqueado, ni el código correcto sirve', marcar_pagada_efectivo(v_cod7, v_txt) = 'bloqueada');
+  exception when others then perform public._t_ok('4.9 Código bloqueado', false, sqlerrm);
   end;
   perform public._t_sistema();
 
@@ -446,7 +601,7 @@ begin
   begin
     perform public._t_como(v_a);
     perform admin_suspender_cuenta(v_j, false);
-  exception when others then null;
+  exception when others then perform public._t_ok('5.9a El admin reactiva la cuenta', false, sqlerrm);
   end;
   perform public._t_sistema();
   perform public._t_ok('5.9 Reactivar quita el bloqueo del celular',
@@ -579,16 +734,24 @@ begin
   end;
   perform public._t_sistema();
 
-  select id into v_paq from paquetes_creditos where creditos = 100 and activo limit 1;
+  begin
+    perform public._t_como(v_a);
+    v_paq := admin_guardar_paquete(null, 37, 30, true);
+  exception when others then perform public._t_ok('7.1b El admin crea un paquete', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('7.1b El admin crea un paquete válido (37 créditos por S/ 30)', v_paq is not null);
   v_saldo0 := saldo_de(v_d);
   begin
     perform public._t_como(v_d);
     select recarga_id, al_instante into v_rec1, v_bool
-      from pedir_recarga(80, upper('T' || substr(md5(random()::text), 1, 10)), 'yape', null, v_paq);
-    perform public._t_ok('7.2 Recarga del paquete de 100 queda por aprobar', v_rec1 is not null and not v_bool);
+      from pedir_recarga(1, upper('T' || substr(md5(random()::text), 1, 10)), 'yape', null, v_paq);
+    perform public._t_ok('7.2 La recarga del paquete queda por aprobar', v_rec1 is not null and not v_bool);
   exception when others then perform public._t_ok('7.2 Recarga con paquete', false, sqlerrm);
   end;
   perform public._t_sistema();
+  perform public._t_ok('7.2b El precio lo pone la base (la pantalla mandó S/ 1)',
+                       (select monto from recargas_saldo where id = v_rec1) = 30);
 
   begin
     perform public._t_como(v_d);
@@ -605,7 +768,7 @@ begin
   exception when others then perform public._t_ok('7.4 Admin aprueba', false, sqlerrm);
   end;
   perform public._t_sistema();
-  perform public._t_ok('7.4 Aprobada: S/ 80 dan 100 créditos', saldo_de(v_d) = v_saldo0 + 100, v_saldo0 || ' → ' || saldo_de(v_d));
+  perform public._t_ok('7.4 Aprobada: S/ 30 dan 37 créditos', saldo_de(v_d) = v_saldo0 + 37, v_saldo0 || ' → ' || saldo_de(v_d));
 
   v_saldo0 := saldo_de(v_d);
   begin
@@ -636,13 +799,14 @@ begin
   end;
   perform public._t_sistema();
 
-  perform public._t_ok('7.8 Todo quedó en el registro de dinero',
-                       (select count(*) from bitacora_dinero where dueno_id = v_d) >= 5);
+  perform public._t_ok('7.8 Cada movimiento de créditos quedó en el registro de dinero',
+    (select count(*) from bitacora_dinero where tabla = 'movimientos_saldo' and accion = 'insert' and dueno_id = v_d)
+    = (select count(*) from movimientos_saldo where dueno_id = v_d));
   begin
     perform public._t_como(v_d);
     select count(*) into v_n from bitacora_dinero;
     perform public._t_ok('7.9 El dueño no puede ver el registro', v_n = 0);
-  exception when others then perform public._t_ok('7.9 El dueño no puede ver el registro', true);
+  exception when others then perform public._t_ok('7.9 El dueño no puede ver el registro', sqlstate = '42501', sqlerrm);
   end;
   perform public._t_sistema();
 
@@ -651,6 +815,13 @@ begin
     perform public._t_ok('7.10 Nadie puede borrar el registro', false, 'lo borró');
   exception when others then
     perform public._t_ok('7.10 Nadie puede borrar el registro', sqlerrm like '%bitacora_inmutable%', sqlerrm);
+  end;
+
+  begin
+    update bitacora_dinero set accion = 'x' where dueno_id = v_d;
+    perform public._t_ok('7.10b Nadie puede editar el registro', false, 'lo editó');
+  exception when others then
+    perform public._t_ok('7.10b Nadie puede editar el registro', sqlerrm like '%bitacora_inmutable%', sqlerrm);
   end;
 
   begin
@@ -671,6 +842,15 @@ begin
     perform public._t_ok('8.1 Con 0 créditos la cancha no recibe reservas', false, 'lo dejó');
   exception when others then
     perform public._t_ok('8.1 Con 0 créditos la cancha no recibe reservas', sqlerrm like '%cancha_sin_saldo%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform guardar_suscripcion_push('https://mi-servidor.example.com/espiar', 'x', 'y');
+    perform public._t_ok('8.3 Los avisos solo van a Google, Mozilla, Microsoft o Apple', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('8.3 Los avisos solo van a Google, Mozilla, Microsoft o Apple', sqlerrm like '%endpoint_invalido%', sqlerrm);
   end;
   perform public._t_sistema();
 

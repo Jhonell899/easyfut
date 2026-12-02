@@ -184,7 +184,7 @@ export default function AdminChats() {
                       <span className="font-bold">
                         {m.autor === "sistema" ? "EasyFut" : `${m.autor_nombre ?? m.autor} (${m.autor === "dueno" ? "dueño" : "jugador"})`}
                       </span>{" "}
-                      <span className="text-[#8A968F]">{fecha(m.created_at)}</span>
+                      <span className="text-[#6B7280]">{fecha(m.created_at)}</span>
                       <span className="block whitespace-pre-wrap break-words">{m.texto}</span>
                     </p>
                   ))

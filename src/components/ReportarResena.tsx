@@ -10,14 +10,15 @@ export default function ReportarResena({ id }: { id: string }) {
   async function reportar() {
     const motivo = prompt("¿Por qué reportas esta reseña? (ofensiva, falsa, datos personales…)");
     if (motivo === null || !supabase) return;
-    await supabase.rpc("reportar_resena", { p_id: id, p_motivo: motivo });
+    const { error } = await supabase.rpc("reportar_resena", { p_id: id, p_motivo: motivo });
+    if (error) return alert("No pudimos enviar tu reporte. Inténtalo de nuevo.");
     setHecho(true);
   }
 
   return hecho ? (
-    <span className="text-[11px] text-[#8A968F]">Reportada. Gracias.</span>
+    <span className="text-[11px] text-[#6B7280]">Reportada. Gracias.</span>
   ) : (
-    <button type="button" onClick={reportar} className="text-[11px] text-[#8A968F] hover:underline">
+    <button type="button" onClick={reportar} className="text-[11px] text-[#6B7280] hover:underline">
       Reportar
     </button>
   );

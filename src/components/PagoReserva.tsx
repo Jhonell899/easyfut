@@ -25,6 +25,8 @@ type Props = {
   medioInicial?: string;
   /** Al reservar no se pudo guardar la forma de pago o avisar al dueño (035) */
   falloAviso?: boolean;
+  /** Hora del servidor al armar la página: corrige un reloj del celular adelantado o atrasado */
+  ahoraServidor?: number;
 };
 
 type Medio = { id: string; clave: string; titulo: string; dato: string; detalle?: string; sinCopiar?: boolean };
@@ -40,6 +42,8 @@ export default function PagoReserva(p: Props) {
   const pagos = pagosDe(p.pagos);
   // null hasta montar en el navegador (evita diferencias con el HTML del servidor)
   const [ahora, setAhora] = useState<number | null>(null);
+  const desfase = useRef(0);
+  const refrescado = useRef(false);
   const [avisando, setAvisando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiado, setCopiado] = useState<string | null>(null);
@@ -88,8 +92,10 @@ export default function PagoReserva(p: Props) {
 
   // Reloj y actualización del estado en tiempo real (cuando el dueño confirme)
   useEffect(() => {
-    setAhora(Date.now());
-    const reloj = setInterval(() => setAhora(Date.now()), 1000);
+    // Diferencia entre el reloj del celular y el del servidor (se cuenta con la hora del servidor)
+    desfase.current = p.ahoraServidor ? p.ahoraServidor - Date.now() : 0;
+    setAhora(Date.now() + desfase.current);
+    const reloj = setInterval(() => setAhora(Date.now() + desfase.current), 1000);
 
     // Actualización inmediata al volver a la pestaña (por ejemplo tras pagar en Yape/Plin)
     const alVolver = () => {
@@ -120,8 +126,12 @@ export default function PagoReserva(p: Props) {
     };
   }, [router, p.codigo]);
 
+  // Al vencer se recarga UNA vez (no cada segundo)
   useEffect(() => {
-    if (restante !== null && restante <= 0 && !avisado) router.refresh();
+    if (restante !== null && restante <= 0 && !avisado && !refrescado.current) {
+      refrescado.current = true;
+      router.refresh();
+    }
   }, [restante, avisado, router]);
 
   // "hace 3 horas" si el dueño cambió sus medios de pago en las últimas 48 h

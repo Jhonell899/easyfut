@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cloneElement, isValidElement, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
@@ -160,12 +160,17 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
     })();
   }, [supabase]);
 
+  // Al cambiar de día o de cancha se empieza de cero. Una recarga en segundo plano (otra
+  // reserva se liberó) NO borra lo que el jugador eligió ni su formulario.
+  useEffect(() => {
+    setOcupados(null);
+    setElegido(null);
+  }, [canchaId, fecha]);
+
   // Horarios ocupados del día elegido
   useEffect(() => {
     let cancelado = false;
-    setOcupados(null);
     setErrorCarga(false);
-    setElegido(null);
     setAhora(Date.now());
 
     (async () => {
@@ -178,14 +183,15 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
       });
       if (cancelado) return;
       if (error) return setErrorCarga(true);
-      setOcupados(
-        (data as { inicio: string; fin: string; en_espera?: boolean; libera_en?: string | null }[]).map((r) => ({
-          ini: (new Date(r.inicio).getTime() - desde.getTime()) / 60_000,
-          fin: (new Date(r.fin).getTime() - desde.getTime()) / 60_000,
-          enEspera: !!r.en_espera,
-          libera: r.libera_en ? new Date(r.libera_en).getTime() : null,
-        }))
-      );
+      const nuevos = (data as { inicio: string; fin: string; en_espera?: boolean; libera_en?: string | null }[]).map((r) => ({
+        ini: (new Date(r.inicio).getTime() - desde.getTime()) / 60_000,
+        fin: (new Date(r.fin).getTime() - desde.getTime()) / 60_000,
+        enEspera: !!r.en_espera,
+        libera: r.libera_en ? new Date(r.libera_en).getTime() : null,
+      }));
+      setOcupados(nuevos);
+      // Si el horario elegido quedó ocupado en la recarga, se deselecciona
+      setElegido((e) => (e && nuevos.some((o) => e.ini < o.fin && o.ini < e.fin) ? null : e));
     })();
 
     return () => {
@@ -202,8 +208,17 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
     const t = setInterval(() => setReloj(Date.now()), 15000);
     return () => clearInterval(t);
   }, []);
+  // Una sola recarga por cada espera vencida: si el reloj del celular va adelantado, el
+  // servidor puede seguir devolviéndola un rato y no se debe consultar en bucle
+  const reintentado = useRef(0);
   useEffect(() => {
-    if (reloj && ocupados?.some((o) => o.libera !== null && o.libera <= reloj)) setRecarga((n) => n + 1);
+    if (!reloj || !ocupados) return;
+    const vencidas = ocupados.filter((o) => o.libera !== null && o.libera <= reloj).map((o) => o.libera as number);
+    if (vencidas.length === 0) return;
+    const ultima = Math.max(...vencidas);
+    if (ultima <= reintentado.current) return;
+    reintentado.current = ultima;
+    setRecarga((n) => n + 1);
   }, [reloj, ocupados]);
 
   // Al elegir un horario, llevar al cliente al formulario
@@ -334,15 +349,14 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
       {/* Paso 1: cómo vas a pagar (lo que activó el dueño) */}
       {medios.length > 0 && (
         <Paso numero={1} titulo="¿Cómo vas a pagar?">
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Forma de pago">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Forma de pago">
             {medios.map((m) => {
               const activo = medio === m.id;
               return (
                 <button
                   key={`${m.id}-${m.texto}`}
                   type="button"
-                  role="radio"
-                  aria-checked={activo}
+                  aria-pressed={activo}
                   onClick={() => setMedio(m.id)}
                   className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left text-sm transition-colors ${
                     activo
@@ -410,7 +424,7 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
                   {f === hoy ? "Hoy" : fmtFecha(`${f}T12:00:00Z`, { weekday: "short" }).replace(".", "")}
                 </span>
                 <span className="text-lg font-bold leading-none">{Number(f.slice(8))}</span>
-                {cerrado && <span className="text-[9px] font-bold uppercase">Cerrado</span>}
+                {cerrado && <span className="text-[10px] font-bold uppercase">Cerrado</span>}
               </button>
             );
           })}
@@ -723,15 +737,30 @@ function Campo({
   error?: boolean;
   children: React.ReactNode;
 }) {
+  // La ayuda o el error se leen como descripción del campo (no como parte de su nombre)
+  const idAyuda = useId();
+  const campo = isValidElement<Record<string, unknown>>(children)
+    ? cloneElement(children, {
+        "aria-describedby": ayuda ? idAyuda : undefined,
+        "aria-invalid": error || undefined,
+      })
+    : children;
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-medium text-[#1B1B1B]">
-      {etiqueta}
-      {children}
+    <div className="flex flex-col gap-1.5">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-[#1B1B1B]">
+        {etiqueta}
+        {campo}
+      </label>
       {ayuda && (
-        <span className={`text-xs font-normal ${error ? "text-red-700" : "text-[#5A5A5A]"}`}>
+        <span
+          id={idAyuda}
+          role={error ? "alert" : undefined}
+          className={`text-xs font-normal ${error ? "text-red-700" : "text-[#5A5A5A]"}`}
+        >
+          {error ? "⚠ " : ""}
           {ayuda}
         </span>
       )}
-    </label>
+    </div>
   );
 }

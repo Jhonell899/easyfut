@@ -43,7 +43,7 @@ export default function WhatsappCliente({
         >
           {actual === "si" ? "✓ Tiene WhatsApp" : "✗ Sin WhatsApp"}
         </span>
-        <button type="button" onClick={() => setActual(null)} className="text-[#8A968F] underline-offset-2 hover:underline">
+        <button type="button" onClick={() => setActual(null)} className="text-[#6B7280] underline-offset-2 hover:underline">
           Cambiar
         </button>
       </span>

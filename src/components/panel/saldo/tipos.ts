@@ -55,7 +55,8 @@ export function calculadora(saldo: Saldo) {
     bonoPct,
     bonoDesde,
     creditosDe,
-    reservasDe: (pagado: number, paquete: number | null = null) => Math.floor(creditosDe(pagado, paquete) / precio),
+    reservasDe: (pagado: number, paquete: number | null = null) =>
+      precio > 0 ? Math.floor(creditosDe(pagado, paquete) / precio) : 0,
   };
 }
 

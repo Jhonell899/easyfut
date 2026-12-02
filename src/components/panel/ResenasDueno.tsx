@@ -93,7 +93,7 @@ export default function ResenasDueno({ canchaId }: { canchaId: string }) {
             <li key={r.id} className={`flex flex-col gap-2 rounded-2xl bg-white p-4 text-sm shadow-sm ${r.oculta ? "opacity-60" : ""}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold">{r.nombre || "Jugador"}</span>
-                <span className="text-xs text-[#8A968F]">{fmtFecha(r.created_at, { day: "numeric", month: "short" })}</span>
+                <span className="text-xs text-[#6B7280]">{fmtFecha(r.created_at, { day: "numeric", month: "short" })}</span>
               </div>
               <Estrellas valor={r.estrellas} />
               {r.comentario && <p className="text-[#1B1B1B]">{r.comentario}</p>}

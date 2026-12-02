@@ -22,7 +22,7 @@ export default function PaginaLegal({
       <Logo />
       <div>
         <h1 className="text-2xl font-bold">{titulo}</h1>
-        <p className="text-xs text-[#8A968F]">Última actualización: {actualizado}</p>
+        <p className="text-xs text-[#6B7280]">Última actualización: {actualizado}</p>
       </div>
       <p className="text-sm text-[#4A4A4A]">{intro}</p>
 

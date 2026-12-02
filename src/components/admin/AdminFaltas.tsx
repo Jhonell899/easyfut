@@ -149,7 +149,7 @@ export default function AdminFaltas() {
                     )}
                   </span>
                   <span className="flex gap-3">
-                    {d.resuelta && <span className="text-[#8A968F]">Revisada: vale</span>}
+                    {d.resuelta && <span className="text-[#6B7280]">Revisada: vale</span>}
                     {!d.resuelta && d.en_disputa && (
                       <button
                         type="button"

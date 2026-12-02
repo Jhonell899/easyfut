@@ -82,7 +82,7 @@ export default function AdminCambiosPagos() {
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-xs text-[#8A968F]">
+                  <span className="text-xs text-[#6B7280]">
                     {fmtFecha(c.cuando, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}
                   </span>
                   {primera ? (
@@ -96,7 +96,7 @@ export default function AdminCambiosPagos() {
               </div>
 
               <ul className="flex flex-col gap-1 rounded-xl bg-[#F7F8F7] p-3 text-xs">
-                {cambios.length === 0 && <li className="text-[#8A968F]">Sin diferencias visibles.</li>}
+                {cambios.length === 0 && <li className="text-[#6B7280]">Sin diferencias visibles.</li>}
                 {cambios.map((f) => {
                   const antes = c.antes?.[f.clave];
                   const despues = c.despues?.[f.clave];

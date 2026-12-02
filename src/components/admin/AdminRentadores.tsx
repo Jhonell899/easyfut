@@ -113,7 +113,7 @@ export default function AdminRentadores() {
                   <div className="min-w-0">
                     <p className="truncate font-bold">{r.nombre ?? "Sin nombre"}</p>
                     <p className="truncate text-[#5A5A5A]">{r.correo}</p>
-                    <p className="text-xs text-[#8A968F]">
+                    <p className="text-xs text-[#6B7280]">
                       {r.canchas} cancha{r.canchas === 1 ? "" : "s"} · desde{" "}
                       {fmtFecha(r.creado, { day: "numeric", month: "short", year: "numeric" })}
                     </p>

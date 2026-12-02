@@ -48,7 +48,7 @@ export default function CobrarEfectivo({ codigo, onPagada }: { codigo: string; o
       <button
         type="button"
         onClick={() => setAbierto(true)}
-        className="rounded-lg bg-[#0A3D2E] px-3 py-1.5 text-xs font-bold text-white"
+        className="min-h-[36px] rounded-lg bg-[#0A3D2E] px-3 py-1.5 text-xs font-bold text-white"
       >
         💵 Cobrar con código
       </button>
@@ -74,15 +74,19 @@ export default function CobrarEfectivo({ codigo, onPagada }: { codigo: string; o
         <button
           type="submit"
           disabled={clave.length !== 6 || ocupado}
-          className="rounded-lg bg-[#6D28D9] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+          className="min-h-[40px] rounded-lg bg-[#6D28D9] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
         >
           {ocupado ? "Revisando…" : "Marcar pagada"}
         </button>
-        <button type="button" onClick={() => setAbierto(false)} className="text-xs text-[#5A5A5A]">
+        <button type="button" onClick={() => setAbierto(false)} className="min-h-[40px] px-2 text-xs text-[#5A5A5A]">
           Cerrar
         </button>
       </div>
-      {error && <p className="text-xs text-red-700">{error}</p>}
+      {error && (
+        <p className="text-xs text-red-700" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

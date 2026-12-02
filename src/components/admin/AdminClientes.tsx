@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
 
@@ -41,12 +41,17 @@ export default function AdminClientes() {
   const [motivo, setMotivo] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
+  // Última búsqueda pedida: una respuesta vieja ("ab") no pisa a la nueva ("abc")
+  const ultima = useRef("");
   const cargar = useCallback(async (q: string) => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
+    ultima.current = q;
     const { data, error } = await supabase.rpc("admin_clientes", { p_buscar: q || null });
-    if (error) setError(traducir(error.message));
-    else setError(null);
+    if (ultima.current !== q) return;
+    // Si falla, se avisa y se conserva lo que ya se veía (no "sin clientes")
+    if (error) return setError(traducir(error.message));
+    setError(null);
     setLista((data ?? []) as Cliente[]);
   }, []);
 
@@ -133,7 +138,7 @@ export default function AdminClientes() {
                   >
                     +51 {c.celular}
                   </a>
-                  <p className="text-xs text-[#8A968F]">
+                  <p className="text-xs text-[#6B7280]">
                     Última reserva {fmtFecha(c.ultima, { day: "numeric", month: "short" })} · {c.conexiones} conexión
                     {c.conexiones === 1 ? "" : "es"}
                   </p>

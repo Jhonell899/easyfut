@@ -281,7 +281,7 @@ export function EditorHorarios({ horario, setHorario }: { horario: Horario; setH
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold">{NOMBRE_DIA[dia]}</span>
               <label className="flex items-center gap-2 text-sm">
-                <span className={abierto ? "text-[#6D28D9]" : "text-[#8A968F]"}>{abierto ? "Abierto" : "Cerrado"}</span>
+                <span className={abierto ? "text-[#6D28D9]" : "text-[#6B7280]"}>{abierto ? "Abierto" : "Cerrado"}</span>
                 <input
                   type="checkbox"
                   className="h-5 w-5 accent-[#6D28D9]"
@@ -341,7 +341,7 @@ export function EditorHorarios({ horario, setHorario }: { horario: Horario; setH
                     <button
                       type="button"
                       onClick={() => cambiarDia(dia, lista.filter((_, j) => j !== i))}
-                      className="mb-1 rounded-lg p-1.5 text-[#8A968F] hover:bg-red-50 hover:text-red-600"
+                      className="mb-1 rounded-lg p-1.5 text-[#6B7280] hover:bg-red-50 hover:text-red-600"
                       aria-label="Quitar franja"
                     >
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -597,7 +597,7 @@ export function EditorPagos({ datos, cambiar }: EditorProps) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.qr} alt="QR de pago" className="h-24 w-24 rounded-xl border border-[#E3E3E3] object-contain" />
           ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-xl border-2 border-dashed border-[#C9BFEA] text-xs text-[#8A968F]">
+            <div className="flex h-24 w-24 items-center justify-center rounded-xl border-2 border-dashed border-[#C9BFEA] text-xs text-[#6B7280]">
               Sin QR
             </div>
           )}

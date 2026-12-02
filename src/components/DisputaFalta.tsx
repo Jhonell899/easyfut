@@ -85,13 +85,14 @@ export default function DisputaFalta({ codigo, estado }: { codigo: string; estad
             onChange={(e) => setTexto(e.target.value.slice(0, 900))}
             rows={3}
             placeholder="Opcional: a qué hora llegaste, con quién jugaste, si pagaste…"
+            aria-label="Cuéntanos qué pasó (opcional)"
             className="rounded-lg border border-amber-300 bg-white px-2 py-2"
           />
           <button
             type="button"
             onClick={disputar}
             disabled={ocupado}
-            className="self-start rounded-lg bg-[#6D28D9] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+            className="min-h-[40px] self-start rounded-lg bg-[#6D28D9] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
           >
             {ocupado ? "Enviando…" : "Sí fui · Avisar a EasyFut"}
           </button>
@@ -100,12 +101,16 @@ export default function DisputaFalta({ codigo, estado }: { codigo: string; estad
         <button
           type="button"
           onClick={() => setAbierto(true)}
-          className="self-start rounded-lg border border-[#6D28D9] bg-white px-4 py-2 text-xs font-bold text-[#6D28D9]"
+          className="min-h-[40px] self-start rounded-lg border border-[#6D28D9] bg-white px-4 py-2 text-xs font-bold text-[#6D28D9]"
         >
           Sí fui a jugar
         </button>
       )}
-      {error && <p className="text-xs text-red-700">{error}</p>}
+      {error && (
+        <p className="text-xs text-red-700" role="alert">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

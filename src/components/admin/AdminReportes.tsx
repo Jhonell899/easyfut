@@ -275,7 +275,7 @@ function Conversacion({
     <div className="flex flex-col gap-2 rounded-xl border border-[#E3E3E3] bg-white p-2.5 text-sm">
       <p className="text-xs font-bold text-[#5A5A5A]">{titulo}</p>
       {mensajes.length === 0 ? (
-        <p className="text-xs text-[#8A968F]">Todavía no escribió. Puedes escribirle tú.</p>
+        <p className="text-xs text-[#6B7280]">Todavía no escribió. Puedes escribirle tú.</p>
       ) : (
         <ul className="flex max-h-64 flex-col gap-1.5 overflow-y-auto">
           {mensajes.map((m, i) => (
@@ -289,7 +289,7 @@ function Conversacion({
                 <p className="text-[10px] font-bold uppercase">{MOTIVOS[m.motivo] ?? m.motivo}</p>
               )}
               <p className="whitespace-pre-wrap break-words">{m.texto}</p>
-              <p className={`text-[10px] ${m.de_admin ? "text-white/70" : "text-[#8A968F]"}`}>{fecha(m.fecha)}</p>
+              <p className={`text-[10px] ${m.de_admin ? "text-white/70" : "text-[#6B7280]"}`}>{fecha(m.fecha)}</p>
             </li>
           ))}
         </ul>

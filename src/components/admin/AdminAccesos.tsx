@@ -141,17 +141,17 @@ export default function AdminAccesos() {
                 )}
               </div>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-[#F7F8F7] p-3 text-xs">
-                <dt className="text-[#8A968F]">Dispositivo</dt>
+                <dt className="text-[#6B7280]">Dispositivo</dt>
                 <dd className="truncate">{navegador(d.agente)}</dd>
-                <dt className="text-[#8A968F]">IP al confiar</dt>
+                <dt className="text-[#6B7280]">IP al confiar</dt>
                 <dd className="truncate font-mono">{d.ip_inicial ?? "—"}</dd>
-                <dt className="text-[#8A968F]">Última IP</dt>
+                <dt className="text-[#6B7280]">Última IP</dt>
                 <dd className={`truncate font-mono ${d.ip_ultima !== d.ip_inicial ? "font-bold text-amber-800" : ""}`}>
                   {d.ip_ultima ?? "—"}
                 </dd>
-                <dt className="text-[#8A968F]">Confiado</dt>
+                <dt className="text-[#6B7280]">Confiado</dt>
                 <dd>{fecha(d.creado)}</dd>
-                <dt className="text-[#8A968F]">Último uso</dt>
+                <dt className="text-[#6B7280]">Último uso</dt>
                 <dd>{fecha(d.ultimo_uso)}</dd>
               </dl>
             </li>
@@ -172,7 +172,7 @@ export default function AdminAccesos() {
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${e.clase}`}>{e.texto}</span>
-                  <span className="text-[11px] text-[#8A968F]">{fecha(a.cuando)}</span>
+                  <span className="text-[11px] text-[#6B7280]">{fecha(a.cuando)}</span>
                 </div>
               </li>
             );

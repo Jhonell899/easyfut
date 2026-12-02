@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCerrarConEscape } from "@/hooks/useCerrarConEscape";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import CobrarEfectivo from "@/components/panel/CobrarEfectivo";
 import CancelarConfirmada from "@/components/panel/CancelarConfirmada";
@@ -50,7 +51,8 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
   const [reservas, setReservas] = useState<Reserva[] | null>(null);
   const [ahora, setAhora] = useState<number | null>(null);
   const [nuevo, setNuevo] = useState<(Nuevo & { cancha: Cancha }) | null>(null);
-  const [detalle, setDetalle] = useState<Reserva | null>(null);
+  // Se guarda el id: la hoja muestra siempre la reserva al día (si se borra, se cierra)
+  const [detalleId, setDetalleId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -73,9 +75,14 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
   }, [duenoId]);
 
   // Reservas del día de todas sus canchas
+  const detalle = (reservas ?? []).find((x) => x.id === detalleId) ?? null;
+  const pedido = useRef("");
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
+    // Último día pedido: si el dueño cambia rápido de día, una respuesta vieja se ignora
+    const clave = `${duenoId}|${fecha}`;
+    pedido.current = clave;
     const { data, error } = await supabase
       .from("reservas")
       .select(`${COLUMNAS_RESERVA}, canchas!inner(dueno_id)`)
@@ -84,6 +91,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
       .gte("inicio", inicioDia(fecha).toISOString())
       .lt("inicio", inicioDia(sumarDias(fecha, 1)).toISOString())
       .order("inicio");
+    if (pedido.current !== clave) return;
     // Si falla, se avisa y se conserva lo que ya se veía (no se muestra la agenda vacía)
     if (error) return setError("No pudimos cargar las reservas. Revisa tu conexión y vuelve a intentar.");
     setError(null);
@@ -199,7 +207,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
             <div className="sticky left-0 z-[1] w-12 shrink-0 bg-white pt-10">
               <div className="relative" style={{ height: (rango.fin - rango.ini) * PX_MIN }}>
                 {Array.from({ length: (rango.fin - rango.ini) / 60 + 1 }, (_, i) => rango.ini + i * 60).map((m) => (
-                  <span key={m} className="absolute -translate-y-1/2 text-[11px] tabular-nums text-[#8A968F]" style={{ top: (m - rango.ini) * PX_MIN }}>
+                  <span key={m} className="absolute -translate-y-1/2 text-[11px] tabular-nums text-[#6B7280]" style={{ top: (m - rango.ini) * PX_MIN }}>
                     {fmtMinutos(m)}
                   </span>
                 ))}
@@ -232,7 +240,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
                     <p className="truncate text-sm font-bold" title={c.nombre}>
                       {c.nombre}
                     </p>
-                    {!c.activa && <p className="text-[10px] text-[#8A968F]">Pausada</p>}
+                    {!c.activa && <p className="text-[10px] text-[#6B7280]">Pausada</p>}
                   </div>
                   <div
                     className="relative"
@@ -243,7 +251,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
                   >
                     {/* Fuera de horario */}
                     {franjas.length === 0 && (
-                      <p className="absolute inset-x-0 top-4 text-center text-xs text-[#8A968F]">Cerrada</p>
+                      <p className="absolute inset-x-0 top-4 text-center text-xs text-[#6B7280]">Cerrada</p>
                     )}
 
                     {libres.map((l) => {
@@ -271,7 +279,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
                         <button
                           key={r.id}
                           type="button"
-                          onClick={() => setDetalle(r)}
+                          onClick={() => setDetalleId(r.id)}
                           className={`absolute inset-x-0.5 overflow-hidden rounded-lg px-2 py-1 text-left text-[11px] shadow-sm ${estilo.clase}`}
                           style={{ top: (ini - rango.ini) * PX_MIN + 1, height: Math.max(24, (fin - ini) * PX_MIN - 2) }}
                         >
@@ -311,9 +319,9 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
           cancha={canchas?.find((c) => c.id === detalle.cancha_id)?.nombre ?? ""}
           historial={historial}
           puedeBloquearClientes={puedeBloquearClientes}
-          onCerrar={() => setDetalle(null)}
+          onCerrar={() => setDetalleId(null)}
           onCambio={() => {
-            setDetalle(null);
+            setDetalleId(null);
             cargar();
           }}
         />
@@ -407,21 +415,28 @@ function DetalleReserva({
     onCambio();
   }
 
+  useCerrarConEscape(onCerrar);
   const estilo = estiloReserva(r);
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40 sm:items-center" onClick={onCerrar}>
-      <div onClick={(e) => e.stopPropagation()} className="flex w-full max-w-md flex-col gap-4 rounded-t-3xl bg-white p-5 sm:rounded-3xl">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-detalle-reserva"
+        className="flex w-full max-w-md flex-col gap-4 rounded-t-3xl bg-white p-5 sm:rounded-3xl"
+      >
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${estilo.clase}`}>{estilo.texto}</span>
-            <h3 className="mt-2 text-lg font-bold">
+            <h3 id="titulo-detalle-reserva" className="mt-2 text-lg font-bold">
               {r.estado === "bloqueo" ? "Horario bloqueado" : r.nombre_cliente}
             </h3>
             <p className="text-sm text-[#5A5A5A] first-letter:uppercase">
               {cancha} · {fmtFecha(r.inicio, { weekday: "long", day: "numeric", month: "short" })} · {hora(r.inicio)}–{hora(r.fin)}
             </p>
           </div>
-          <button type="button" onClick={onCerrar} className="p-1 text-[#8A968F]" aria-label="Cerrar">
+          <button type="button" onClick={onCerrar} className="min-h-[40px] min-w-[40px] p-1 text-[#6B7280]" aria-label="Cerrar">
             ✕
           </button>
         </div>
@@ -430,7 +445,7 @@ function DetalleReserva({
           <div className="flex flex-col gap-1 text-sm">
             {/* El celular del jugador se ve al confirmar (o si la reserva la anotó el dueño) */}
             {r.cliente_id && r.estado !== "confirmada" && r.estado !== "no_asistio" ? (
-              <p className="text-xs text-[#8A968F]">Su celular aparece cuando confirmas la reserva.</p>
+              <p className="text-xs text-[#6B7280]">Su celular aparece cuando confirmas la reserva.</p>
             ) : celular && (
               <a
                 href={`https://wa.me/51${celular}`}

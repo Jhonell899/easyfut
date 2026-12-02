@@ -98,7 +98,7 @@ export default function AdminBitacora() {
                 {e.por_admin && <span className="ml-1 rounded bg-[#EDE9FE] px-1 font-bold text-[#6D28D9]">admin</span>}{" "}
                 {ACCIONES[e.accion]} · <strong>{TABLAS[e.tabla] ?? e.tabla}</strong>
                 {e.dueno_nombre && <> · de {e.dueno_nombre}</>}
-                <span className="float-right text-[#8A968F]">
+                <span className="float-right text-[#6B7280]">
                   {fmtFecha(e.creado_en, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}
                 </span>
               </p>

@@ -49,7 +49,7 @@ export function FormularioRecarga({
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tono: "exito" | "error"; texto: string } | null>(null);
 
-  const { bonoPct, creditosDe } = calculadora(saldo);
+  const { bonoPct, creditosDe, reservasDe } = calculadora(saldo);
 
   // Paquetes que armó el admin (migración 032)
   useEffect(() => {
@@ -157,7 +157,7 @@ export function FormularioRecarga({
         {/* 1. Paquete */}
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-bold">1. Elige un paquete</legend>
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Paquete de créditos">
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Paquete de créditos">
             {paquetes.map((p) => {
               const activo = !otro && elegido === p.id;
               const ahorro = p.creditos - p.precio;
@@ -165,8 +165,7 @@ export function FormularioRecarga({
                 <button
                   key={p.id}
                   type="button"
-                  role="radio"
-                  aria-checked={activo}
+                  aria-pressed={activo}
                   onClick={() => {
                     setElegido(p.id);
                     setOtro("");
@@ -200,11 +199,15 @@ export function FormularioRecarga({
             />
             <span className="text-xs text-tinta-suave">1 crédito por cada sol</span>
           </div>
-          {otro && !montoValido && <p className="text-xs text-red-700">De S/ 1 a S/ 500.</p>}
+          {otro && !montoValido && (
+            <p className="text-xs text-red-700" role="status">
+              De S/ 1 a S/ 500.
+            </p>
+          )}
           {montoValido && (
             <p className="text-sm text-tinta-suave">
               Pagas <strong className="text-tinta">{soles(montoFinal)}</strong> y recibes{" "}
-              <strong className="text-tinta">{creditos(recibe)}</strong> = {Math.floor(recibe / Number(saldo.precio_reserva))}{" "}
+              <strong className="text-tinta">{creditos(recibe)}</strong> = {reservasDe(montoFinal, creditosPaquete)}{" "}
               reservas
               {bonoPct > 0 && recibe > (creditosPaquete ?? montoFinal) && (
                 <span className="text-amber-800"> (incluye la promoción +{bonoPct} %)</span>
@@ -216,13 +219,12 @@ export function FormularioRecarga({
         {/* 2. Medio */}
         <fieldset>
           <legend className="mb-2 text-sm font-bold">2. Elige cómo pagar</legend>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Medio de pago">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Medio de pago">
             {medios.map((m) => (
               <button
                 key={m.clave}
                 type="button"
-                role="radio"
-                aria-checked={medio === m.clave}
+                aria-pressed={medio === m.clave}
                 onClick={() => setMedio(m.clave)}
                 className={cx(
                   "rounded-xl border p-3 text-left transition",

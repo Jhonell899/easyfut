@@ -44,7 +44,7 @@ export default function MisReportes() {
   }, []);
 
   if (lista.length === 0) {
-    return falla ? <p className="text-xs text-[#8A968F]">No pudimos cargar tus reportes. Recarga la página.</p> : null;
+    return falla ? <p className="text-xs text-[#6B7280]">No pudimos cargar tus reportes. Recarga la página.</p> : null;
   }
 
   return (

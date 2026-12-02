@@ -150,7 +150,7 @@ export default function CasoReporte({ codigo }: { codigo: string }) {
             >
               {m.de_admin && <p className="text-[11px] font-bold text-[#6D28D9]">EasyFut</p>}
               <p className="whitespace-pre-wrap break-words">{m.texto}</p>
-              <p className={`mt-0.5 text-[10px] ${m.de_admin ? "text-[#6B7280]" : "text-white/70"}`}>
+              <p className={`mt-0.5 text-[11px] ${m.de_admin ? "text-[#5A5A5A]" : "text-white/90"}`}>
                 {fmtFecha(m.fecha, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}
               </p>
             </li>
@@ -181,10 +181,11 @@ export default function CasoReporte({ codigo }: { codigo: string }) {
             onChange={(e) => setTexto(e.target.value.slice(0, 1000))}
             rows={3}
             placeholder={conversacion ? "Escribe un mensaje a EasyFut…" : "Cuéntanos qué pasó…"}
+            aria-label={conversacion ? "Mensaje a EasyFut" : "Cuéntanos qué pasó"}
             className="rounded-lg border border-[#C9C9C9] px-2 py-2"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[#8A968F]">
+            <span className="text-[11px] text-[#6B7280]">
               Solo tú y EasyFut ven estos mensajes{lado === "cliente" ? "; el dueño no." : "; el jugador no."}
             </span>
             <button
@@ -195,7 +196,11 @@ export default function CasoReporte({ codigo }: { codigo: string }) {
               {enviando ? "Enviando…" : conversacion ? "Enviar" : "Enviar reporte"}
             </button>
           </div>
-          {error && <p className="text-xs text-red-700">{error}</p>}
+          {error && (
+            <p className="text-xs text-red-700" role="alert">
+              {error}
+            </p>
+          )}
         </form>
       )}
     </section>

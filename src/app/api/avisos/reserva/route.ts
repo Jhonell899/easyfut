@@ -9,6 +9,17 @@ import webpush from "web-push";
 
 type Destino = { push_endpoint: string; push_p256dh: string; push_auth: string; titulo: string; cuerpo: string };
 
+// Límite simple por IP (en cada instancia del servidor): 20 llamadas por minuto
+const llamadas = new Map<string, number[]>();
+function demasiadas(ip: string) {
+  const ahora = Date.now();
+  const recientes = (llamadas.get(ip) ?? []).filter((t) => ahora - t < 60_000);
+  recientes.push(ahora);
+  if (llamadas.size > 5000) llamadas.clear();
+  llamadas.set(ip, recientes);
+  return recientes.length > 20;
+}
+
 export async function POST(req: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -17,6 +28,9 @@ export async function POST(req: Request) {
   const clave = process.env.PUSH_CLAVE;
   // Sin configurar: no hay avisos, pero tampoco es un error para el jugador
   if (!url || !anon || !publica || !privada || !clave) return NextResponse.json({ enviados: 0, configurado: false });
+
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "desconocida";
+  if (demasiadas(ip)) return NextResponse.json({ error: "demasiadas" }, { status: 429 });
 
   let codigo = "";
   try {
