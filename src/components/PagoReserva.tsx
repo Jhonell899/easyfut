@@ -23,6 +23,8 @@ type Props = {
   pagosCambiadoEn?: string | null;
   /** Forma de pago elegida al reservar: efectivo, yape, plin o banco */
   medioInicial?: string;
+  /** Al reservar no se pudo guardar la forma de pago o avisar al dueño (035) */
+  falloAviso?: boolean;
 };
 
 type Medio = { id: string; clave: string; titulo: string; dato: string; detalle?: string; sinCopiar?: boolean };
@@ -64,8 +66,16 @@ export default function PagoReserva(p: Props) {
 
   // Guarda en la reserva cómo va a pagar, para que el dueño lo vea en su panel (migración 026)
   function elegirMedio(m: Medio) {
+    const anterior = medio;
     setMedio(m.clave);
-    supabase?.rpc("elegir_medio_pago", { p_codigo: p.codigo, p_medio: m.id }).then(() => undefined);
+    // Si no se guarda, vuelve a lo anterior y se avisa (el dueño vería otro medio)
+    const deshacer = () => {
+      setMedio(anterior);
+      setError("No pudimos guardar tu forma de pago. Inténtalo de nuevo.");
+    };
+    supabase?.rpc("elegir_medio_pago", { p_codigo: p.codigo, p_medio: m.id }).then(({ error }) => {
+      if (error) deshacer();
+    }, deshacer);
   }
   const enEfectivo = medio === "Efectivo";
 
@@ -208,6 +218,11 @@ export default function PagoReserva(p: Props) {
   // --- Pendiente: pagar ------------------------------------------------------
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-[#E3E3E3] bg-white p-4">
+      {p.falloAviso && (
+        <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+          No pudimos guardar tu forma de pago o avisar al dueño. Elígela de nuevo abajo y toca el botón para avisarle.
+        </p>
+      )}
       <div className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
         <span className="text-sm">{enEfectivo ? "Avisa al dueño antes de" : "Paga y avisa antes de"}</span>
         <span className="font-mono text-xl font-bold tabular-nums">{restante !== null ? mmss(restante) : "--:--"}</span>

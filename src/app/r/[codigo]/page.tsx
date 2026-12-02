@@ -11,6 +11,7 @@ import EnlaceChat from "@/components/EnlaceChat";
 import ClaveEfectivo from "@/components/ClaveEfectivo";
 import EstadoDevolucion from "@/components/EstadoDevolucion";
 import CasoReporte from "@/components/CasoReporte";
+import DisputaFalta from "@/components/DisputaFalta";
 
 // El estado de una reserva cambia (pago, expiración): siempre datos frescos
 export const dynamic = "force-dynamic";
@@ -45,6 +46,9 @@ type Reserva = {
   devolucion_reclamada_en?: string | null;
   // Migración 034: ¿quien mira es el jugador, el dueño o el admin? Si no, sin datos personales
   es_parte?: boolean;
+  // Migración 035: quien mira es el jugador, y si tiene una falta en esta reserva
+  soy_jugador?: boolean;
+  falta_estado?: "vigente" | "en_disputa" | null;
 };
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -63,11 +67,11 @@ export default async function PaginaReserva({
   searchParams,
 }: {
   params: Promise<{ codigo: string }>;
-  searchParams: Promise<{ medio?: string }>;
+  searchParams: Promise<{ medio?: string; aviso?: string }>;
 }) {
   const { codigo } = await params;
   // Forma de pago que el jugador eligió al reservar (efectivo, yape, plin, banco)
-  const { medio } = await searchParams;
+  const { medio, aviso } = await searchParams;
 
   // Con la sesión de quien mira: así la base decide si puede ver los datos personales (034)
   const supabase = await supabaseServidor();
@@ -147,6 +151,7 @@ export default async function PaginaReserva({
           pagoAvisadoEn={reserva.pago_avisado_en ?? null}
           pagos={reserva.medios_pago}
           medioInicial={reserva.medio_pago ?? medio}
+          falloAviso={aviso === "fallo"}
           duenoNombre={reserva.dueno_nombre ?? null}
           duenoCelular={reserva.dueno_celular ?? null}
           nombreCliente={reserva.nombre_cliente ?? null}
@@ -220,6 +225,11 @@ export default async function PaginaReserva({
           duenoCelular={reserva.dueno_celular ?? null}
           enEfectivo={enEfectivo}
         />
+      )}
+
+      {/* No se presentó: el jugador puede decir "Sí fui" (035) */}
+      {reserva.estado === "no_asistio" && reserva.soy_jugador && reserva.falta_estado && (
+        <DisputaFalta codigo={reserva.codigo} estado={reserva.falta_estado} />
       )}
 
       {/* Reportar a EasyFut (jugador o dueño, cada uno con su conversación aparte) */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha, hoyLima, soles, sumarDias } from "@/lib/horario";
 import { creditos } from "@/lib/creditos";
@@ -38,12 +38,17 @@ export default function AdminCuadre() {
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  // Día pedido por última vez: una respuesta tardía de otro día se ignora
+  const diaPedido = useRef(dia);
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
+    diaPedido.current = dia;
     const { data, error } = await supabase.rpc("admin_cuadre", { p_dia: dia });
-    setError(error ? traducir(error.message) : null);
+    if (diaPedido.current !== dia) return;
+    if (error) return setError(traducir(error.message));
+    setError(null);
     setFilas(((data ?? []) as Fila[]).map((f) => ({ ...f, monto: Number(f.monto), creditos: Number(f.creditos) })));
     setElegidas([]);
   }, [dia]);

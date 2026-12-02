@@ -55,13 +55,15 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
   const [permiso, setPermiso] = useState<NotificationPermission | "no">("default");
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // La última carga falló: se avisa y se conserva la lista anterior (sin falsas alarmas)
+  const [falloCarga, setFalloCarga] = useState(false);
   const avisados = useRef<Set<string> | null>(null);
   const { mapa: historial, recargar: recargarHistorial } = useHistorial((lista ?? []).map((r) => r.id));
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const { data } = await supabase
+    const { data, error: errorCarga } = await supabase
       .from("reservas")
       .select(`${COLUMNAS_RESERVA}, canchas!inner(id, nombre, dueno_id)`)
       .eq("canchas.dueno_id", duenoId)
@@ -69,6 +71,8 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
       .gte("fin", new Date().toISOString())
       .order("pago_avisado_en", { ascending: true, nullsFirst: false })
       .limit(20);
+    if (errorCarga) return setFalloCarga(true);
+    setFalloCarga(false);
     const nuevas = (data ?? []) as unknown as Pendiente[];
 
     // Aviso solo por las que pasan a "dice que pagó" después de abrir el panel
@@ -166,6 +170,11 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
 
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
+      {falloCarga && (
+        <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900" role="alert">
+          No pudimos actualizar las reservas por confirmar. Revisa tu conexión; seguimos intentando.
+        </p>
+      )}
       {visibles.length === 0 ? (
         <p className="rounded-2xl bg-white p-4 text-sm text-[#5A5A5A]">
           Nada pendiente. Cuando un cliente reserve o avise que pagó, aparecerá aquí al instante.

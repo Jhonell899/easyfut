@@ -12,7 +12,7 @@
 --   "RESULTADO: 50 de 50 pruebas bien"  → todo funciona
 --   "RESULTADO: 48 de 50 …" y la lista ✗ → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 034. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 035. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -122,6 +122,7 @@ begin
   end;
   perform public._t_sistema();
   select id into v_id1 from reservas where codigo = v_cod1;
+  perform public._t_ok('1.0 Los códigos de reserva nuevos tienen 10 caracteres', length(v_cod1) = 10, v_cod1);
 
   begin
     perform public._t_como(v_k);
@@ -251,6 +252,29 @@ begin
   exception when others then perform public._t_ok('2.6 El dueño no puede borrar su cancha', true);
   end;
   perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    insert into reservas (cancha_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado)
+    values (v_c, now() - interval '5 hours', now() - interval '4 hours', 'Falsa', '933333333', 50, 'expirada');
+    perform public._t_ok('2.7 El dueño no puede anotar reservas "vencidas" para bloquear a alguien', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('2.7 El dueño no puede anotar reservas "vencidas" para bloquear a alguien',
+                         sqlerrm like '%cambio_no_permitido%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    select ip into v_txt from reservas where id = v_id1;
+    perform public._t_ok('2.8 El dueño no puede ver la IP del jugador', false, 'la vio');
+  exception when others then
+    perform public._t_ok('2.8 El dueño no puede ver la IP del jugador', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  perform public._t_ok('2.9 Ya no existe la función que dejaba adivinar celulares',
+                       not exists (select 1 from pg_proc where proname = 'historial_clientes'));
 
   ---------------------------------------------------------------------------
   -- 3. Cancelación del dueño, devolución, reclamo y reportes aislados
@@ -394,6 +418,27 @@ begin
   perform public._t_sistema();
   perform public._t_ok('5.9 Reactivar quita el bloqueo del celular',
                        not exists (select 1 from clientes_bloqueados where celular = '922222222' and dueno_id is null));
+
+  -- Disputa: el jugador dice "Sí fui" y el admin le da la razón (035)
+  begin
+    perform public._t_como(v_j);
+    perform public._t_ok('5.10 El jugador puede decir "Sí fui"', disputar_falta(v_cod3, 'Llegué a las 10 y pagué'));
+  exception when others then perform public._t_ok('5.10 El jugador puede decir "Sí fui"', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('5.11 La falta queda en disputa (no cuenta para suspender)',
+                       exists (select 1 from faltas where reserva_id = v_id3 and en_disputa));
+  select id into v_uuid from faltas where reserva_id = v_id3;
+  v_saldo0 := saldo_de(v_d);
+  begin
+    perform public._t_como(v_a);
+    perform admin_resolver_falta(v_uuid, false);
+  exception when others then perform public._t_ok('5.12 El admin resuelve la disputa', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('5.12 Si sí fue: se anula la falta y se le vuelve a cobrar el crédito al dueño',
+                       not exists (select 1 from faltas where reserva_id = v_id3) and saldo_de(v_d) = v_saldo0 - 1,
+                       v_saldo0 || ' → ' || saldo_de(v_d));
 
   ---------------------------------------------------------------------------
   -- 6. Cierres de cancha

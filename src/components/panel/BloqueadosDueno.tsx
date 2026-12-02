@@ -24,7 +24,8 @@ export default function BloqueadosDueno({ duenoId }: { duenoId: string }) {
 
   async function desbloquear(b: Bloqueo) {
     if (!confirm(`¿Desbloquear a ${b.nombre ?? "este cliente"}? Podrá volver a reservar en tus canchas.`)) return;
-    await supabaseNavegador()?.from("clientes_bloqueados").delete().eq("id", b.id);
+    const res = await supabaseNavegador()?.from("clientes_bloqueados").delete().eq("id", b.id);
+    if (res?.error) return alert("No se pudo desbloquear. Inténtalo de nuevo.");
     cargar();
   }
 

@@ -50,14 +50,19 @@ export default function CasoReporte({ codigo }: { codigo: string }) {
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [falla, setFalla] = useState(false);
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
     const { data, error } = await supabase.rpc("mi_caso", { p_codigo: codigo });
-    // Sin sesión o sin ser parte de la reserva: no se muestra nada
-    if (error || !data) return;
-    setDatos(data as Datos);
+    if (error) {
+      // Sin sesión o sin ser parte de la reserva: no se muestra nada (es lo esperado)
+      if (!/sin_permiso|sin_sesion|reserva_no_existe|JWT|permission denied/i.test(error.message)) setFalla(true);
+      return;
+    }
+    setFalla(false);
+    if (data) setDatos(data as Datos);
   }, [codigo]);
 
   useEffect(() => {
@@ -79,7 +84,13 @@ export default function CasoReporte({ codigo }: { codigo: string }) {
     if (window.location.hash === "#reporte") setAbierto(true);
   }, []);
 
-  if (!datos) return null;
+  if (!datos) {
+    return falla ? (
+      <p className="rounded-2xl bg-[#F4F4F4] p-3 text-xs text-[#5A5A5A]">
+        No pudimos cargar tu reporte a EasyFut. Recarga la página.
+      </p>
+    ) : null;
+  }
   const { lado, caso, mensajes } = datos;
 
   async function enviar(e: React.FormEvent) {

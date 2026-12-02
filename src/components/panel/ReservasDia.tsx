@@ -92,7 +92,8 @@ export default function ReservasDia({
       .gte("inicio", inicioDia(fecha).toISOString())
       .lt("inicio", inicioDia(sumarDias(fecha, 1)).toISOString())
       .order("inicio");
-    if (error) setError("No pudimos cargar las reservas.");
+    // Si falla, se avisa y se conserva lo que ya se veía (no se muestra el día vacío)
+    if (error) return setError("No pudimos cargar las reservas. Revisa tu conexión y vuelve a intentar.");
     setReservas((data ?? []) as unknown as Reserva[]);
   }, [canchaId, fecha]);
 
@@ -123,7 +124,7 @@ export default function ReservasDia({
   );
 
   const activas = (reservas ?? []).filter((r) => ACTIVOS.includes(r.estado));
-  const { mapa: historial, recargar: recargarHistorial } = useHistorial((reservas ?? []).map((r) => r.id));
+  const { mapa: historial, recargar: recargarHistorial } = useHistorial((reservas ?? []).map((r) => `${r.id}:${r.estado}`));
   const inactivas = (reservas ?? []).filter((r) => !ACTIVOS.includes(r.estado));
   const ahora = Date.now();
 
@@ -174,6 +175,7 @@ export default function ReservasDia({
       r.medio_pago === "efectivo" && r.cliente_id
         ? `¿Marcar que ${quien} no se presentó? Recibe una falta en su cuenta y se te devuelve el S/ 1 de esta reserva.`
         : `¿Marcar que ${quien} no se presentó?`;
+    // (Si el jugador dice que sí fue, EasyFut lo revisa: migración 035)
     if (!confirm(texto)) return;
     setError(null);
     const supabase = supabaseNavegador();

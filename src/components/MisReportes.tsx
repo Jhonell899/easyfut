@@ -26,6 +26,7 @@ const MOTIVOS: Record<string, string> = {
 /** Reportes del dueño o del jugador (migración 031), con aviso cuando EasyFut respondió. */
 export default function MisReportes() {
   const [lista, setLista] = useState<Caso[]>([]);
+  const [falla, setFalla] = useState(false);
 
   useEffect(() => {
     const supabase = supabaseNavegador();
@@ -36,12 +37,15 @@ export default function MisReportes() {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session) return;
-      const { data } = await supabase.rpc("mis_casos");
+      const { data, error } = await supabase.rpc("mis_casos");
+      if (error) return setFalla(!/permission denied|JWT|does not exist|schema cache/i.test(error.message));
       setLista(((data ?? []) as Caso[]).filter((c) => c.estado === "abierto" || c.respuesta_nueva));
     })();
   }, []);
 
-  if (lista.length === 0) return null;
+  if (lista.length === 0) {
+    return falla ? <p className="text-xs text-[#8A968F]">No pudimos cargar tus reportes. Recarga la página.</p> : null;
+  }
 
   return (
     <section className="flex flex-col gap-2">

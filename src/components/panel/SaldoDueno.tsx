@@ -25,7 +25,9 @@ export default function SaldoDueno() {
         .order("created_at", { ascending: false })
         .limit(50),
     ]);
-    if (s.error) return { data: null, error: s.error };
+    // Si falla cualquiera, se avisa: un historial vacío por error haría creer que no hay recargas
+    const fallo = s.error ?? r.error ?? m.error;
+    if (fallo) return { data: null, error: fallo };
     return {
       data: {
         saldo: ((s.data ?? []) as Saldo[])[0] ?? null,

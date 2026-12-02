@@ -299,16 +299,24 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
 
     guardarCodigo(codigo);
     // Queda guardado en la reserva cómo va a pagar: el dueño lo ve en su panel (migración 026)
-    if (medio) await supabase.rpc("elegir_medio_pago", { p_codigo: codigo, p_medio: medio });
-    // Efectivo: no hay nada que pagar ahora, así que reservar ya avisa al dueño. La reserva
-    // no vence a los 10 minutos y le llega al instante en "Por confirmar".
-    if (medio === "efectivo") {
+    // Si algo de esto falla, la reserva ya existe: se abre igual y se avisa al jugador (035)
+    let fallo = false;
+    if (medio) {
+      const { error: errorMedio } = await supabase.rpc("elegir_medio_pago", { p_codigo: codigo, p_medio: medio });
+      if (errorMedio) fallo = true;
+    }
+    // Efectivo: no hay nada que pagar ahora, así que reservar ya avisa al dueño
+    if (medio === "efectivo" && !fallo) {
       const { error: errorAviso } = await supabase.rpc("avisar_pago", { p_codigo: codigo });
       // Aviso push al celular del dueño (migración 033)
-      if (!errorAviso) avisarAlDueno(codigo);
+      if (errorAviso) fallo = true;
+      else avisarAlDueno(codigo);
     }
     // La página de la reserva abre directo con la forma de pago elegida
-    router.push(`/r/${codigo}${medio ? `?medio=${medio}` : ""}`);
+    const params = new URLSearchParams();
+    if (medio) params.set("medio", medio);
+    if (fallo) params.set("aviso", "fallo");
+    router.push(`/r/${codigo}${params.size ? `?${params}` : ""}`);
   }
 
   // Números de los pasos: el pago va primero cuando hay formas de pago

@@ -29,16 +29,20 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ahora, setAhora] = useState(0);
+  // La consulta falló: se avisa en vez de esconder la sección (podría haber una devolución pendiente)
+  const [falloCarga, setFalloCarga] = useState(false);
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const { data } = await supabase
+    const { data, error: errorCarga } = await supabase
       .from("devoluciones")
       .select("id, monto, porcentaje, motivo, vence_en, reclamada_en, reservas(id, codigo, nombre_cliente, medio_pago, inicio)")
       .eq("dueno_id", duenoId)
       .is("devuelta_en", null)
       .order("vence_en");
+    if (errorCarga) return setFalloCarga(true);
+    setFalloCarga(false);
     const lista = (data ?? []) as unknown as Devolucion[];
     const ids = lista.map((d) => d.reservas?.id).filter((x): x is string => !!x);
     if (ids.length) {
@@ -67,6 +71,16 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
     cargar();
   }
 
+  if (falloCarga && lista.length === 0) {
+    return (
+      <p className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+        No pudimos revisar si tienes devoluciones pendientes.{" "}
+        <button type="button" onClick={cargar} className="font-bold underline">
+          Reintentar
+        </button>
+      </p>
+    );
+  }
   if (lista.length === 0) return null;
 
   return (

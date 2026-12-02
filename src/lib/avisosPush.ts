@@ -9,7 +9,11 @@ export function avisarAlDueno(codigo: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ codigo }),
     keepalive: true,
-  }).catch(() => undefined);
+  })
+    .then((r) => {
+      if (!r.ok) console.warn("Aviso al dueño no enviado:", r.status);
+    })
+    .catch((e) => console.warn("Aviso al dueño no enviado:", e));
 }
 
 export function pushDisponible() {
@@ -43,6 +47,27 @@ export async function suscripcionActual() {
   return (await reg?.pushManager.getSubscription()) ?? null;
 }
 
+/** Guarda una suscripción en la base a nombre de quien está ingresado (o la reasigna). */
+async function guardar(supabase: SupabaseClient, sub: PushSubscription) {
+  const j = sub.toJSON();
+  const { error } = await supabase.rpc("guardar_suscripcion_push", {
+    p_endpoint: sub.endpoint,
+    p_p256dh: j.keys?.p256dh ?? "",
+    p_auth: j.keys?.auth ?? "",
+  });
+  return !error;
+}
+
+/**
+ * Si este navegador ya recibe avisos, se asegura de que sean de la cuenta que está
+ * ingresada ahora (por si antes entró otra persona). Devuelve si quedó activo.
+ */
+export async function asegurarAvisos(supabase: SupabaseClient) {
+  const sub = await suscripcionActual();
+  if (!sub) return false;
+  return guardar(supabase, sub);
+}
+
 /** Pide permiso, registra el service worker y guarda este dispositivo en la base. */
 export async function activarAvisos(supabase: SupabaseClient): Promise<"ok" | "denegado" | "error"> {
   if (!pushDisponible()) return "error";
@@ -57,14 +82,9 @@ export async function activarAvisos(supabase: SupabaseClient): Promise<"ok" | "d
         userVisibleOnly: true,
         applicationServerKey: claveServidor(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!),
       }));
-    const j = sub.toJSON();
-    const { error } = await supabase.rpc("guardar_suscripcion_push", {
-      p_endpoint: sub.endpoint,
-      p_p256dh: j.keys?.p256dh ?? "",
-      p_auth: j.keys?.auth ?? "",
-    });
-    return error ? "error" : "ok";
-  } catch {
+    return (await guardar(supabase, sub)) ? "ok" : "error";
+  } catch (e) {
+    console.warn("No se pudieron activar los avisos:", e);
     return "error";
   }
 }
@@ -73,6 +93,7 @@ export async function activarAvisos(supabase: SupabaseClient): Promise<"ok" | "d
 export async function desactivarAvisos(supabase: SupabaseClient) {
   const sub = await suscripcionActual();
   if (!sub) return;
-  await supabase.rpc("quitar_suscripcion_push", { p_endpoint: sub.endpoint });
+  const { error } = await supabase.rpc("quitar_suscripcion_push", { p_endpoint: sub.endpoint });
+  if (error) console.warn("No se pudo quitar el dispositivo de la base:", error.message);
   await sub.unsubscribe();
 }

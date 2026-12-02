@@ -67,7 +67,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
       .eq("dueno_id", duenoId)
       .order("created_at")
       .then(({ data, error }) => {
-        if (error) setError("No pudimos cargar las canchas.");
+        if (error) return setError("No pudimos cargar tus canchas. Revisa tu conexión y recarga la página.");
         setCanchas((data ?? []) as Cancha[]);
       });
   }, [duenoId]);
@@ -84,7 +84,9 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
       .gte("inicio", inicioDia(fecha).toISOString())
       .lt("inicio", inicioDia(sumarDias(fecha, 1)).toISOString())
       .order("inicio");
-    if (error) setError("No pudimos cargar las reservas.");
+    // Si falla, se avisa y se conserva lo que ya se veía (no se muestra la agenda vacía)
+    if (error) return setError("No pudimos cargar las reservas. Revisa tu conexión y vuelve a intentar.");
+    setError(null);
     setReservas((data ?? []) as unknown as Reserva[]);
   }, [duenoId, fecha]);
 
@@ -135,7 +137,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canchas, vigentes, dow, fecha]);
 
-  const historial = useHistorial(vigentes.map((r) => r.id));
+  const historial = useHistorial(vigentes.map((r) => `${r.id}:${r.estado}`));
 
   const pagadas = vigentes.filter((r) => r.estado === "confirmada");
   const porCobrar = vigentes.filter((r) => r.estado === "pendiente");

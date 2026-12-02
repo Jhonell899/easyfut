@@ -19,15 +19,21 @@ export type Historial = {
   bloqueado_easyfut: boolean;
 };
 
-/** Historial y celular (cuando corresponde) de cada reserva, por su id. */
-export function useHistorial(ids: (string | null | undefined)[]) {
+/**
+ * Historial y celular (cuando corresponde) de cada reserva, por su id.
+ * Recibe "id:estado": así, al confirmar una reserva se vuelve a pedir y aparece su celular.
+ */
+export function useHistorial(claves: (string | null | undefined)[]) {
   const [mapa, setMapa] = useState<Record<string, Historial>>({});
-  const clave = [...new Set(ids.filter((x): x is string => !!x))].sort().join(",");
+  const clave = [...new Set(claves.filter((x): x is string => !!x))].sort().join(",");
 
   const recargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase || !clave) return setMapa({});
-    const { data } = await supabase.rpc("contactos_de_reservas", { p_ids: clave.split(",") });
+    const ids = [...new Set(clave.split(",").map((c) => c.split(":")[0]))];
+    const { data, error } = await supabase.rpc("contactos_de_reservas", { p_ids: ids });
+    // Si falla, se conserva lo que ya se veía
+    if (error) return;
     const nuevo: Record<string, Historial> = {};
     for (const h of (data ?? []) as Historial[]) nuevo[h.reserva_id] = h;
     setMapa(nuevo);
@@ -104,8 +110,9 @@ export function BotonBloquear({
     } else {
       if (!confirm(`¿Desbloquear a ${nombre ?? "este cliente"}? Podrá volver a reservar en tus canchas.`)) return;
       setOcupado(true);
-      await supabase.rpc("desbloquear_cliente_de_reserva", { p_reserva: reservaId });
+      const { error } = await supabase.rpc("desbloquear_cliente_de_reserva", { p_reserva: reservaId });
       setOcupado(false);
+      if (error) return alert("No se pudo desbloquear. Inténtalo de nuevo.");
     }
     onCambio();
   }

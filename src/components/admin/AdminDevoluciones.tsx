@@ -49,7 +49,8 @@ export default function AdminDevoluciones() {
     const supabase = supabaseNavegador();
     if (!supabase) return;
     const { data, error } = await supabase.rpc("admin_devoluciones");
-    setError(error ? traducir(error.message) : null);
+    if (error) return setError(traducir(error.message));
+    setError(null);
     setLista((data ?? []) as Alerta[]);
   }, []);
 

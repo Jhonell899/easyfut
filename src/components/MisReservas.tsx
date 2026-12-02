@@ -125,7 +125,7 @@ export default function MisReservas() {
             value={codigo}
             onChange={(e) => setCodigo(e.target.value)}
             placeholder="Ej. 3F9A1C0B"
-            maxLength={8}
+            maxLength={10}
             className="min-w-0 flex-1 rounded-xl border border-[#E3E3E3] bg-white px-3 py-2 text-base uppercase"
           />
           <button type="submit" className="rounded-xl bg-[#6D28D9] px-4 py-2 font-bold text-white">

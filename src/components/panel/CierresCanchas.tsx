@@ -58,7 +58,8 @@ export default function CierresCanchas({ canchas }: { canchas: Cancha[] }) {
       .in("cancha_id", ids.split(","))
       .or(`hasta.is.null,hasta.gte.${hoyLima()}`)
       .order("desde");
-    if (error) return setCierres([]);
+    // Si falla, se avisa y se conserva lo que ya se veía (no se finge que no hay cierres)
+    if (error) return setError(traducir(error.message));
     setCierres((data ?? []) as Cierre[]);
   }, [ids]);
 
@@ -143,6 +144,7 @@ export default function CierresCanchas({ canchas }: { canchas: Cancha[] }) {
       </div>
 
       {aviso && <p className="rounded-xl bg-[#DCF5EA] p-3 text-sm text-[#0F7A55]">{aviso}</p>}
+      {error && !abierto && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       {cierres && cierres.length > 0 && (
         <ul className="divide-y divide-[#E3E3E3] overflow-hidden rounded-2xl bg-white text-sm">

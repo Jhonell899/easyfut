@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import { desactivarAvisos } from "@/lib/avisosPush";
 
 type PerfilMenu = { nombre: string | null; rol: "cliente" | "dueno"; es_admin?: boolean };
 
@@ -50,7 +51,10 @@ export default function MenuUsuario({ claro = false }: { claro?: boolean }) {
   }, [abierto]);
 
   async function salir() {
-    await supabaseNavegador()?.auth.signOut();
+    const supabase = supabaseNavegador();
+    // Este dispositivo deja de recibir los avisos de esta cuenta (035)
+    if (supabase) await desactivarAvisos(supabase).catch((e) => console.warn("No se pudieron apagar los avisos:", e));
+    await supabase?.auth.signOut();
     window.location.assign("/");
   }
 

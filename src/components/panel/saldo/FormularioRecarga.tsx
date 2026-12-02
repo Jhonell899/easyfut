@@ -39,6 +39,8 @@ export function FormularioRecarga({
 }) {
   const [paquetes, setPaquetes] = useState<Paquete[]>(MONTOS);
   const [conPaquetes, setConPaquetes] = useState(false);
+  // No se pudieron cargar los paquetes (y no es porque falte la 032): no se deja pagar a ciegas
+  const [errorPaquetes, setErrorPaquetes] = useState(false);
   const [elegido, setElegido] = useState<string>(MONTOS[1].id);
   const [otro, setOtro] = useState("");
   const [operacion, setOperacion] = useState("");
@@ -56,14 +58,22 @@ export function FormularioRecarga({
       .select("id, creditos, precio")
       .eq("activo", true)
       .order("creditos")
-      .then(({ data, error }) => {
+      .then(
+        ({ data, error }) => {
+        if (error) {
+          const falta032 = error.code === "PGRST205" || /does not exist|schema cache/i.test(error.message);
+          if (!falta032) setErrorPaquetes(true);
+          return;
+        }
         const lista = ((data ?? []) as Paquete[]).map((p) => ({ ...p, creditos: Number(p.creditos), precio: Number(p.precio) }));
-        if (error || lista.length === 0) return;
+        if (lista.length === 0) return;
         setPaquetes(lista);
         setConPaquetes(true);
         // Por defecto, el del medio (o el único)
         setElegido(lista[Math.min(1, lista.length - 1)].id);
-      });
+        },
+        () => setErrorPaquetes(true)
+      );
   }, []);
   // Si EasyFut aún no tiene Yape pero sí BCP, se usa BCP
   const medio: Medio = medioElegido === "yape" && !saldo.yape_numero && saldo.bcp_cuenta ? "bcp" : medioElegido;
@@ -76,6 +86,14 @@ export function FormularioRecarga({
   const montoValido = Number.isFinite(montoFinal) && montoFinal >= MINIMO && montoFinal <= MAXIMO;
   const operacionLimpia = operacion.replace(/[\s-]/g, "").toUpperCase();
   const operacionValida = /^[0-9A-Z]{4,20}$/.test(operacionLimpia);
+
+  if (errorPaquetes) {
+    return (
+      <Tarjeta titulo="Recargar créditos">
+        <Aviso tono="error">No pudimos cargar los paquetes de créditos. Revisa tu conexión y recarga la página.</Aviso>
+      </Tarjeta>
+    );
+  }
 
   if (hayPendiente) {
     return (

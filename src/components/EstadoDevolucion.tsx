@@ -43,7 +43,13 @@ export default function EstadoDevolucion({
     setError(null);
     const { data, error } = await supabase.rpc("reclamar_devolucion", { p_codigo: codigo });
     setOcupado(false);
-    if (error || !data) return setError("Ingresa con la cuenta de esta reserva para avisar.");
+    if (error)
+      return setError(
+        /sin_permiso|sin_sesion|JWT/i.test(error.message)
+          ? "Ingresa con la cuenta de esta reserva para avisar."
+          : "No pudimos registrar tu aviso. Inténtalo de nuevo."
+      );
+    if (!data) return setError("No pudimos registrar tu aviso. Recarga la página e inténtalo de nuevo.");
     setReclamado(true);
     // Se abrió el caso: la sección de reporte lo muestra para seguir conversando
     window.dispatchEvent(new Event(EVENTO_CASO));

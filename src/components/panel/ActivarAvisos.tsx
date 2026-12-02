@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
-import { activarAvisos, desactivarAvisos, iosSinInstalar, pushDisponible, suscripcionActual } from "@/lib/avisosPush";
+import { activarAvisos, asegurarAvisos, desactivarAvisos, iosSinInstalar, pushDisponible } from "@/lib/avisosPush";
 
 /**
  * El dueño activa los avisos en su celular (migración 033): le llega una notificación
@@ -17,7 +17,13 @@ export default function ActivarAvisos() {
     if (iosSinInstalar()) return setEstado("ios");
     if (!pushDisponible()) return setEstado("no_soporta");
     if (Notification.permission === "denied") return setEstado("denegado");
-    suscripcionActual().then((s) => setEstado(s ? "activo" : "apagado"));
+    // Si ya recibe avisos, se reasignan a esta cuenta (por si antes entró otra persona)
+    const supabase = supabaseNavegador();
+    if (!supabase) return setEstado("apagado");
+    asegurarAvisos(supabase).then(
+      (activo) => setEstado(activo ? "activo" : "apagado"),
+      () => setEstado("apagado")
+    );
   }, []);
 
   async function activar() {

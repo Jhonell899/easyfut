@@ -4,13 +4,24 @@ import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
 
-type Detalle = { id: string; codigo: string | null; cancha: string | null; inicio: string | null; fecha: string };
+type Detalle = {
+  id: string;
+  codigo: string | null;
+  cancha: string | null;
+  inicio: string | null;
+  fecha: string;
+  /** El jugador dice que sí fue (o el código se bloqueó): no cuenta hasta que decidas (035) */
+  en_disputa?: boolean;
+  /** El crédito del dueño se devuelve recién si confirmas la falta */
+  devolucion_pendiente?: boolean;
+};
 type Jugador = {
   usuario_id: string;
   nombre: string | null;
   correo: string | null;
   celular: string | null;
   faltas: number;
+  en_disputa?: number;
   ultima: string;
   suspendida_en: string | null;
   detalle: Detalle[];
@@ -18,7 +29,7 @@ type Jugador = {
 
 function traducir(msg: string) {
   if (/sin_permiso/.test(msg)) return "Tu cuenta no es administradora (o falta verificar este dispositivo).";
-  if (/admin_faltas|admin_suspender|admin_quitar|does not exist|schema cache/i.test(msg))
+  if (/admin_faltas|admin_suspender|admin_resolver|does not exist|schema cache/i.test(msg))
     return "Falta ejecutar la migración 029 en Supabase.";
   return "No se pudo completar. Inténtalo de nuevo.";
 }
@@ -58,12 +69,16 @@ export default function AdminFaltas() {
     cargar();
   }
 
-  async function quitarFalta(j: Jugador, d: Detalle) {
-    if (!confirm(`¿Quitar la falta de la reserva ${d.codigo ?? ""}? (por ejemplo, si el dueño se equivocó)`)) return;
+  // vale = la falta se confirma; si no, el jugador sí fue: se anula y se le vuelve a cobrar al dueño
+  async function resolver(j: Jugador, d: Detalle, vale: boolean) {
+    const texto = vale
+      ? `¿Confirmar la falta de la reserva ${d.codigo ?? ""}?${d.devolucion_pendiente ? " Se le devuelve el crédito al dueño." : ""}`
+      : `¿El jugador sí fue a la reserva ${d.codigo ?? ""}? Se anula la falta${d.devolucion_pendiente ? "" : " y se le vuelve a cobrar el crédito al dueño"}.`;
+    if (!confirm(texto)) return;
     const supabase = supabaseNavegador();
     if (!supabase) return;
     setOcupado(j.usuario_id);
-    const { error } = await supabase.rpc("admin_quitar_falta", { p_falta: d.id });
+    const { error } = await supabase.rpc("admin_resolver_falta", { p_falta: d.id, p_vale: vale });
     setOcupado(null);
     if (error) return setError(traducir(error.message));
     cargar();
@@ -75,7 +90,8 @@ export default function AdminFaltas() {
     <div className="flex flex-col gap-3">
       <p className="rounded-xl bg-[#F5F3FF] p-3 text-sm text-[#4C1D95]">
         Se anota una falta cuando el dueño marca que el jugador no se presentó a una reserva en efectivo (y al dueño se
-        le devuelve el S/ 1). Con <strong>2 o 3 faltas</strong>, suspende la cuenta: ya no podrá reservar.
+        le devuelve el S/ 1). Si el jugador dice que <strong>sí fue</strong>, la falta queda <strong>en disputa</strong> y
+        no cuenta hasta que decidas. Con <strong>2 o 3 faltas</strong>, suspende la cuenta: ya no podrá reservar.
       </p>
       {error && (
         <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
@@ -103,6 +119,11 @@ export default function AdminFaltas() {
                 >
                   {j.faltas} falta{j.faltas === 1 ? "" : "s"}
                 </span>
+                {!!j.en_disputa && (
+                  <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-xs font-bold text-[#6D28D9]">
+                    {j.en_disputa} en disputa
+                  </span>
+                )}
                 {j.suspendida_en && (
                   <span className="rounded-full bg-[#1B1B1B] px-2 py-0.5 text-xs font-bold text-white">Suspendida</span>
                 )}
@@ -110,19 +131,36 @@ export default function AdminFaltas() {
             </div>
             <ul className="flex flex-col gap-1 text-xs text-[#4A4A4A]">
               {j.detalle.map((d) => (
-                <li key={d.id} className="flex items-center justify-between gap-2">
+                <li key={d.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span>
                     {d.cancha ?? "Cancha"} · #{d.codigo ?? "—"}
                     {d.inicio && <> · {fmtFecha(d.inicio, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}</>}
+                    {d.en_disputa && (
+                      <span className="ml-1 rounded bg-[#EDE9FE] px-1 font-bold text-[#6D28D9]">
+                        en disputa{d.devolucion_pendiente ? " · código bloqueado" : ""}
+                      </span>
+                    )}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => quitarFalta(j, d)}
-                    disabled={ocupado === j.usuario_id}
-                    className="text-[#8A968F] underline-offset-2 hover:underline disabled:opacity-50"
-                  >
-                    Quitar
-                  </button>
+                  <span className="flex gap-3">
+                    {d.en_disputa && (
+                      <button
+                        type="button"
+                        onClick={() => resolver(j, d, true)}
+                        disabled={ocupado === j.usuario_id}
+                        className="font-bold text-red-700 disabled:opacity-50"
+                      >
+                        La falta vale
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => resolver(j, d, false)}
+                      disabled={ocupado === j.usuario_id}
+                      className="font-bold text-[#0F7A55] disabled:opacity-50"
+                    >
+                      {d.en_disputa ? "Sí fue: anular" : "Anular"}
+                    </button>
+                  </span>
                 </li>
               ))}
             </ul>

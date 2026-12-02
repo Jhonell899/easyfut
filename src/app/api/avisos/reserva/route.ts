@@ -28,25 +28,46 @@ export async function POST(req: Request) {
 
   const supabase = createClient(url, anon, { auth: { persistSession: false } });
   const { data, error } = await supabase.rpc("push_aviso_reserva", { p_clave: clave, p_codigo: codigo });
-  if (error) return NextResponse.json({ enviados: 0 }, { status: 200 });
+  if (error) {
+    console.error("avisos push: no se pudo consultar a quién avisar:", error.message);
+    return NextResponse.json({ enviados: 0 }, { status: 200 });
+  }
+  const destinos = (data ?? []) as Destino[];
+  if (destinos.length === 0) return NextResponse.json({ enviados: 0 });
 
-  webpush.setVapidDetails(process.env.VAPID_CONTACTO || "mailto:easyfutinquiries@gmail.com", publica, privada);
+  try {
+    webpush.setVapidDetails(process.env.VAPID_CONTACTO || "mailto:easyfutinquiries@gmail.com", publica, privada);
+  } catch (e) {
+    console.error("avisos push: claves VAPID inválidas:", (e as Error).message);
+    // Se deja listo para reintentar cuando se corrijan las claves
+    await supabase.rpc("push_reintentar", { p_clave: clave, p_codigo: codigo });
+    return NextResponse.json({ enviados: 0 });
+  }
   let enviados = 0;
+  let fallidos = 0;
   await Promise.all(
-    ((data ?? []) as Destino[]).map(async (d) => {
+    destinos.map(async (d) => {
       try {
         await webpush.sendNotification(
           { endpoint: d.push_endpoint, keys: { p256dh: d.push_p256dh, auth: d.push_auth } },
           JSON.stringify({ titulo: d.titulo, cuerpo: d.cuerpo, url: "/panel", tag: `reserva-${codigo}` }),
-          { TTL: 600, urgency: "high" }
+          { TTL: 600, urgency: "high", timeout: 8000 }
         );
         enviados++;
       } catch (e) {
-        // El dispositivo ya no existe (desinstaló o quitó el permiso): se borra
         const estado = (e as { statusCode?: number }).statusCode;
-        if (estado === 404 || estado === 410) await supabase.rpc("push_quitar", { p_clave: clave, p_endpoint: d.push_endpoint });
+        if (estado === 404 || estado === 410) {
+          // El dispositivo ya no existe (desinstaló o quitó el permiso): se borra
+          const { error: errorQuitar } = await supabase.rpc("push_quitar", { p_clave: clave, p_endpoint: d.push_endpoint });
+          if (errorQuitar) console.error("avisos push: no se pudo borrar un dispositivo:", errorQuitar.message);
+        } else {
+          fallidos++;
+          console.error("avisos push: envío fallido:", estado ?? (e as Error).message);
+        }
       }
     })
   );
-  return NextResponse.json({ enviados });
+  // Si no llegó a ningún dispositivo por un fallo del servicio, se permite reintentar
+  if (enviados === 0 && fallidos > 0) await supabase.rpc("push_reintentar", { p_clave: clave, p_codigo: codigo });
+  return NextResponse.json({ enviados, fallidos });
 }

@@ -37,7 +37,9 @@ export default function CobrarEfectivo({ codigo, onPagada }: { codigo: string; o
         ? "Ese código no es. Pídele al jugador que lo revise en su reserva."
         : data === "bloqueada"
           ? "Se equivocaron 5 veces y el código se bloqueó. Escríbenos a easyfutinquiries@gmail.com."
-          : "El jugador todavía no abrió su reserva: pídele que la abra en EasyFut para ver su código."
+          : data === "sin_clave"
+            ? "El jugador todavía no abrió su reserva: pídele que la abra en EasyFut para ver su código."
+            : "No se pudo revisar el código. Inténtalo de nuevo."
     );
   }
 

@@ -131,13 +131,26 @@ export default function AdminRecargas() {
       supabase.rpc("admin_avisos_banco"),
     ]);
     if (r.error) {
-      setError(/sin_permiso/.test(r.error.message) ? "Tu cuenta no es administradora." : "Falta ejecutar la migración 022 en Supabase.");
-      return setRecargas([]);
+      // Se conserva lo que ya se veía
+      return setError(
+        /sin_permiso/.test(r.error.message)
+          ? "Tu cuenta no es administradora."
+          : /does not exist|schema cache/i.test(r.error.message)
+            ? "Falta ejecutar la migración 022 en Supabase."
+            : "No pudimos cargar las recargas. Revisa tu conexión y recarga la página."
+      );
     }
     setRecargas((r.data ?? []) as Recarga[]);
-    setSaldos((s.data ?? []) as SaldoDueno[]);
-    setAvisos((av.data ?? []) as Aviso[]);
-    const ajustes = a.data as {
+    // Si falla algo más, se avisa y NO se pisan los datos ni el formulario de Yape/BCP
+    const otroError = s.error ?? a.error ?? av.error;
+    setError(
+      otroError
+        ? "No pudimos cargar parte de los datos (saldos, cuentas de EasyFut o avisos del banco). Recarga la página antes de cambiar algo."
+        : null
+    );
+    if (!s.error) setSaldos((s.data ?? []) as SaldoDueno[]);
+    if (!av.error) setAvisos((av.data ?? []) as Aviso[]);
+    const ajustes = (a.error ? null : a.data) as {
       yape_numero: string | null;
       yape_titular: string | null;
       bcp_cuenta: string | null;
