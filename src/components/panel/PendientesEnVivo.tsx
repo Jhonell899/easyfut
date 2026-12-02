@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
+import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
 import { fmtFecha, soles } from "@/lib/horario";
 
 type Pendiente = {
@@ -55,14 +56,14 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const avisados = useRef<Set<string> | null>(null);
-  const { mapa: historial, recargar: recargarHistorial } = useHistorial((lista ?? []).map((r) => r.celular_cliente));
+  const { mapa: historial, recargar: recargarHistorial } = useHistorial((lista ?? []).map((r) => r.id));
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
     const { data } = await supabase
       .from("reservas")
-      .select("*, canchas!inner(id, nombre, dueno_id)")
+      .select(`${COLUMNAS_RESERVA}, canchas!inner(id, nombre, dueno_id)`)
       .eq("canchas.dueno_id", duenoId)
       .eq("estado", "pendiente")
       .gte("fin", new Date().toISOString())
@@ -137,7 +138,8 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
   if (!lista) return null;
 
   const visibles = lista.filter(
-    (r) => r.pago_avisado_en || (ahora !== null && r.expira_en && new Date(r.expira_en).getTime() > ahora)
+    // Con plazo (sin aviso: 10 min; efectivo: hasta que el dueño confirme a tiempo) o avisada sin plazo
+    (r) => (r.expira_en ? ahora !== null && new Date(r.expira_en).getTime() > ahora : !!r.pago_avisado_en)
   );
 
   return (
@@ -197,7 +199,7 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
                     <Link href={`/panel/c/${r.canchas?.id}`} className="text-xs text-[#8A968F] hover:underline">
                       {r.canchas?.nombre} · #{r.codigo}
                     </Link>
-                    <InsigniaHistorial h={r.celular_cliente ? historial[r.celular_cliente] : undefined} />
+                    <InsigniaHistorial h={historial[r.id]} />
                   </div>
                   {pago ? (
                     <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${restaDueno > 0 ? "bg-[#18A058] text-white" : "bg-red-600 text-white"}`}>
@@ -230,9 +232,10 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
                 {pago ? (
                   <div className="flex items-center gap-2">
                     {puedeBloquear && <BotonBloquear
-                      celular={r.celular_cliente}
+                      reservaId={r.id}
+                      hayDatos={!!historial[r.id]}
                       nombre={r.nombre_cliente}
-                      bloqueado={!!(r.celular_cliente && historial[r.celular_cliente]?.bloqueado_por_mi)}
+                      bloqueado={!!historial[r.id]?.bloqueado_por_mi}
                       onCambio={recargarHistorial}
                     />}
                     <button

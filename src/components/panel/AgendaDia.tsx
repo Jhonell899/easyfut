@@ -9,6 +9,7 @@ import { aMinutos, diaSemana, fmtFecha, fmtMinutos, hoyLima, inicioDia, instante
 import { NuevaReserva, type Nuevo } from "@/components/panel/ReservasDia";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
 import { enlaceAvisoConfirmada } from "@/lib/avisos";
+import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
 
 type Franja = { dia_semana: number; hora_inicio: string; hora_fin: string; precio_hora: number };
 type Cancha = { id: string; nombre: string; duracion_turno_min: number; activa: boolean; franjas: Franja[] };
@@ -77,7 +78,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
     if (!supabase) return;
     const { data, error } = await supabase
       .from("reservas")
-      .select("*, canchas!inner(dueno_id)")
+      .select(`${COLUMNAS_RESERVA}, canchas!inner(dueno_id)`)
       .eq("canchas.dueno_id", duenoId)
       .in("estado", ["pendiente", "confirmada", "bloqueo"])
       .gte("inicio", inicioDia(fecha).toISOString())
@@ -108,7 +109,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
   const vigentes = useMemo(
     () =>
       (reservas ?? []).filter(
-        (r) => !(r.estado === "pendiente" && !r.pago_avisado_en && r.expira_en && ahora && new Date(r.expira_en).getTime() < ahora)
+        (r) => !(r.estado === "pendiente" && r.expira_en && ahora && new Date(r.expira_en).getTime() < ahora)
       ),
     [reservas, ahora]
   );
@@ -134,7 +135,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canchas, vigentes, dow, fecha]);
 
-  const historial = useHistorial(vigentes.map((r) => r.celular_cliente));
+  const historial = useHistorial(vigentes.map((r) => r.id));
 
   const pagadas = vigentes.filter((r) => r.estado === "confirmada");
   const porCobrar = vigentes.filter((r) => r.estado === "pendiente");
@@ -375,7 +376,9 @@ function DetalleReserva({
 }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const h = r.celular_cliente ? historial.mapa[r.celular_cliente] : undefined;
+  const h = historial.mapa[r.id];
+  // El celular solo llega de la base cuando corresponde (migración 034)
+  const celular = h?.celular ?? null;
 
   async function actualizar(estado: "confirmada" | "cancelada") {
     if (estado === "cancelada" && !confirm(r.pago_avisado_en && r.estado === "pendiente"
@@ -424,14 +427,14 @@ function DetalleReserva({
             {/* El celular del jugador se ve al confirmar (o si la reserva la anotó el dueño) */}
             {r.cliente_id && r.estado !== "confirmada" && r.estado !== "no_asistio" ? (
               <p className="text-xs text-[#8A968F]">Su celular aparece cuando confirmas la reserva.</p>
-            ) : r.celular_cliente && /^9\d{8}$/.test(r.celular_cliente) && (
+            ) : celular && (
               <a
-                href={`https://wa.me/51${r.celular_cliente}`}
+                href={`https://wa.me/51${celular}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-bold text-[#128C4A] underline-offset-2 hover:underline"
               >
-                WhatsApp +51 {r.celular_cliente}
+                WhatsApp +51 {celular}
               </a>
             )}
             <p className="text-[#5A5A5A]">
@@ -483,9 +486,9 @@ function DetalleReserva({
                   Cancelar reserva
                 </button>
               )}
-              {enlaceAvisoConfirmada(r, cancha) && (
+              {enlaceAvisoConfirmada({ ...r, celular_cliente: celular }, cancha) && (
                 <a
-                  href={enlaceAvisoConfirmada(r, cancha)!}
+                  href={enlaceAvisoConfirmada({ ...r, celular_cliente: celular }, cancha)!}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-[2] rounded-xl bg-[#25D366] py-3 text-center font-bold text-white"
@@ -504,7 +507,8 @@ function DetalleReserva({
         {puedeBloquearClientes && r.estado !== "bloqueo" && (
           <div className="flex justify-end">
             <BotonBloquear
-              celular={r.celular_cliente}
+              reservaId={r.id}
+              hayDatos={!!h}
               nombre={r.nombre_cliente}
               bloqueado={!!h?.bloqueado_por_mi}
               onCambio={historial.recargar}

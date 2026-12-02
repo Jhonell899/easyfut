@@ -28,9 +28,17 @@ export default function MisReportes() {
   const [lista, setLista] = useState<Caso[]>([]);
 
   useEffect(() => {
-    supabaseNavegador()
-      ?.rpc("mis_casos")
-      .then(({ data }) => setLista(((data ?? []) as Caso[]).filter((c) => c.estado === "abierto" || c.respuesta_nueva)));
+    const supabase = supabaseNavegador();
+    if (!supabase) return;
+    (async () => {
+      // Sin sesión no hay reportes que mostrar (y no se consulta)
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) return;
+      const { data } = await supabase.rpc("mis_casos");
+      setLista(((data ?? []) as Caso[]).filter((c) => c.estado === "abierto" || c.respuesta_nueva));
+    })();
   }, []);
 
   if (lista.length === 0) return null;

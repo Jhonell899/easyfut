@@ -6,6 +6,7 @@ import Logo from "@/components/Logo";
 import MenuUsuario from "@/components/MenuUsuario";
 import { fmtFecha, soles } from "@/lib/horario";
 import { creditos } from "@/lib/creditos";
+import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
 import VerificarCelular from "@/components/panel/VerificarCelular";
 import PendientesEnVivo from "@/components/panel/PendientesEnVivo";
 import BloqueadosDueno from "@/components/panel/BloqueadosDueno";
@@ -26,6 +27,7 @@ type ReservaPanel = {
   inicio: string;
   fin: string;
   monto: number;
+  id: string;
   nombre_cliente: string | null;
   celular_cliente: string | null;
   cliente_id?: string | null;
@@ -94,7 +96,7 @@ export default async function Panel() {
         .order("created_at"),
       supabase
         .from("reservas")
-        .select("*, canchas!inner(id, nombre, dueno_id)")
+        .select(`${COLUMNAS_RESERVA}, canchas!inner(id, nombre, dueno_id)`)
         .eq("canchas.dueno_id", user.id)
         .in("estado", ["pendiente", "confirmada", "bloqueo"])
         .gte("fin", new Date().toISOString())
@@ -117,8 +119,14 @@ export default async function Panel() {
   // puede confirmar (se marca "expirada" sola en cuanto alguien vuelve a reservar esa cancha)
   const ahoraMs = Date.now();
   const proximas = ((reservas ?? []) as unknown as ReservaPanel[]).filter(
-    (r) => !(r.estado === "pendiente" && !r.pago_avisado_en && r.expira_en && new Date(r.expira_en).getTime() < ahoraMs)
+    (r) => !(r.estado === "pendiente" && r.expira_en && new Date(r.expira_en).getTime() < ahoraMs)
   );
+  // El celular del jugador solo llega de la base cuando corresponde (migración 034)
+  if (proximas.length) {
+    const { data: contactos } = await supabase.rpc("contactos_de_reservas", { p_ids: proximas.map((r) => r.id) });
+    const cel = new Map(((contactos ?? []) as { reserva_id: string; celular: string | null }[]).map((c) => [c.reserva_id, c.celular]));
+    for (const r of proximas) r.celular_cliente = cel.get(r.id) ?? null;
+  }
   const pendientes = proximas.filter((r) => r.estado === "pendiente").length;
   const tieneCanchas = misCanchas.length > 0;
 
@@ -258,7 +266,7 @@ export default async function Panel() {
                             {r.estado === "bloqueo"
                               ? "Horario bloqueado"
                               : // El celular del jugador se ve al confirmar (o si la reserva la anotó el dueño)
-                                `${r.nombre_cliente} · ${r.estado === "confirmada" || !r.cliente_id ? r.celular_cliente : "celular al confirmar"}${
+                                `${r.nombre_cliente} · ${r.estado === "confirmada" || !r.cliente_id ? r.celular_cliente ?? "" : "celular al confirmar"}${
                                   r.medio_pago && MEDIOS[r.medio_pago] ? ` · ${MEDIOS[r.medio_pago]}` : ""
                                 }`}
                           </p>

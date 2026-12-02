@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabaseServidor } from "@/lib/sesionServidor";
 import AvisoConfig from "@/components/AvisoConfig";
 import { fmtFecha, soles } from "@/lib/horario";
 import PagoReserva from "@/components/PagoReserva";
@@ -43,6 +43,8 @@ type Reserva = {
   devolucion_vence_en?: string | null;
   devuelta_en?: string | null;
   devolucion_reclamada_en?: string | null;
+  // Migración 034: ¿quien mira es el jugador, el dueño o el admin? Si no, sin datos personales
+  es_parte?: boolean;
 };
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -67,6 +69,8 @@ export default async function PaginaReserva({
   // Forma de pago que el jugador eligió al reservar (efectivo, yape, plin, banco)
   const { medio } = await searchParams;
 
+  // Con la sesión de quien mira: así la base decide si puede ver los datos personales (034)
+  const supabase = await supabaseServidor();
   if (!supabase) {
     return (
       <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-4 p-5">
@@ -88,12 +92,13 @@ export default async function PaginaReserva({
     );
   }
   if (!reserva || reserva.estado === "bloqueo") notFound();
+  if (reserva.es_parte === false) return <ReservaAjena reserva={reserva} />;
 
   // Una pendiente cuyo plazo ya venció se muestra como expirada aunque
   // la tarea automática todavía no la haya marcado.
+  // (En efectivo, también si el dueño no la confirmó a tiempo; migración 034.)
   const vencida =
     reserva.estado === "pendiente" &&
-    !reserva.pago_avisado_en &&
     reserva.expira_en !== null &&
     new Date(reserva.expira_en).getTime() < Date.now();
   const finMs = new Date(reserva.fin).getTime();
@@ -180,7 +185,9 @@ export default async function PaginaReserva({
 
       {vencida && (
         <p className="rounded-2xl bg-[#F4F4F4] p-4 text-sm text-[#5A5A5A]">
-          Pasaron los 10 minutos sin aviso de pago y el horario se liberó. Puedes hacer una nueva reserva.
+          {reserva.pago_avisado_en
+            ? "El dueño no confirmó a tiempo tu reserva en efectivo y el horario se liberó. Puedes hacer una nueva reserva."
+            : "Pasaron los 10 minutos sin aviso de pago y el horario se liberó. Puedes hacer una nueva reserva."}
         </p>
       )}
 
@@ -245,5 +252,33 @@ function Fila({ nombre, valor, fuerte }: { nombre: string; valor: string; fuerte
         {valor}
       </dd>
     </div>
+  );
+}
+
+/** Reserva vista por alguien que no es su jugador ni el dueño: sin datos personales (034). */
+function ReservaAjena({ reserva }: { reserva: Reserva }) {
+  return (
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-5 p-5">
+      <Link href="/" className="text-sm font-medium text-[#6D28D9]">
+        ← Todas las canchas
+      </Link>
+      <h1 className="text-2xl font-bold text-[#1B1B1B]">Reserva {reserva.codigo}</h1>
+      <dl className="divide-y divide-[#E3E3E3] rounded-2xl border border-[#E3E3E3] bg-white text-sm">
+        <Fila nombre="Cancha" valor={reserva.cancha_nombre} />
+        <Fila nombre="Fecha" valor={fmtFecha(reserva.inicio, { weekday: "long", day: "numeric", month: "long" })} />
+        <Fila nombre="Hora" valor={`${hora(reserva.inicio)} – ${hora(reserva.fin)}`} />
+      </dl>
+      <div className="flex flex-col gap-2 rounded-2xl bg-[#F5F3FF] p-4 text-sm text-[#4C1D95]">
+        <p>
+          Para ver los detalles, pagar o hablar con la cancha, ingresa con la cuenta con la que hiciste esta reserva.
+        </p>
+        <Link
+          href={`/ingresar?next=${encodeURIComponent(`/r/${reserva.codigo}`)}`}
+          className="boton-morado self-start rounded-xl px-4 py-2 font-bold text-white"
+        >
+          Ingresar
+        </Link>
+      </div>
+    </main>
   );
 }

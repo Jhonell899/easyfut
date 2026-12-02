@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { avisarAlDueno } from "@/lib/avisosPush";
 import { pagosDe } from "@/lib/rentador";
-import { soles } from "@/lib/horario";
+import { fmtFecha, soles } from "@/lib/horario";
 
 type Props = {
   codigo: string;
@@ -170,8 +170,16 @@ export default function PagoReserva(p: Props) {
         <p className="text-[#4C1D95]">
           {enEfectivo ? (
             <>
-              Pagarás {soles(p.monto)} en efectivo al llegar a la cancha. Lleva el monto exacto. Esta página se actualiza
-              sola.
+              Pagarás {soles(p.monto)} en efectivo al llegar a la cancha. Lleva el monto exacto.
+              {p.expiraEn && (
+                <>
+                  {" "}
+                  Si el dueño no la confirma antes del{" "}
+                  {fmtFecha(p.expiraEn, { weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false })}, el horario se
+                  libera.
+                </>
+              )}{" "}
+              Esta página se actualiza sola.
             </>
           ) : (
             <>

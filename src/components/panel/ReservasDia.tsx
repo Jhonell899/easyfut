@@ -7,6 +7,7 @@ import CobrarEfectivo from "@/components/panel/CobrarEfectivo";
 import CancelarConfirmada from "@/components/panel/CancelarConfirmada";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
 import { enlaceAvisoConfirmada } from "@/lib/avisos";
+import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
 import {
   aMinutos,
   diaSemana,
@@ -86,13 +87,13 @@ export default function ReservasDia({
     setError(null);
     const { data, error } = await supabase
       .from("reservas")
-      .select("*")
+      .select(COLUMNAS_RESERVA)
       .eq("cancha_id", canchaId)
       .gte("inicio", inicioDia(fecha).toISOString())
       .lt("inicio", inicioDia(sumarDias(fecha, 1)).toISOString())
       .order("inicio");
     if (error) setError("No pudimos cargar las reservas.");
-    setReservas((data ?? []) as Reserva[]);
+    setReservas((data ?? []) as unknown as Reserva[]);
   }, [canchaId, fecha]);
 
   useEffect(() => {
@@ -122,7 +123,7 @@ export default function ReservasDia({
   );
 
   const activas = (reservas ?? []).filter((r) => ACTIVOS.includes(r.estado));
-  const { mapa: historial, recargar: recargarHistorial } = useHistorial((reservas ?? []).map((r) => r.celular_cliente));
+  const { mapa: historial, recargar: recargarHistorial } = useHistorial((reservas ?? []).map((r) => r.id));
   const inactivas = (reservas ?? []).filter((r) => !ACTIVOS.includes(r.estado));
   const ahora = Date.now();
 
@@ -280,7 +281,10 @@ export default function ReservasDia({
             }
             const r = f.r;
             const avisoPago = r.estado === "pendiente" && !!r.pago_avisado_en;
-            const vencida = r.estado === "pendiente" && !avisoPago && r.expira_en && new Date(r.expira_en).getTime() < ahora;
+            // Vence: sin aviso a los 10 min; en efectivo, si el dueño no confirma a tiempo (034)
+            const vencida = r.estado === "pendiente" && r.expira_en && new Date(r.expira_en).getTime() < ahora;
+            // El celular solo llega de la base cuando corresponde (migración 034)
+            const celular = historial[r.id]?.celular ?? null;
             return (
               <li key={r.id} className="flex flex-col gap-2 rounded-xl bg-white p-3 text-sm shadow-sm">
                 <div className="flex items-start gap-3">
@@ -296,13 +300,11 @@ export default function ReservasDia({
                         <p className="text-xs text-[#5A5A5A]">
                           {!celularVisible(r) ? (
                             <span title="Se ve cuando confirmas la reserva">Celular al confirmar</span>
-                          ) : r.celular_cliente && /^9\d{8}$/.test(r.celular_cliente) ? (
-                            <a href={`https://wa.me/51${r.celular_cliente}`} target="_blank" rel="noopener noreferrer" className="text-[#6D28D9] underline-offset-2 hover:underline">
-                              WhatsApp {r.celular_cliente}
+                          ) : celular ? (
+                            <a href={`https://wa.me/51${celular}`} target="_blank" rel="noopener noreferrer" className="text-[#6D28D9] underline-offset-2 hover:underline">
+                              WhatsApp {celular}
                             </a>
-                          ) : (
-                            r.celular_cliente
-                          )}{" "}
+                          ) : null}{" "}
                           · {soles(r.monto)} · #{r.codigo}
                           {r.medio_pago && MEDIOS[r.medio_pago] && (
                             <span className="ml-1 rounded-full bg-[#F5F3FF] px-1.5 py-0.5 font-bold text-[#5B21B6]">{MEDIOS[r.medio_pago]}</span>
@@ -316,7 +318,7 @@ export default function ReservasDia({
                         {r.cliente_id && (r.estado === "confirmada" || r.estado === "no_asistio") && (
                           <WhatsappCliente reservaId={r.id} valor={r.whatsapp_cliente} />
                         )}
-                        <InsigniaHistorial h={r.celular_cliente ? historial[r.celular_cliente] : undefined} />
+                        <InsigniaHistorial h={historial[r.id]} />
                       </>
                     )}
                   </div>
@@ -326,9 +328,10 @@ export default function ReservasDia({
                   {r.estado !== "bloqueo" && (
                     <span className="mr-auto">
                       <BotonBloquear
-                        celular={r.celular_cliente}
+                        reservaId={r.id}
+                        hayDatos={!!historial[r.id]}
                         nombre={r.nombre_cliente}
-                        bloqueado={!!(r.celular_cliente && historial[r.celular_cliente]?.bloqueado_por_mi)}
+                        bloqueado={!!historial[r.id]?.bloqueado_por_mi}
                         onCambio={recargarHistorial}
                       />
                     </span>
@@ -380,9 +383,9 @@ export default function ReservasDia({
                           Reportar
                         </a>
                       )}
-                      {enlaceAvisoConfirmada(r, canchaNombre) && (
+                      {enlaceAvisoConfirmada({ ...r, celular_cliente: celular }, canchaNombre) && (
                         <a
-                          href={enlaceAvisoConfirmada(r, canchaNombre)!}
+                          href={enlaceAvisoConfirmada({ ...r, celular_cliente: celular }, canchaNombre)!}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="rounded-lg bg-[#25D366] px-3 py-1.5 text-xs font-bold text-white"

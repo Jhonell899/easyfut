@@ -3,8 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 
+/**
+ * Datos del jugador de una reserva (migración 034): su celular SOLO si la reserva está
+ * confirmada, la anotó el dueño o tiene devolución; y su historial en toda EasyFut
+ * (sin mostrar el número) para saber si es confiable.
+ */
 export type Historial = {
-  celular: string;
+  reserva_id: string;
+  celular: string | null;
   pagadas: number;
   vencidas: number;
   canceladas: number;
@@ -13,19 +19,17 @@ export type Historial = {
   bloqueado_easyfut: boolean;
 };
 
-const valido = (c: string | null | undefined): c is string => !!c && /^9\d{8}$/.test(c);
-
-/** Historial (en toda EasyFut) de los números que reservaron en tus canchas. */
-export function useHistorial(celulares: (string | null | undefined)[]) {
+/** Historial y celular (cuando corresponde) de cada reserva, por su id. */
+export function useHistorial(ids: (string | null | undefined)[]) {
   const [mapa, setMapa] = useState<Record<string, Historial>>({});
-  const clave = [...new Set(celulares.filter(valido))].sort().join(",");
+  const clave = [...new Set(ids.filter((x): x is string => !!x))].sort().join(",");
 
   const recargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase || !clave) return setMapa({});
-    const { data } = await supabase.rpc("historial_clientes", { p_celulares: clave.split(",") });
+    const { data } = await supabase.rpc("contactos_de_reservas", { p_ids: clave.split(",") });
     const nuevo: Record<string, Historial> = {};
-    for (const h of (data ?? []) as Historial[]) nuevo[h.celular] = h;
+    for (const h of (data ?? []) as Historial[]) nuevo[h.reserva_id] = h;
     setMapa(nuevo);
   }, [clave]);
 
@@ -67,47 +71,40 @@ export function InsigniaHistorial({ h }: { h?: Historial }) {
   );
 }
 
-/** Bloquea o desbloquea un número en las canchas del dueño. */
+/** Bloquea o desbloquea en mis canchas al jugador de esta reserva (sin ver su número). */
 export function BotonBloquear({
-  celular,
+  reservaId,
   nombre,
   bloqueado,
+  hayDatos = true,
   onCambio,
 }: {
-  celular: string | null;
+  reservaId: string;
   nombre?: string | null;
   bloqueado: boolean;
+  /** Solo se muestra si la base tiene un celular válido para esa reserva */
+  hayDatos?: boolean;
   onCambio: () => void;
 }) {
   const [ocupado, setOcupado] = useState(false);
-  if (!valido(celular)) return null;
+  if (!hayDatos) return null;
 
   async function alternar() {
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
     if (!bloqueado) {
       const motivo = prompt(
-        `¿Bloquear a ${nombre ?? "este cliente"} (+51 ${celular})? Ya no podrá reservar en tus canchas.\n\nMotivo (opcional):`
+        `¿Bloquear a ${nombre ?? "este cliente"}? Ya no podrá reservar en tus canchas.\n\nMotivo (opcional):`
       );
       if (motivo === null) return;
       setOcupado(true);
-      const { error } = await supabase.from("clientes_bloqueados").insert({
-        celular,
-        dueno_id: user.id,
-        creado_por: user.id,
-        motivo: motivo.trim() || null,
-      });
+      const { error } = await supabase.rpc("bloquear_cliente_de_reserva", { p_reserva: reservaId, p_motivo: motivo });
       setOcupado(false);
-      if (error && error.code !== "23505") return alert("No se pudo bloquear. ¿Ejecutaste la migración 009?");
+      if (error) return alert(/does not exist|schema cache/i.test(error.message) ? "Falta ejecutar la migración 034." : "No se pudo bloquear.");
     } else {
-      if (!confirm(`¿Desbloquear +51 ${celular}? Podrá volver a reservar en tus canchas.`)) return;
+      if (!confirm(`¿Desbloquear a ${nombre ?? "este cliente"}? Podrá volver a reservar en tus canchas.`)) return;
       setOcupado(true);
-      await supabase.from("clientes_bloqueados").delete().eq("celular", celular).eq("dueno_id", user.id);
+      await supabase.rpc("desbloquear_cliente_de_reserva", { p_reserva: reservaId });
       setOcupado(false);
     }
     onCambio();

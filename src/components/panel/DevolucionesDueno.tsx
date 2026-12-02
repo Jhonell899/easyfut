@@ -11,7 +11,9 @@ type Devolucion = {
   motivo: "cierre" | "cancha" | "jugador";
   vence_en: string;
   reclamada_en: string | null;
-  reservas: { codigo: string; nombre_cliente: string | null; celular_cliente: string | null; medio_pago: string | null; inicio: string } | null;
+  reservas: { id: string; codigo: string; nombre_cliente: string | null; medio_pago: string | null; inicio: string } | null;
+  /** Celular del jugador (la base lo entrega porque hay devolución; migración 034) */
+  celular?: string | null;
 };
 
 const MEDIO: Record<string, string> = { yape: "Yape", plin: "Plin", banco: "transferencia", efectivo: "efectivo" };
@@ -33,11 +35,18 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
     if (!supabase) return;
     const { data } = await supabase
       .from("devoluciones")
-      .select("id, monto, porcentaje, motivo, vence_en, reclamada_en, reservas(codigo, nombre_cliente, celular_cliente, medio_pago, inicio)")
+      .select("id, monto, porcentaje, motivo, vence_en, reclamada_en, reservas(id, codigo, nombre_cliente, medio_pago, inicio)")
       .eq("dueno_id", duenoId)
       .is("devuelta_en", null)
       .order("vence_en");
-    setLista((data ?? []) as unknown as Devolucion[]);
+    const lista = (data ?? []) as unknown as Devolucion[];
+    const ids = lista.map((d) => d.reservas?.id).filter((x): x is string => !!x);
+    if (ids.length) {
+      const { data: contactos } = await supabase.rpc("contactos_de_reservas", { p_ids: ids });
+      const cel = new Map(((contactos ?? []) as { reserva_id: string; celular: string | null }[]).map((c) => [c.reserva_id, c.celular]));
+      for (const d of lista) d.celular = d.reservas ? (cel.get(d.reservas.id) ?? null) : null;
+    }
+    setLista(lista);
     setAhora(Date.now());
   }, [duenoId]);
 
@@ -80,7 +89,7 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
                     {d.porcentaje < 100 && <span className="font-normal text-[#5A5A5A]"> ({d.porcentaje} %)</span>}
                   </p>
                   <p className="text-xs text-[#5A5A5A]">
-                    {r?.celular_cliente && <>Cel. {r.celular_cliente} · </>}
+                    {d.celular && <>Cel. {d.celular} · </>}
                     {r?.medio_pago && MEDIO[r.medio_pago] ? `Pagó por ${MEDIO[r.medio_pago]} · ` : ""}#{r?.codigo}
                   </p>
                 </div>

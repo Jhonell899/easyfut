@@ -25,6 +25,7 @@ const TABLAS: Record<string, string> = {
   secretos_easyfut: "Clave secreta",
   devoluciones: "Devolución",
   usuarios: "Cuenta",
+  reservas: "Reserva",
 };
 const ACCIONES = { insert: "creó", update: "cambió", delete: "borró" };
 // Campos que no aportan al leer el registro

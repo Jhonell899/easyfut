@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useConsulta } from "@/hooks/useConsulta";
 import { fmtFecha, soles } from "@/lib/horario";
+import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
 
 type Pendiente = {
   id: string;
@@ -32,7 +33,7 @@ export default function AdminPagosSinConfirmar() {
     (sb) =>
       sb
         .from("reservas")
-        .select("*, canchas(id, nombre)")
+        .select(`${COLUMNAS_RESERVA}, canchas(id, nombre)`)
         .eq("estado", "pendiente")
         .not("pago_avisado_en", "is", null)
         .lt("pago_avisado_en", new Date(Date.now() - DOS_HORAS).toISOString())
