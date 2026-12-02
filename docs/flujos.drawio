@@ -1,0 +1,1004 @@
+<mxfile host="EasyFut" version="24.7.17" type="device">
+  <diagram id="resumen" name="00 Resumen">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="resumen-1" value="00 · Flujos de EasyFut" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-2" value="Rama jhonell, hasta la migración 037. Toca una caja para ir a su página. Colores: quién hace cada paso." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-3" value="Jugador" style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="140" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-4" value="Dueño" style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="190" y="110" width="140" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-5" value="Admin" style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="110" width="140" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-6" value="EasyFut (solo)" style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="490" y="110" width="140" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-7" value="Si no / error" style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontColor=#b42318;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="640" y="110" width="140" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-8" value="&lt;b&gt;Recorrido principal&lt;/b&gt;" style="fontFamily=Helvetica;text;html=1;fontSize=16;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="170" width="400" height="30" as="geometry" />
+        </mxCell>
+        <UserObject label="01 Cuenta" link="data:page/id,cuenta" id="resumen-9">
+          <mxCell style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=13;fontStyle=1;fontColor=#1b1b1b;" vertex="1" parent="1">
+            <mxGeometry x="40" y="210" width="200" height="56" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="02 Reservar" link="data:page/id,reservar" id="resumen-10">
+          <mxCell style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=13;fontStyle=1;fontColor=#1b1b1b;" vertex="1" parent="1">
+            <mxGeometry x="270" y="210" width="200" height="56" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="03 Pagar por Yape, Plin o banco" link="data:page/id,pago" id="resumen-11">
+          <mxCell style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=13;fontStyle=1;fontColor=#1b1b1b;" vertex="1" parent="1">
+            <mxGeometry x="500" y="210" width="200" height="56" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="04 Pagar en efectivo" link="data:page/id,efectivo" id="resumen-12">
+          <mxCell style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=13;fontStyle=1;fontColor=#1b1b1b;" vertex="1" parent="1">
+            <mxGeometry x="500" y="290" width="200" height="56" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="09 Chat, partido y reseñas" link="data:page/id,despues" id="resumen-13">
+          <mxCell style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=13;fontStyle=1;fontColor=#1b1b1b;" vertex="1" parent="1">
+            <mxGeometry x="730" y="210" width="200" height="56" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="resumen-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="resumen-9" target="resumen-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="resumen-10" target="resumen-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-16" value="o" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="resumen-10" target="resumen-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-17" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="resumen-11" target="resumen-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-18" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="resumen-12" target="resumen-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-19" value="&lt;b&gt;La vida de una reserva&lt;/b&gt;" style="fontFamily=Helvetica;text;html=1;fontSize=16;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="390" width="400" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-20" value="&lt;b&gt;Pendiente&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;10 min para pagar&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1b1b1b;fillColor=#f3f1fa;strokeColor=#6b6480;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-21" value="&lt;b&gt;“Ya pagué”&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;espera al dueño, no vence&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1b1b1b;fillColor=#f3f1fa;strokeColor=#6b6480;" vertex="1" parent="1">
+          <mxGeometry x="270" y="430" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-22" value="&lt;b&gt;Confirmada&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;−1 crédito al dueño, se abre el chat&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1b1b1b;fillColor=#dcf5ea;strokeColor=#0f7a55;" vertex="1" parent="1">
+          <mxGeometry x="500" y="430" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-23" value="&lt;b&gt;Pagada / jugada&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;efectivo: con el código&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1b1b1b;fillColor=#dcf5ea;strokeColor=#0f7a55;" vertex="1" parent="1">
+          <mxGeometry x="730" y="430" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-24" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="resumen-20" target="resumen-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-25" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="resumen-21" target="resumen-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-26" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="resumen-22" target="resumen-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-27" value="&lt;b&gt;Expirada&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;no pagó en 10 min, o el dueño no aceptó el efectivo a tiempo&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontColor=#1b1b1b;fillColor=#fdecec;strokeColor=#b42318;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="550" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-28" value="si no paga" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="resumen-20" target="resumen-27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-29" value="&lt;b&gt;Cancelada&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;“No me llegó”: cuenta como pago falso&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontColor=#1b1b1b;fillColor=#fdecec;strokeColor=#b42318;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="550" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-30" value="si no le llegó" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="resumen-21" target="resumen-29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-31" value="&lt;b&gt;Cancelada con devolución&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;por el dueño o por un cierre (48 h para devolver)&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontColor=#1b1b1b;fillColor=#fdecec;strokeColor=#b42318;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="550" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-32" value="si se cancela" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="resumen-22" target="resumen-31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-33" value="&lt;b&gt;No se presentó&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;efectivo sin pagar después de la hora: falta&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontColor=#1b1b1b;fillColor=#fdecec;strokeColor=#b42318;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="730" y="550" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-34" value="si no paga en la cancha" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="resumen-22" target="resumen-33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-35" value="&lt;b&gt;Políticas de cancelación&lt;/b&gt; (cuando lo pidió el jugador; si la cancha no puede, siempre 100 %)&lt;br&gt;&lt;br&gt;&lt;table border=&quot;1&quot; cellpadding=&quot;5&quot; style=&quot;border-collapse:collapse;border-color:#cccccc;font-size:12px&quot;&gt;&lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;100 %&lt;/th&gt;&lt;th&gt;50 %&lt;/th&gt;&lt;th&gt;0 %&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Flexible&lt;/b&gt;&lt;/td&gt;&lt;td&gt;12 h o más antes&lt;/td&gt;&lt;td&gt;menos de 12 h&lt;/td&gt;&lt;td&gt;ya empezó&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Moderada&lt;/b&gt;&lt;/td&gt;&lt;td&gt;24 h o más&lt;/td&gt;&lt;td&gt;de 6 a 24 h&lt;/td&gt;&lt;td&gt;menos de 6 h&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Estricta&lt;/b&gt;&lt;/td&gt;&lt;td&gt;48 h o más&lt;/td&gt;&lt;td&gt;de 24 a 48 h&lt;/td&gt;&lt;td&gt;menos de 24 h&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;br&gt;La comisión de S/ 1 nunca se devuelve." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d0cce0;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="660" width="560" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-36" value="&lt;b&gt;Todas las páginas&lt;/b&gt;" style="fontFamily=Helvetica;text;html=1;fontSize=16;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="170" width="300" height="30" as="geometry" />
+        </mxCell>
+        <UserObject label="01 Crear cuenta e ingresar" link="data:page/id,cuenta" id="resumen-37">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="210" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="02 Buscar y reservar" link="data:page/id,reservar" id="resumen-38">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="250" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="03 Pagar por Yape, Plin o banco" link="data:page/id,pago" id="resumen-39">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="290" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="04 Pagar en efectivo con código" link="data:page/id,efectivo" id="resumen-40">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="330" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="05 No se presentó, faltas y suspensión" link="data:page/id,falta" id="resumen-41">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="370" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="06 Cancelaciones y devoluciones" link="data:page/id,cancelar" id="resumen-42">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="410" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="07 Cerrar canchas" link="data:page/id,cierres" id="resumen-43">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="450" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="08 Reportes" link="data:page/id,reportes" id="resumen-44">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="490" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="09 Chat, partido y reseñas" link="data:page/id,despues" id="resumen-45">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="530" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="10 Créditos y recargas" link="data:page/id,creditos" id="resumen-46">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="570" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="11 Publicar y manejar canchas" link="data:page/id,dueno" id="resumen-47">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="610" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="12 Panel de admin" link="data:page/id,admin" id="resumen-48">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#1b1b1b;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="1000" y="650" width="300" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="cuenta" name="01 Crear cuenta e ingresar">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cuenta-1" value="01 · Crear cuenta e ingresar" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-2" value="Jugadores y dueños usan la misma cuenta. Se vuelve dueño después, al publicar su cancha." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-3" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1640" height="274" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-4" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="384" width="1640" height="274" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-5" value="&lt;b&gt;1.&lt;/b&gt; Se registra: nombre, celular, correo y contraseña&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/registro&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cuenta-3">
+          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-6" value="&lt;b&gt;2.&lt;/b&gt; Manda un correo de confirmación; el enlace deja la cuenta lista&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/auth/confirmar&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cuenta-4">
+          <mxGeometry x="390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-7" value="&lt;b&gt;3.&lt;/b&gt; Ingresa con correo y contraseña&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/ingresar&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cuenta-3">
+          <mxGeometry x="640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-8" value="&lt;b&gt;4.&lt;/b&gt; ¿Dispositivo nuevo? Cierra la sesión y manda un enlace al correo de la cuenta" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cuenta-4">
+          <mxGeometry x="890" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-9" value="&lt;b&gt;5.&lt;/b&gt; Aprueba el ingreso con el enlace del correo&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/verificar-dispositivo&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cuenta-3">
+          <mxGeometry x="1140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-10" value="&lt;b&gt;6.&lt;/b&gt; Lo lleva a donde iba: inicio, panel o admin&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/auth/destino&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cuenta-4">
+          <mxGeometry x="1390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-11" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cuenta-5" target="cuenta-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-12" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cuenta-6" target="cuenta-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-13" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cuenta-7" target="cuenta-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cuenta-8" target="cuenta-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cuenta-9" target="cuenta-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-16" value="Pide una contraseña nueva por correo&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#b42318&quot;&gt;/recuperar&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="cuenta-3">
+          <mxGeometry x="640" y="170" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-17" value="si la olvidó" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cuenta-7" target="cuenta-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-18" value="Dispositivo conocido: entra directo" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="cuenta-4">
+          <mxGeometry x="890" y="170" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-19" value="si ya es de confianza" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cuenta-8" target="cuenta-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cuenta-20" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Muchos intentos de ingreso en una hora: tiene que esperar.&lt;br&gt;• Una cuenta borrada no entra aunque la contraseña coincida.&lt;br&gt;• Las recargas de créditos piden una sesión que entró con el enlace del correo." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="688" width="900" height="110" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="cuenta-21">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1510" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="reservar" name="02 Buscar y reservar">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="reservar-1" value="02 · Buscar y reservar" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-2" value="El jugador encuentra una cancha libre y aparta el horario. La reserva usa siempre el celular de su cuenta." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-3" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1390" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-4" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1390" height="264" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-5" value="&lt;b&gt;1.&lt;/b&gt; Busca por distrito, día y hora, precio o cercanía&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reservar-3">
+          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-6" value="&lt;b&gt;2.&lt;/b&gt; Abre la cancha: fotos, ubicación, política, reseñas y medios de pago&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/c/[slug]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reservar-3">
+          <mxGeometry x="390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-7" value="&lt;b&gt;3.&lt;/b&gt; Elige día (hasta 30 días), duración (1 a 4 h) y hora de inicio&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/c/[slug]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reservar-3">
+          <mxGeometry x="640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-8" value="&lt;b&gt;4.&lt;/b&gt; Crea la reserva “pendiente” con código de 10 caracteres y 10 min para pagar&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reservar-4">
+          <mxGeometry x="890" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-9" value="&lt;b&gt;5.&lt;/b&gt; Paga: página 03 (Yape, Plin, banco) o 04 (efectivo)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reservar-3">
+          <mxGeometry x="1140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-10" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="reservar-5" target="reservar-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-11" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="reservar-6" target="reservar-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-12" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="reservar-7" target="reservar-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-13" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="reservar-8" target="reservar-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-14" value="No la crea (ver las reglas de abajo)" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="reservar-4">
+          <mxGeometry x="890" y="170" width="200" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-15" value="si rompe una regla" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="reservar-8" target="reservar-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar-16" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Ya tiene una reserva sin pagar: no abre otra hasta pagar o cancelar.&lt;br&gt;• Ya tiene 2 reservas esperando al dueño (3 desde la misma conexión).&lt;br&gt;• El horario se acaba de ocupar, o la cancha está cerrada ese día.&lt;br&gt;• La cancha no tiene créditos.&lt;br&gt;• Su cuenta está suspendida o su celular bloqueado.&lt;br&gt;• En 7 días juntó 3 vencidas o pagos falsos, o canceló 4 veces en 24 h.&lt;br&gt;• Todas sus reservas, chats y reportes están en /reservas." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="554" width="900" height="190" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="reservar-17">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1260" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="pago" name="03 Pagar por Yape, Plin o banco">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pago-1" value="03 · Pagar por Yape, Plin o banco" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-2" value="El dinero va directo al dueño. EasyFut le cobra 1 crédito al dueño cuando confirma." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-3" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1640" height="274" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-4" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="384" width="1640" height="274" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-5" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="658" width="1640" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-6" value="&lt;b&gt;1.&lt;/b&gt; Elige el medio y ve el número del dueño y el monto&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-3">
+          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-7" value="&lt;b&gt;2.&lt;/b&gt; Paga desde su app y toca “Ya pagué”: la reserva deja de vencer&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-3">
+          <mxGeometry x="390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-8" value="&lt;b&gt;3.&lt;/b&gt; Avisa al dueño (aviso push si lo activó)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/api/avisos/reserva&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-5">
+          <mxGeometry x="640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-9" value="&lt;b&gt;4.&lt;/b&gt; La ve en “Pendientes en vivo” y revisa su Yape o banco&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-4">
+          <mxGeometry x="890" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-10" value="&lt;b&gt;5.&lt;/b&gt; Confirma el pago: reserva confirmada, −1 crédito&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-4">
+          <mxGeometry x="1140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-11" value="&lt;b&gt;6.&lt;/b&gt; Abre el chat y cada uno ve el celular del otro&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/chat/[id]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-5">
+          <mxGeometry x="1390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-12" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-6" target="pago-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-13" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-7" target="pago-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-8" target="pago-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-9" target="pago-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-16" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-10" target="pago-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-17" value="Pasan 10 min sin “Ya pagué”: vence y el horario se libera" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="pago-3">
+          <mxGeometry x="140" y="170" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-18" value="si no paga" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="pago-6" target="pago-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-19" value="“No me llegó”: se cancela y cuenta como pago falso del jugador" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="pago-4">
+          <mxGeometry x="890" y="170" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-20" value="si no le llegó" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="pago-9" target="pago-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-21" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Antes de confirmar, el dueño ve el historial del jugador (pagadas, vencidas, pagos falsos), pero no su celular." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="838" width="900" height="70" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="pago-22">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1510" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="efectivo" name="04 Pagar en efectivo con código">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="efectivo-1" value="04 · Pagar en efectivo con código" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-2" value="Para pagar en la cancha. El código de 6 dígitos prueba que el jugador sí pagó." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-3" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1890" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-4" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1890" height="274" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-5" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="534" width="1890" height="274" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-6" value="&lt;b&gt;1.&lt;/b&gt; Elige “Efectivo” y avisa que pagará en la cancha&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="efectivo-3">
+          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-7" value="&lt;b&gt;2.&lt;/b&gt; Le da al dueño hasta 12 h para aceptar (máx. 1 h antes del partido, mín. 15 min)" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="efectivo-5">
+          <mxGeometry x="390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-8" value="&lt;b&gt;3.&lt;/b&gt; Acepta: reserva confirmada, −1 crédito igual que con Yape&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="efectivo-4">
+          <mxGeometry x="640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-9" value="&lt;b&gt;4.&lt;/b&gt; Ve su código de pago de 6 dígitos (el dueño no lo ve)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="efectivo-3">
+          <mxGeometry x="890" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-10" value="&lt;b&gt;5.&lt;/b&gt; En la cancha paga y le dice el código al dueño" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="efectivo-3">
+          <mxGeometry x="1140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-11" value="&lt;b&gt;6.&lt;/b&gt; En “Cobrar efectivo” escribe el código&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel/agenda · /panel/c/[id]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="efectivo-4">
+          <mxGeometry x="1390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-12" value="&lt;b&gt;7.&lt;/b&gt; Código correcto: la reserva queda pagada" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="efectivo-5">
+          <mxGeometry x="1640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-13" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="efectivo-6" target="efectivo-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="efectivo-7" target="efectivo-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="efectivo-8" target="efectivo-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-16" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="efectivo-9" target="efectivo-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-17" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="efectivo-10" target="efectivo-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-18" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="efectivo-11" target="efectivo-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-19" value="No la aceptó a tiempo: vence y el horario se libera" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="efectivo-5">
+          <mxGeometry x="390" y="170" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-20" value="si se vence" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="efectivo-7" target="efectivo-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-21" value="5 códigos mal: el código se bloquea y ni el correcto sirve" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="efectivo-4">
+          <mxGeometry x="1390" y="170" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-22" value="si se equivoca 5 veces" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="efectivo-11" target="efectivo-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="efectivo-23" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Si nadie paga, el dueño puede marcar “No se presentó” (página 05)." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="838" width="900" height="70" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="efectivo-24">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1760" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="falta" name="05 No se presentó, faltas y suspensión">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="falta-1" value="05 · No se presentó, faltas y suspensión" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-2" value="Para reservas en efectivo confirmadas que nadie pagó. Las faltas solo las ve el admin." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-3" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1390" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-4" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1390" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-5" value="Admin" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="410" width="1390" height="274" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-6" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="684" width="1390" height="274" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-7" value="&lt;b&gt;1.&lt;/b&gt; Después de la hora de inicio marca “No se presentó”&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel/c/[id]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="falta-4">
+          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-8" value="&lt;b&gt;2.&lt;/b&gt; Anota una falta al jugador y le devuelve el crédito al dueño" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="falta-6">
+          <mxGeometry x="390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-9" value="&lt;b&gt;3.&lt;/b&gt; Responde “Sí fui” con su explicación: la falta queda en disputa&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="falta-3">
+          <mxGeometry x="640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-10" value="&lt;b&gt;4.&lt;/b&gt; Revisa la disputa en Faltas: si la falta vale, queda&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="falta-5">
+          <mxGeometry x="890" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-11" value="&lt;b&gt;5.&lt;/b&gt; Con 2 o 3 faltas suspende la cuenta a mano (y bloquea su celular en EasyFut)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="falta-5">
+          <mxGeometry x="1140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-12" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="falta-7" target="falta-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-13" value="si no está de acuerdo" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="falta-8" target="falta-9">
+          <mxGeometry relative="1" as="geometry" x="-0.7" />
+        </mxCell>
+        <mxCell id="falta-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="falta-9" target="falta-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="falta-10" target="falta-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-16" value="Código bloqueado: la falta nace en disputa y el crédito espera al admin" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="falta-6">
+          <mxGeometry x="390" y="170" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-17" value="si el código estaba bloqueado" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="falta-8" target="falta-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-18" value="Sí fue: se anula la falta y se le cobra de nuevo el crédito al dueño" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="falta-5">
+          <mxGeometry x="890" y="170" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-19" value="si sí fue" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="falta-10" target="falta-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="falta-20" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Una reserva ya revisada no se puede volver a marcar ni a disputar.&lt;br&gt;• Si la reserva ya estaba pagada, no hay falta.&lt;br&gt;• Una falta en disputa no cuenta para suspender. El admin puede reactivar la cuenta." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="988" width="900" height="110" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="falta-21">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1260" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="cancelar" name="06 Cancelaciones y devoluciones">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cancelar-1" value="06 · Cancelaciones y devoluciones" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-2" value="EasyFut no toca el dinero del jugador: devuelve el dueño, con plazo y con el admin vigilando." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-3" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1640" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-4" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="1640" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-5" value="Admin" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="690" width="1640" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-6" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="856" width="1640" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-7" value="&lt;b&gt;1.&lt;/b&gt; Reserva ya pagada: ve cuánto le toca según la política y se lo pide al dueño por WhatsApp&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cancelar-3">
+          <mxGeometry x="140" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-8" value="&lt;b&gt;2.&lt;/b&gt; Cancela la confirmada y dice quién: “La cancha no puede” (100 %) o “Lo pidió el jugador” (política)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel/agenda · /panel/c/[id]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cancelar-4">
+          <mxGeometry x="390" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-9" value="&lt;b&gt;3.&lt;/b&gt; Anota la devolución con 48 h de plazo. La comisión de S/ 1 no vuelve" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cancelar-6">
+          <mxGeometry x="640" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-10" value="&lt;b&gt;4.&lt;/b&gt; Devuelve el dinero y marca “Ya devolví” con el número de operación&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cancelar-4">
+          <mxGeometry x="890" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-11" value="&lt;b&gt;5.&lt;/b&gt; Si no le llegó, toca “No me llegó”&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cancelar-3">
+          <mxGeometry x="1140" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-12" value="&lt;b&gt;6.&lt;/b&gt; Recibe la alerta en Devoluciones y la resuelve&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cancelar-5">
+          <mxGeometry x="1390" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-13" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cancelar-7" target="cancelar-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cancelar-8" target="cancelar-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cancelar-9" target="cancelar-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-16" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cancelar-10" target="cancelar-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-17" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cancelar-11" target="cancelar-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-18" value="Todavía sin pagar: la cancela él mismo&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#b42318&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="cancelar-3">
+          <mxGeometry x="140" y="186" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-19" value="si no pagó" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cancelar-7" target="cancelar-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-20" value="Pasan 48 h sin marcar: le llega una alerta al admin" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="cancelar-4">
+          <mxGeometry x="890" y="186" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-21" value="si se pasa el plazo" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cancelar-10" target="cancelar-20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cancelar-22" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• El dueño no puede cancelar a mano desde la tabla: tiene que usar este botón, que anota la devolución.&lt;br&gt;• Las políticas (flexible, moderada, estricta) están en la página 00." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1052" width="900" height="90" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="cancelar-23">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1510" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="cierres" name="07 Cerrar canchas">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cierres-1" value="07 · Cerrar canchas" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-2" value="Lluvia, mantenimiento o vacaciones: un día, varios o hasta nuevo aviso, sin borrar la cancha." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-3" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1390" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-4" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="244" width="1390" height="248" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-5" value="&lt;b&gt;1.&lt;/b&gt; Elige canchas, desde, hasta (o sin fecha) y el motivo&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cierres-3">
+          <mxGeometry x="140" y="30" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-6" value="&lt;b&gt;2.&lt;/b&gt; Muestra cuántas reservas se cancelan y cuánto hay que devolver" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cierres-4">
+          <mxGeometry x="390" y="30" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-7" value="&lt;b&gt;3.&lt;/b&gt; Confirma el cierre&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cierres-3">
+          <mxGeometry x="640" y="30" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-8" value="&lt;b&gt;4.&lt;/b&gt; Cancela esas reservas con devolución completa (48 h) y no deja reservar esos días" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cierres-4">
+          <mxGeometry x="890" y="30" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-9" value="&lt;b&gt;5.&lt;/b&gt; Reabre la cancha cuando quiera&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="cierres-3">
+          <mxGeometry x="1140" y="30" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-10" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cierres-5" target="cierres-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-11" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cierres-6" target="cierres-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-12" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cierres-7" target="cierres-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-13" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cierres-8" target="cierres-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-14" value="Hay pagos por revisar: primero hay que resolverlos" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="cierres-4">
+          <mxGeometry x="390" y="154" width="200" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-15" value="si hay pagos sin revisar" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cierres-6" target="cierres-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cierres-16" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• No se pueden cerrar días pasados.&lt;br&gt;• Las devoluciones siguen el flujo de la página 06." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="522" width="900" height="90" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="cierres-17">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1260" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="reportes" name="08 Reportes">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="reportes-1" value="08 · Reportes" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-2" value="Jugador y dueño pueden reportar una reserva. Cada uno habla solo con EasyFut." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-3" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1140" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-4" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1140" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-5" value="Admin" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="410" width="1140" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-6" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="1140" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-7" value="&lt;b&gt;1.&lt;/b&gt; Reporta un problema desde su reserva y lo sigue en Mis reportes&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código] · /reservas&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reportes-3">
+          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-8" value="&lt;b&gt;2.&lt;/b&gt; Reporta desde la reserva y lo sigue en su panel&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/r/[código] · /panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reportes-4">
+          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-9" value="&lt;b&gt;3.&lt;/b&gt; Abre un caso con dos conversaciones separadas: nadie ve la del otro" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reportes-6">
+          <mxGeometry x="390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-10" value="&lt;b&gt;4.&lt;/b&gt; Ve las dos y responde a cada lado por separado&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reportes-5">
+          <mxGeometry x="640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-11" value="&lt;b&gt;5.&lt;/b&gt; Cierra el caso&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="reportes-5">
+          <mxGeometry x="890" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-12" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="reportes-7" target="reportes-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-13" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="reportes-8" target="reportes-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="reportes-9" target="reportes-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="reportes-10" target="reportes-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reportes-16" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Las reseñas ofensivas o falsas y los chats también se reportan; llegan a sus pestañas del admin (página 12)." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="740" width="900" height="70" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="reportes-17">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1010" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="despues" name="09 Chat, partido y reseñas">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="despues-1" value="09 · Chat, partido y reseñas" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-2" value="Lo que pasa después de que el dueño confirma." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-3" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1140" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-4" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1140" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-5" value="Admin" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="410" width="1140" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-6" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="1140" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-7" value="&lt;b&gt;1.&lt;/b&gt; Abre el chat solo para el jugador y el dueño de esa reserva&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/chat/[id]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="despues-6">
+          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-8" value="&lt;b&gt;2.&lt;/b&gt; Después de jugar (pagada y terminada) califica la cancha&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="despues-3">
+          <mxGeometry x="390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-9" value="&lt;b&gt;3.&lt;/b&gt; Ve sus reseñas y puede reportar una ofensiva o falsa&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel/c/[id] · /c/[slug]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="despues-4">
+          <mxGeometry x="640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-10" value="&lt;b&gt;4.&lt;/b&gt; Oculta las reseñas falsas o denunciadas&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="despues-5">
+          <mxGeometry x="890" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-11" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="despues-7" target="despues-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-12" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="despues-8" target="despues-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="despues-13" value="si la reporta" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="despues-9" target="despues-10">
+          <mxGeometry relative="1" as="geometry" x="-0.7" />
+        </mxCell>
+        <mxCell id="despues-14" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Cualquiera de los dos puede reportar el chat; llega a “Chats reportados” en el admin." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="740" width="900" height="70" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="despues-15">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1010" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="creditos" name="10 Créditos y recargas">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="creditos-1" value="10 · Créditos y recargas" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-2" value="1 crédito = S/ 1. Cada reserva confirmada cuesta 1 crédito. Nunca menos de S/ 0.80 por crédito." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-3" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1890" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-4" value="Admin" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1890" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-5" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="410" width="1890" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-6" value="&lt;b&gt;1.&lt;/b&gt; Al dueño nuevo le regala créditos de bienvenida" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="creditos-5">
+          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-7" value="&lt;b&gt;2.&lt;/b&gt; Elige un paquete (ej. 20 por S/ 20, 50 por S/ 45, 100 por S/ 80) u otro monto&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel/saldo&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="creditos-3">
+          <mxGeometry x="390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-8" value="&lt;b&gt;3.&lt;/b&gt; Paga al Yape o BCP de EasyFut y escribe el número de operación&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel/saldo&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="creditos-3">
+          <mxGeometry x="640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-9" value="&lt;b&gt;4.&lt;/b&gt; Revisa: sesión verificada, 1 recarga pendiente a la vez y el precio lo pone la base" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="creditos-5">
+          <mxGeometry x="890" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-10" value="&lt;b&gt;5.&lt;/b&gt; Suma los créditos al instante y la deja “por verificar”" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="creditos-5">
+          <mxGeometry x="1140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-11" value="&lt;b&gt;6.&lt;/b&gt; La aprueba o la rechaza en Recargas&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="creditos-4">
+          <mxGeometry x="1140" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-12" value="&lt;b&gt;7.&lt;/b&gt; Cuadre diario: compara con el Yape y el BCP y las marca verificadas&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="creditos-4">
+          <mxGeometry x="1390" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-13" value="&lt;b&gt;8.&lt;/b&gt; Todo queda en el registro de dinero: nadie lo borra ni lo edita" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="creditos-5">
+          <mxGeometry x="1640" y="30" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-14" value="cuando se le acaban" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="creditos-6" target="creditos-7">
+          <mxGeometry relative="1" as="geometry" x="-0.7" />
+        </mxCell>
+        <mxCell id="creditos-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="creditos-7" target="creditos-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-16" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="creditos-8" target="creditos-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-17" value="monto chico" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="creditos-9" target="creditos-10">
+          <mxGeometry relative="1" as="geometry" x="-0.7" />
+        </mxCell>
+        <mxCell id="creditos-18" value="monto mayor" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="creditos-9" target="creditos-11">
+          <mxGeometry relative="1" as="geometry" x="-0.7" />
+        </mxCell>
+        <mxCell id="creditos-19" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="creditos-10" target="creditos-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-20" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="creditos-12" target="creditos-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="creditos-21" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Con 0 créditos, sus canchas dejan de recibir reservas.&lt;br&gt;• “Monto chico” = hasta el límite automático y sin pasar el tope del día (los fija el admin).&lt;br&gt;• Los paquetes los cambia el admin; ninguno puede bajar de S/ 0.80 por crédito." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="590" width="900" height="110" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="creditos-22">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1760" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="dueno" name="11 Publicar y manejar canchas">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="dueno-1" value="11 · Publicar y manejar canchas" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-2" value="Cómo una cuenta normal se vuelve dueño y qué maneja en su panel." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-3" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="1640" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-4" value="Admin" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="276" width="1640" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-5" value="&lt;b&gt;1.&lt;/b&gt; Toca “Hacerme rentador” para convertir su cuenta&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/publicar&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="dueno-3">
+          <mxGeometry x="140" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-6" value="&lt;b&gt;2.&lt;/b&gt; Llena el asistente: datos, mapa, horarios y precios, medios de pago y política&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel/nueva&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="dueno-3">
+          <mxGeometry x="390" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-7" value="&lt;b&gt;3.&lt;/b&gt; Verifica que su celular tiene WhatsApp&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="dueno-3">
+          <mxGeometry x="640" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-8" value="&lt;b&gt;4.&lt;/b&gt; Confirma su WhatsApp para que pueda publicar (pestaña Dueños)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="dueno-4">
+          <mxGeometry x="890" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-9" value="&lt;b&gt;5.&lt;/b&gt; Edita sus canchas, ve la agenda y anota reservas presenciales&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel/c/[id] · /panel/agenda&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="dueno-3">
+          <mxGeometry x="1140" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-10" value="&lt;b&gt;6.&lt;/b&gt; Panel: pendientes en vivo, ingresos, bloqueados, devoluciones, cierres, chats, reportes y avisos&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="dueno-3">
+          <mxGeometry x="1390" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-11" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="dueno-5" target="dueno-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-12" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="dueno-6" target="dueno-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-13" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="dueno-7" target="dueno-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="dueno-8" target="dueno-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="dueno-9" target="dueno-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dueno-16" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• No puede borrar, editar ni inventar reservas de jugadores, ni borrar su cancha.&lt;br&gt;• Solo puede borrar las reservas presenciales que anotó él.&lt;br&gt;• No ve la IP del jugador ni su celular antes de confirmar." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="472" width="900" height="110" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="dueno-17">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="1510" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="admin" name="12 Panel de admin">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="admin-1" value="12 · Panel de admin" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-2" value="Solo para cuentas admin, en /admin. Cada pestaña y para qué sirve." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-3" value="&lt;b&gt;Recargas&lt;/b&gt;&lt;br&gt;Aprueba los pagos (Yape o BCP) y mira el saldo de cada dueño" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-4" value="&lt;b&gt;Cuadre diario&lt;/b&gt;&lt;br&gt;Compara las recargas del día con el Yape y el BCP" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="340" y="120" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-5" value="&lt;b&gt;Registro de dinero&lt;/b&gt;&lt;br&gt;Todo cambio de recargas y créditos, sin poder borrarse" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="640" y="120" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-6" value="&lt;b&gt;Devoluciones&lt;/b&gt;&lt;br&gt;Dueños que no devolvieron a tiempo o que el jugador reclamó" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="220" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-7" value="&lt;b&gt;Cambios de pago&lt;/b&gt;&lt;br&gt;Quién cambió el Yape o la cuenta de una cancha" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="340" y="220" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-8" value="&lt;b&gt;Canchas&lt;/b&gt;&lt;br&gt;Publica, pausa y revisa todas las canchas" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="640" y="220" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-9" value="&lt;b&gt;Dueños&lt;/b&gt;&lt;br&gt;Confirma su WhatsApp para que puedan publicar" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-10" value="&lt;b&gt;Jugadores&lt;/b&gt;&lt;br&gt;Historial de reservas y bloqueos" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="340" y="320" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-11" value="&lt;b&gt;Reportes&lt;/b&gt;&lt;br&gt;Casos de dueños y jugadores, cada uno en su conversación" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="640" y="320" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-12" value="&lt;b&gt;Faltas&lt;/b&gt;&lt;br&gt;Jugadores que no se presentaron y suspensión de cuentas" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-13" value="&lt;b&gt;Reseñas&lt;/b&gt;&lt;br&gt;Oculta las reseñas falsas o denunciadas" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="340" y="420" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-14" value="&lt;b&gt;Chats reportados&lt;/b&gt;&lt;br&gt;Revisa los chats que alguien reportó" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="640" y="420" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-15" value="&lt;b&gt;Accesos&lt;/b&gt;&lt;br&gt;Dispositivos, IPs y actividad rara" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="520" width="280" height="80" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="admin-16">
+          <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
+            <mxGeometry x="960" y="24" width="170" height="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
