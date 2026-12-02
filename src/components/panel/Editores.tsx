@@ -15,6 +15,7 @@ import {
   HORAS,
   MODALIDADES,
   NOMBRE_DIA,
+  ADELANTO_EFECTIVO,
   SERVICIOS,
   SUPERFICIES,
   borrarFoto,
@@ -561,8 +562,8 @@ export function EditorPagos({ datos, cambiar }: EditorProps) {
   return (
     <div className="flex flex-col gap-4">
       <p className="rounded-xl bg-[#EDE9FE] p-3 text-sm text-[#6D28D9]">
-        El cliente tiene <strong>10 minutos</strong> para pagarte (o avisarte que pagará en efectivo) y avisarte por
-        WhatsApp; si no, el horario se libera. Cuando avise, confírmalo desde tu panel lo antes posible.
+        El cliente tiene <strong>10 minutos</strong> para pagarte (o pagarte el adelanto, si paga en efectivo) y
+        avisarte; si no, el horario se libera. Cuando avise, confírmalo desde tu panel lo antes posible.
       </p>
 
       <div className="grid grid-cols-2 gap-3">
@@ -626,7 +627,7 @@ export function EditorPagos({ datos, cambiar }: EditorProps) {
         <OpcionPago
           icono="💵"
           titulo="Efectivo en la cancha"
-          detalle="El cliente separa el horario y te paga al llegar."
+          detalle={`Para separar, el cliente te paga S/ ${ADELANTO_EFECTIVO} de adelanto por Yape, Plin o banco; el resto te lo paga al llegar. Necesitas al menos uno de esos medios.`}
           activa={!!p.efectivo}
           alternar={() => poner({ efectivo: p.efectivo ? "" : "si" })}
         />

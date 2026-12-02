@@ -17,6 +17,7 @@ export default function PedirCancelacion({
   canchaNombre,
   cuando,
   duenoCelular,
+  esAdelanto = false,
 }: {
   codigo: string;
   inicio: string;
@@ -25,6 +26,8 @@ export default function PedirCancelacion({
   canchaNombre: string;
   cuando: string;
   duenoCelular: string | null;
+  /** Paga en efectivo: lo que se devuelve es el adelanto (migración 029) */
+  esAdelanto?: boolean;
 }) {
   const [ahora, setAhora] = useState<number | null>(null);
   useEffect(() => {
@@ -38,12 +41,13 @@ export default function PedirCancelacion({
   const clave = politicaDe(politica);
   const pct = porcentajeDevolucion(clave, inicio, ahora);
   const devolucion = Math.round(monto * pct) / 100;
+  const delAdelanto = esAdelanto ? " del adelanto" : "";
   const celular = duenoCelular?.replace(/\D/g, "").slice(-9) ?? "";
 
   const mensaje = [
     `Hola, quiero cancelar mi reserva ${codigo} en ${canchaNombre} (${cuando}).`,
     pct > 0
-      ? `Según la política ${POLITICAS[clave].nombre}, me corresponde una devolución de ${soles(devolucion)} (${pct} %).`
+      ? `Según la política ${POLITICAS[clave].nombre}, me corresponde una devolución${delAdelanto} de ${soles(devolucion)} (${pct} %).`
       : `Sé que según la política ${POLITICAS[clave].nombre} ya no corresponde devolución.`,
   ].join("\n");
 
@@ -57,9 +61,9 @@ export default function PedirCancelacion({
       </div>
       <p className="text-[#4A4A4A]">
         {pct === 100
-          ? <>Si cancelas ahora te corresponde la <strong>devolución completa: {soles(devolucion)}</strong>. También puedes cambiar de horario una vez.</>
+          ? <>Si cancelas ahora te corresponde la <strong>devolución completa{delAdelanto}: {soles(devolucion)}</strong>. También puedes cambiar de horario una vez.</>
           : pct > 0
-            ? <>Si cancelas ahora te corresponde una <strong>devolución de {soles(devolucion)}</strong> ({pct} %).</>
+            ? <>Si cancelas ahora te corresponde una <strong>devolución{delAdelanto} de {soles(devolucion)}</strong> ({pct} %).</>
             : <>Ya pasó el plazo de devolución de esta cancha. Si el dueño cancela o la cancha no se puede usar, igual recibes la devolución completa.</>}
       </p>
       {celular && (

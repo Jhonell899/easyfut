@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { guardarCodigo } from "@/lib/misReservas";
-import type { IdMedio } from "@/lib/rentador";
+import { ADELANTO_EFECTIVO, type IdMedio } from "@/lib/rentador";
 import {
   aMinutos,
   diaSemana,
@@ -279,10 +279,9 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
 
     guardarCodigo(codigo);
     // Queda guardado en la reserva cómo va a pagar: el dueño lo ve en su panel (migración 026)
+    // En efectivo además fija el adelanto (migración 029): se paga en los 10 minutos como
+    // cualquier pago digital, así el horario no queda separado sin nada a cambio.
     if (medio) await supabase.rpc("elegir_medio_pago", { p_codigo: codigo, p_medio: medio });
-    // Efectivo: no hay nada que pagar ahora, así que reservar ya avisa al dueño. La reserva
-    // no vence a los 10 minutos y le llega al instante en "Por confirmar".
-    if (medio === "efectivo") await supabase.rpc("avisar_pago", { p_codigo: codigo });
     // La página de la reserva abre directo con la forma de pago elegida
     router.push(`/r/${codigo}${medio ? `?medio=${medio}` : ""}`);
   }
@@ -325,7 +324,10 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
             })}
           </div>
           {medio === "efectivo" && (
-            <p className="text-xs text-[#5A5A5A]">Pagas al llegar a la cancha. Igual avisas al dueño para que confirme.</p>
+            <p className="text-xs text-[#5A5A5A]">
+              Para separar pagas <strong>S/ {ADELANTO_EFECTIVO} de adelanto</strong> por Yape, Plin o banco; el resto lo pagas
+              en efectivo al llegar. El adelanto se devuelve según la política de cancelación de la cancha.
+            </p>
           )}
         </Paso>
       )}

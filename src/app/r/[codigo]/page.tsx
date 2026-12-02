@@ -32,6 +32,7 @@ type Reserva = {
   medios_pago_cambiado_en?: string | null; // migración 015 (019: nombre nuevo)
   politica_cancelacion?: string | null; // migración 016
   medio_pago?: string | null; // migración 026: cómo dijo que va a pagar
+  adelanto?: number | null; // migración 029: adelanto digital si paga en efectivo
 };
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -87,6 +88,8 @@ export default async function PaginaReserva({
     new Date(reserva.expira_en).getTime() < Date.now();
   const finMs = new Date(reserva.fin).getTime();
   const jugado = finMs < Date.now();
+  // Efectivo con adelanto (migración 029): lo pagado por adelantado y el resto en la cancha
+  const adelanto = reserva.medio_pago === "efectivo" && reserva.adelanto != null ? Number(reserva.adelanto) : null;
   const haceMenosDe30Dias = Date.now() - finMs < 30 * 24 * 3600 * 1000;
 
   const estado =
@@ -120,6 +123,12 @@ export default async function PaginaReserva({
           valor={`${fmtFecha(reserva.inicio, { hour: "2-digit", minute: "2-digit", hour12: false })} – ${fmtFecha(reserva.fin, { hour: "2-digit", minute: "2-digit", hour12: false })}`}
         />
         <Fila nombre="Total" valor={soles(reserva.monto)} fuerte />
+        {adelanto !== null && (
+          <>
+            <Fila nombre="Adelanto (Yape, Plin o banco)" valor={soles(adelanto)} />
+            <Fila nombre="En efectivo en la cancha" valor={soles(Number(reserva.monto) - adelanto)} />
+          </>
+        )}
       </dl>
 
       {reserva.estado === "pendiente" && !vencida && (
@@ -130,6 +139,7 @@ export default async function PaginaReserva({
           pagoAvisadoEn={reserva.pago_avisado_en ?? null}
           pagos={reserva.medios_pago}
           medioInicial={reserva.medio_pago ?? medio}
+          adelanto={reserva.adelanto == null ? null : Number(reserva.adelanto)}
           duenoNombre={reserva.dueno_nombre ?? null}
           duenoCelular={reserva.dueno_celular ?? null}
           nombreCliente={reserva.nombre_cliente ?? null}
@@ -142,7 +152,14 @@ export default async function PaginaReserva({
 
       {reserva.estado === "confirmada" && !jugado && (
         <p className="rounded-2xl bg-[#DCF5EA] p-4 text-sm font-medium text-[#0F7A55]">
-          ¡Listo! El dueño confirmó tu pago. Te esperamos en la cancha.
+          {adelanto !== null ? (
+            <>
+              ¡Listo! El dueño confirmó tu adelanto. Lleva {soles(Number(reserva.monto) - adelanto)} en efectivo para pagar
+              el resto en la cancha.
+            </>
+          ) : (
+            <>¡Listo! El dueño confirmó tu pago. Te esperamos en la cancha.</>
+          )}
         </p>
       )}
 
@@ -170,7 +187,8 @@ export default async function PaginaReserva({
         <PedirCancelacion
           codigo={reserva.codigo}
           inicio={reserva.inicio}
-          monto={Number(reserva.monto)}
+          monto={reserva.medio_pago === "efectivo" ? (adelanto ?? 0) : Number(reserva.monto)}
+          esAdelanto={reserva.medio_pago === "efectivo"}
           politica={reserva.politica_cancelacion}
           canchaNombre={reserva.cancha_nombre}
           cuando={`${fmtFecha(reserva.inicio, { weekday: "long", day: "numeric", month: "long" })}, ${hora(reserva.inicio)}`}
