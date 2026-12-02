@@ -17,6 +17,7 @@ export default function PedirCancelacion({
   canchaNombre,
   cuando,
   duenoCelular,
+  enEfectivo = false,
 }: {
   codigo: string;
   inicio: string;
@@ -25,6 +26,8 @@ export default function PedirCancelacion({
   canchaNombre: string;
   cuando: string;
   duenoCelular: string | null;
+  /** Paga en efectivo en la cancha: no hay nada que devolver, solo avisar a tiempo */
+  enEfectivo?: boolean;
 }) {
   const [ahora, setAhora] = useState<number | null>(null);
   useEffect(() => {
@@ -42,7 +45,9 @@ export default function PedirCancelacion({
 
   const mensaje = [
     `Hola, quiero cancelar mi reserva ${codigo} en ${canchaNombre} (${cuando}).`,
-    pct > 0
+    enEfectivo
+      ? "Iba a pagar en efectivo. Por favor cancélala en EasyFut."
+      : pct > 0
       ? `Según la política ${POLITICAS[clave].nombre}, me corresponde una devolución de ${soles(devolucion)} (${pct} %).`
       : `Sé que según la política ${POLITICAS[clave].nombre} ya no corresponde devolución.`,
   ].join("\n");
@@ -56,7 +61,9 @@ export default function PedirCancelacion({
         </span>
       </div>
       <p className="text-[#4A4A4A]">
-        {pct === 100
+        {enEfectivo
+          ? <>Pagas en efectivo, así que no hay nada que devolver. Si no puedes ir, <strong>avisa al dueño antes de la hora</strong> para que cancele la reserva: si no te presentas, tu cuenta recibe una falta.</>
+          : pct === 100
           ? <>Si cancelas ahora te corresponde la <strong>devolución completa: {soles(devolucion)}</strong>. También puedes cambiar de horario una vez.</>
           : pct > 0
             ? <>Si cancelas ahora te corresponde una <strong>devolución de {soles(devolucion)}</strong> ({pct} %).</>

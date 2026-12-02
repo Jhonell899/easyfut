@@ -11,8 +11,9 @@ import AdminAccesos from "@/components/admin/AdminAccesos";
 import AdminRecargas from "@/components/admin/AdminRecargas";
 import AdminChats from "@/components/admin/AdminChats";
 import AdminPagosSinConfirmar from "@/components/admin/AdminPagosSinConfirmar";
+import AdminFaltas from "@/components/admin/AdminFaltas";
 
-type Clave = "recargas" | "pagos" | "canchas" | "rentadores" | "clientes" | "resenas" | "chats" | "accesos";
+type Clave = "recargas" | "pagos" | "canchas" | "rentadores" | "clientes" | "faltas" | "resenas" | "chats" | "accesos";
 
 const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string; grupo: string }[] = [
   { clave: "recargas", icono: "💰", titulo: "Recargas", detalle: "Aprueba los pagos (Yape o BCP) y mira el saldo de cada dueño", grupo: "Dinero" },
@@ -20,6 +21,7 @@ const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string;
   { clave: "canchas", icono: "⚽", titulo: "Canchas", detalle: "Publica, pausa y revisa todas las canchas", grupo: "Canchas y personas" },
   { clave: "rentadores", icono: "🏟️", titulo: "Dueños", detalle: "Confirma su WhatsApp para que puedan publicar", grupo: "Canchas y personas" },
   { clave: "clientes", icono: "👤", titulo: "Jugadores", detalle: "Historial de reservas y bloqueos", grupo: "Canchas y personas" },
+  { clave: "faltas", icono: "🚩", titulo: "Faltas", detalle: "Jugadores que no se presentaron y suspensión de cuentas", grupo: "Confianza y seguridad" },
   { clave: "resenas", icono: "⭐", titulo: "Reseñas", detalle: "Oculta las reseñas falsas o denunciadas", grupo: "Confianza y seguridad" },
   { clave: "chats", icono: "💬", titulo: "Chats reportados", detalle: "Revisa los chats que alguien reportó", grupo: "Confianza y seguridad" },
   { clave: "accesos", icono: "🔒", titulo: "Accesos", detalle: "Dispositivos, IPs y actividad rara", grupo: "Confianza y seguridad" },
@@ -141,6 +143,8 @@ export default function PestanasAdmin() {
           <AdminRentadores />
         ) : actual.clave === "clientes" ? (
           <AdminClientes />
+        ) : actual.clave === "faltas" ? (
+          <AdminFaltas />
         ) : actual.clave === "chats" ? (
           <AdminChats />
         ) : actual.clave === "resenas" ? (

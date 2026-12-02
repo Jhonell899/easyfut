@@ -208,7 +208,9 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
                     {r.medio_pago === "efectivo" ? (
                       <>
                         Te pagará <strong>{soles(r.monto)}</strong> en efectivo al llegar. Confirma para separarle el
-                        horario; muestra el código <strong className="font-mono">{r.codigo}</strong>.
+                        horario (se descuenta S/ 1 de tu saldo). En la cancha cobra y escribe el{" "}
+                        <strong>código de pago</strong> que te dicta; si no viene, márcalo &quot;No se presentó&quot; y
+                        se te devuelve el S/ 1.
                       </>
                     ) : (
                       <>

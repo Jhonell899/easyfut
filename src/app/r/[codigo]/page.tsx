@@ -8,6 +8,7 @@ import AccionesReserva from "@/components/AccionesReserva";
 import PedirCancelacion from "@/components/PedirCancelacion";
 import CalificarReserva from "@/components/CalificarReserva";
 import EnlaceChat from "@/components/EnlaceChat";
+import ClaveEfectivo from "@/components/ClaveEfectivo";
 
 // El estado de una reserva cambia (pago, expiración): siempre datos frescos
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ type Reserva = {
   medios_pago_cambiado_en?: string | null; // migración 015 (019: nombre nuevo)
   politica_cancelacion?: string | null; // migración 016
   medio_pago?: string | null; // migración 026: cómo dijo que va a pagar
+  pagado_en?: string | null; // migración 029: el dueño recibió el efectivo con el código
 };
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -87,6 +89,7 @@ export default async function PaginaReserva({
     new Date(reserva.expira_en).getTime() < Date.now();
   const finMs = new Date(reserva.fin).getTime();
   const jugado = finMs < Date.now();
+  const enEfectivo = reserva.medio_pago === "efectivo";
   const haceMenosDe30Dias = Date.now() - finMs < 30 * 24 * 3600 * 1000;
 
   const estado =
@@ -142,9 +145,21 @@ export default async function PaginaReserva({
 
       {reserva.estado === "confirmada" && !jugado && (
         <p className="rounded-2xl bg-[#DCF5EA] p-4 text-sm font-medium text-[#0F7A55]">
-          ¡Listo! El dueño confirmó tu pago. Te esperamos en la cancha.
+          {!enEfectivo
+            ? "¡Listo! El dueño confirmó tu pago. Te esperamos en la cancha."
+            : reserva.pagado_en
+              ? "¡Listo! Pagaste en efectivo y el dueño lo confirmó."
+              : `¡Listo! El dueño confirmó tu reserva. Lleva ${soles(reserva.monto)} en efectivo.`}
         </p>
       )}
+
+      {/* Efectivo: el código de pago que el jugador le dicta al dueño en la cancha */}
+      {enEfectivo &&
+        !reserva.pagado_en &&
+        !jugado &&
+        (reserva.estado === "confirmada" || (reserva.estado === "pendiente" && !!reserva.pago_avisado_en)) && (
+          <ClaveEfectivo codigo={reserva.codigo} monto={Number(reserva.monto)} />
+        )}
 
       {/* Chat con el dueño: solo aparece para el dueño o el jugador, cuando el pago se confirmó en la app */}
       {reserva.estado === "confirmada" && <EnlaceChat codigo={reserva.codigo} />}
@@ -175,6 +190,7 @@ export default async function PaginaReserva({
           canchaNombre={reserva.cancha_nombre}
           cuando={`${fmtFecha(reserva.inicio, { weekday: "long", day: "numeric", month: "long" })}, ${hora(reserva.inicio)}`}
           duenoCelular={reserva.dueno_celular ?? null}
+          enEfectivo={enEfectivo}
         />
       )}
 

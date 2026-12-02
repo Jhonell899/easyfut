@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import CobrarEfectivo from "@/components/panel/CobrarEfectivo";
 import WhatsappCliente from "@/components/panel/WhatsappCliente";
 import { aMinutos, diaSemana, fmtFecha, fmtMinutos, hoyLima, inicioDia, instante, soles, sumarDias } from "@/lib/horario";
 import { NuevaReserva, type Nuevo } from "@/components/panel/ReservasDia";
@@ -26,6 +27,7 @@ type Reserva = {
   cliente_id?: string | null;
   medio_pago?: string | null;
   whatsapp_cliente?: string | null;
+  pagado_en?: string | null; // migración 029: pagada en efectivo con el código del jugador
 };
 
 const MEDIOS: Record<string, string> = { efectivo: "💵 Efectivo", yape: "📱 Yape", plin: "📲 Plin", banco: "🏦 Banco" };
@@ -432,9 +434,13 @@ function DetalleReserva({
             <p className="text-[#5A5A5A]">
               {soles(r.monto)} · Código #{r.codigo}
               {r.medio_pago && MEDIOS[r.medio_pago] && <> · {MEDIOS[r.medio_pago]}</>}
+              {r.pagado_en && <strong className="text-[#0F7A55]"> · ✓ Pagada</strong>}
             </p>
             {r.cliente_id && (r.estado === "confirmada" || r.estado === "no_asistio") && (
               <WhatsappCliente reservaId={r.id} valor={r.whatsapp_cliente} />
+            )}
+            {r.estado === "confirmada" && r.medio_pago === "efectivo" && r.cliente_id && !r.pagado_en && (
+              <CobrarEfectivo codigo={r.codigo} onPagada={onCambio} />
             )}
             <InsigniaHistorial h={h} />
           </div>

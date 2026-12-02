@@ -52,6 +52,9 @@ const ERRORES: Record<string, string> = {
   cancha_sin_saldo: "Esta cancha no está recibiendo reservas por ahora. Prueba con otra cancha o escríbele al dueño.",
   // Protección contra reservas falsas (migración 009)
   cliente_bloqueado: "Este número no puede hacer reservas aquí. Si crees que es un error, comunícate con la cancha.",
+  // Suspendida por un admin por faltas (migración 029)
+  cuenta_suspendida:
+    "Tu cuenta está suspendida por no presentarte a reservas en efectivo. Escríbenos a easyfutinquiries@gmail.com.",
   pendiente_activa:
     "Ya tienes una reserva sin pagar. Págala y avisa al dueño, o espera a que venza (10 minutos), para separar otra. La encuentras en \"Mis reservas\".",
   demasiadas_sin_confirmar:
@@ -117,6 +120,9 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
   // Paso 1: cómo va a pagar (si el dueño tiene una sola forma de pago, ya queda elegida)
   const [medio, setMedio] = useState<IdMedio | null>(medios.length === 1 ? medios[0].id : null);
   const faltaMedio = medios.length > 0 && !medio;
+  // Efectivo: no paga nada antes, así que se compromete a ir (si no va, recibe una falta)
+  const [compromiso, setCompromiso] = useState(false);
+  const faltaCompromiso = medio === "efectivo" && !compromiso;
   const [conCuenta, setConCuenta] = useState<boolean | null>(null);
 
   // Si hay sesión, autocompletar con los datos del perfil
@@ -257,7 +263,7 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
 
   async function reservar(e: React.FormEvent) {
     e.preventDefault();
-    if (!elegido || !supabase || !nombreValido || !celularValido || editandoCelular || faltaMedio) return;
+    if (!elegido || !supabase || !nombreValido || !celularValido || editandoCelular || faltaMedio || faltaCompromiso) return;
     setEnviando(true);
     setError(null);
 
@@ -325,7 +331,18 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
             })}
           </div>
           {medio === "efectivo" && (
-            <p className="text-xs text-[#5A5A5A]">Pagas al llegar a la cancha. Igual avisas al dueño para que confirme.</p>
+            <label className="flex items-start gap-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+              <input
+                type="checkbox"
+                checked={compromiso}
+                onChange={(e) => setCompromiso(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[#6D28D9]"
+              />
+              <span>
+                <strong>Me comprometo a ir.</strong> Pago en efectivo al llegar y le doy al dueño mi código de pago. Si no me
+                presento sin cancelar antes, mi cuenta recibe una falta y puede ser suspendida.
+              </span>
+            </label>
           )}
         </Paso>
       )}
@@ -598,7 +615,13 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
                 type="submit"
                 form="form-reserva"
                 disabled={
-                  conCuenta !== true || !nombreValido || !celularValido || editandoCelular || faltaMedio || enviando
+                  conCuenta !== true ||
+                  !nombreValido ||
+                  !celularValido ||
+                  editandoCelular ||
+                  faltaMedio ||
+                  faltaCompromiso ||
+                  enviando
                 }
                 className="boton-verde shrink-0 rounded-2xl px-6 py-3 font-bold text-white transition-opacity disabled:opacity-40 shadow-md"
               >
@@ -608,6 +631,11 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
           </div>
           {faltaMedio && conCuenta === true && (
             <p className="mx-auto max-w-xl px-5 text-xs font-bold text-amber-700">Elige arriba cómo vas a pagar.</p>
+          )}
+          {!faltaMedio && faltaCompromiso && conCuenta === true && (
+            <p className="mx-auto max-w-xl px-5 text-xs font-bold text-amber-700">
+              Para pagar en efectivo, marca arriba que te comprometes a ir.
+            </p>
           )}
           <p className="mx-auto max-w-xl px-5 pb-3 text-[11px] text-[#5A5A5A]">
             Separamos tu horario por 10 minutos para que pagues y avises al dueño. Al reservar aceptas la <a href="#politica" className="underline">política de cancelación</a> de la cancha.

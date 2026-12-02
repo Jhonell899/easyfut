@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import WhatsappCliente from "@/components/panel/WhatsappCliente";
+import CobrarEfectivo from "@/components/panel/CobrarEfectivo";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
 import { enlaceAvisoConfirmada } from "@/lib/avisos";
 import {
@@ -37,6 +38,8 @@ type Reserva = {
   medio_pago?: string | null;
   /** El dueño confirmó si su celular tiene WhatsApp (migración 028) */
   whatsapp_cliente?: string | null;
+  /** Pagada en efectivo con el código del jugador (migración 029) */
+  pagado_en?: string | null;
 };
 
 const MEDIOS: Record<string, string> = { efectivo: "💵 Efectivo", yape: "📱 Yape", plin: "📲 Plin", banco: "🏦 Banco" };
@@ -162,9 +165,14 @@ export default function ReservasDia({
     setRecarga((n) => n + 1);
   }
 
-  // El jugador no llegó: queda anotado (la comisión no se devuelve)
+  // El jugador no llegó. En efectivo (migración 029): falta al jugador y se devuelve el S/ 1
   async function marcarNoAsistio(r: Reserva) {
-    if (!confirm(`¿Marcar que ${r.nombre_cliente ?? "el jugador"} no se presentó?`)) return;
+    const quien = r.nombre_cliente ?? "el jugador";
+    const texto =
+      r.medio_pago === "efectivo" && r.cliente_id
+        ? `¿Marcar que ${quien} no se presentó? Recibe una falta en su cuenta y se te devuelve el S/ 1 de esta reserva.`
+        : `¿Marcar que ${quien} no se presentó?`;
+    if (!confirm(texto)) return;
     setError(null);
     const supabase = supabaseNavegador();
     if (!supabase) return;
@@ -175,6 +183,8 @@ export default function ReservasDia({
       return setError(
         /no_aplica/.test(error.message)
           ? "Solo se puede marcar cuando el partido ya empezó."
+          : /ya_pagada/.test(error.message)
+            ? "Esta reserva ya está pagada: el jugador sí vino."
           : /marcar_no_asistio|does not exist|schema cache/i.test(error.message)
             ? "Falta ejecutar la migración 026 en Supabase."
             : "No se pudo marcar."
@@ -296,6 +306,9 @@ export default function ReservasDia({
                           {r.medio_pago && MEDIOS[r.medio_pago] && (
                             <span className="ml-1 rounded-full bg-[#F5F3FF] px-1.5 py-0.5 font-bold text-[#5B21B6]">{MEDIOS[r.medio_pago]}</span>
                           )}
+                          {r.pagado_en && (
+                            <span className="ml-1 rounded-full bg-[#DCF5EA] px-1.5 py-0.5 font-bold text-[#0F7A55]">✓ Pagada</span>
+                          )}
                         </p>
                         {r.nota && <p className="text-xs text-[#5A5A5A]">{r.nota}</p>}
                         {/* Reserva de un jugador ya confirmada: el dueño dice si su número tiene WhatsApp */}
@@ -336,7 +349,10 @@ export default function ReservasDia({
                   )}
                   {r.estado === "confirmada" && (
                     <>
-                      {new Date(r.inicio).getTime() <= ahora && (
+                      {r.medio_pago === "efectivo" && r.cliente_id && !r.pagado_en && (
+                        <CobrarEfectivo codigo={r.codigo} onPagada={() => setRecarga((n) => n + 1)} />
+                      )}
+                      {new Date(r.inicio).getTime() <= ahora && !r.pagado_en && (
                         <Accion onClick={() => marcarNoAsistio(r)} disabled={ocupado === r.id}>
                           No se presentó
                         </Accion>
