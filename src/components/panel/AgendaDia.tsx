@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import WhatsappCliente from "@/components/panel/WhatsappCliente";
 import { aMinutos, diaSemana, fmtFecha, fmtMinutos, hoyLima, inicioDia, instante, soles, sumarDias } from "@/lib/horario";
 import { NuevaReserva, type Nuevo } from "@/components/panel/ReservasDia";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
@@ -24,6 +25,7 @@ type Reserva = {
   pago_avisado_en: string | null;
   cliente_id?: string | null;
   medio_pago?: string | null;
+  whatsapp_cliente?: string | null;
 };
 
 const MEDIOS: Record<string, string> = { efectivo: "💵 Efectivo", yape: "📱 Yape", plin: "📲 Plin", banco: "🏦 Banco" };
@@ -431,6 +433,9 @@ function DetalleReserva({
               {soles(r.monto)} · Código #{r.codigo}
               {r.medio_pago && MEDIOS[r.medio_pago] && <> · {MEDIOS[r.medio_pago]}</>}
             </p>
+            {r.cliente_id && (r.estado === "confirmada" || r.estado === "no_asistio") && (
+              <WhatsappCliente reservaId={r.id} valor={r.whatsapp_cliente} />
+            )}
             <InsigniaHistorial h={h} />
           </div>
         )}

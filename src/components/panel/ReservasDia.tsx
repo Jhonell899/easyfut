@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import WhatsappCliente from "@/components/panel/WhatsappCliente";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
 import { enlaceAvisoConfirmada } from "@/lib/avisos";
 import {
@@ -34,6 +35,8 @@ type Reserva = {
   cliente_id?: string | null;
   /** Cómo dijo que va a pagar (migración 026) */
   medio_pago?: string | null;
+  /** El dueño confirmó si su celular tiene WhatsApp (migración 028) */
+  whatsapp_cliente?: string | null;
 };
 
 const MEDIOS: Record<string, string> = { efectivo: "💵 Efectivo", yape: "📱 Yape", plin: "📲 Plin", banco: "🏦 Banco" };
@@ -295,6 +298,10 @@ export default function ReservasDia({
                           )}
                         </p>
                         {r.nota && <p className="text-xs text-[#5A5A5A]">{r.nota}</p>}
+                        {/* Reserva de un jugador ya confirmada: el dueño dice si su número tiene WhatsApp */}
+                        {r.cliente_id && (r.estado === "confirmada" || r.estado === "no_asistio") && (
+                          <WhatsappCliente reservaId={r.id} valor={r.whatsapp_cliente} />
+                        )}
                         <InsigniaHistorial h={r.celular_cliente ? historial[r.celular_cliente] : undefined} />
                       </>
                     )}

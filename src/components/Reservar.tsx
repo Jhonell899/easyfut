@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import ComprobarWhatsapp from "@/components/ComprobarWhatsapp";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { guardarCodigo } from "@/lib/misReservas";
 import type { IdMedio } from "@/lib/rentador";
@@ -81,7 +80,6 @@ const diaLargo = (f: string) =>
 
 const conMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const CLAVE_WHATSAPP = "easyfut:whatsapp-confirmados";
 
 export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: Props) {
   const router = useRouter();
@@ -257,27 +255,9 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
     setCelular("");
   }
 
-  // Números que este navegador ya confirmó que tienen WhatsApp (no volver a preguntar)
-  const [conWhatsapp, setConWhatsapp] = useState<string[]>([]);
-  useEffect(() => {
-    try {
-      setConWhatsapp(JSON.parse(localStorage.getItem(CLAVE_WHATSAPP) ?? "[]"));
-    } catch {}
-  }, []);
-  const whatsappOk = celularValido && conWhatsapp.includes(celularLimpio);
-  function marcarWhatsapp(si: boolean) {
-    const lista = si
-      ? [...new Set([...conWhatsapp, celularLimpio])]
-      : conWhatsapp.filter((n) => n !== celularLimpio);
-    setConWhatsapp(lista);
-    try {
-      localStorage.setItem(CLAVE_WHATSAPP, JSON.stringify(lista.slice(-5)));
-    } catch {}
-  }
-
   async function reservar(e: React.FormEvent) {
     e.preventDefault();
-    if (!elegido || !supabase || !nombreValido || !celularValido || editandoCelular || !whatsappOk || faltaMedio) return;
+    if (!elegido || !supabase || !nombreValido || !celularValido || editandoCelular || faltaMedio) return;
     setEnviando(true);
     setError(null);
 
@@ -576,8 +556,11 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
                   </div>
                 </div>
               )}
+              {/* Ya no lo marca el jugador: el dueño confirma si tiene WhatsApp cuando confirma la reserva */}
               {celularValido && !editandoCelular && (
-                <ComprobarWhatsapp numero={celularLimpio} confirmado={whatsappOk} onCambio={marcarWhatsapp} />
+                <p className="text-xs text-[#5A5A5A]">
+                  El dueño verá este número cuando confirme tu reserva. Antes de eso, hablan por el aviso de pago y el chat de EasyFut.
+                </p>
               )}
               {error && (
                 <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
@@ -612,7 +595,7 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
                 type="submit"
                 form="form-reserva"
                 disabled={
-                  conCuenta !== true || !nombreValido || !celularValido || editandoCelular || !whatsappOk || faltaMedio || enviando
+                  conCuenta !== true || !nombreValido || !celularValido || editandoCelular || faltaMedio || enviando
                 }
                 className="boton-verde shrink-0 rounded-2xl px-6 py-3 font-bold text-white transition-opacity disabled:opacity-40 shadow-md"
               >
