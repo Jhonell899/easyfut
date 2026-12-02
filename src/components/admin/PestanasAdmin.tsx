@@ -10,6 +10,8 @@ import AdminResenas from "@/components/admin/AdminResenas";
 import AdminAccesos from "@/components/admin/AdminAccesos";
 import AdminRecargas from "@/components/admin/AdminRecargas";
 import AdminPaquetes from "@/components/admin/AdminPaquetes";
+import AdminCuadre from "@/components/admin/AdminCuadre";
+import AdminBitacora from "@/components/admin/AdminBitacora";
 import AdminChats from "@/components/admin/AdminChats";
 import AdminPagosSinConfirmar from "@/components/admin/AdminPagosSinConfirmar";
 import AdminFaltas from "@/components/admin/AdminFaltas";
@@ -18,6 +20,8 @@ import AdminReportes from "@/components/admin/AdminReportes";
 
 type Clave =
   | "recargas"
+  | "cuadre"
+  | "registro"
   | "devoluciones"
   | "pagos"
   | "canchas"
@@ -31,6 +35,8 @@ type Clave =
 
 const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string; grupo: string }[] = [
   { clave: "recargas", icono: "💰", titulo: "Recargas", detalle: "Aprueba los pagos (Yape o BCP) y mira el saldo de cada dueño", grupo: "Dinero" },
+  { clave: "cuadre", icono: "🧮", titulo: "Cuadre diario", detalle: "Compara las recargas del día con tu Yape y tu BCP", grupo: "Dinero" },
+  { clave: "registro", icono: "📜", titulo: "Registro de dinero", detalle: "Todo cambio de recargas y créditos, sin poder borrarse", grupo: "Dinero" },
   { clave: "devoluciones", icono: "↩️", titulo: "Devoluciones", detalle: "Dueños que no devolvieron a tiempo o que el jugador reclamó", grupo: "Dinero" },
   { clave: "pagos", icono: "🔁", titulo: "Cambios de pago", detalle: "Quién cambió el Yape o la cuenta de una cancha", grupo: "Dinero" },
   { clave: "canchas", icono: "⚽", titulo: "Canchas", detalle: "Publica, pausa y revisa todas las canchas", grupo: "Canchas y personas" },
@@ -176,6 +182,10 @@ export default function PestanasAdmin() {
           <AdminRentadores />
         ) : actual.clave === "clientes" ? (
           <AdminClientes />
+        ) : actual.clave === "cuadre" ? (
+          <AdminCuadre />
+        ) : actual.clave === "registro" ? (
+          <AdminBitacora />
         ) : actual.clave === "devoluciones" ? (
           <AdminDevoluciones />
         ) : actual.clave === "reportes" ? (

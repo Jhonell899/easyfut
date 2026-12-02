@@ -49,7 +49,11 @@ export default function SaldoDueno() {
     <div className="flex animate-aparecer flex-col gap-5">
       <ResumenSaldo saldo={datos.saldo} />
       <PromoActiva saldo={datos.saldo} />
-      <FormularioRecarga saldo={datos.saldo} alAvisar={recargar} />
+      <FormularioRecarga
+        saldo={datos.saldo}
+        alAvisar={recargar}
+        hayPendiente={datos.recargas.some((r) => r.estado === "pendiente" || r.verificacion === "por_verificar")}
+      />
       <ListaRecargas recargas={datos.recargas} />
       <ListaMovimientos movimientos={datos.movimientos} />
     </div>

@@ -21,11 +21,22 @@ const ERRORES: Record<string, string> = {
   operacion_repetida: "Ese número de operación ya se usó en otra recarga.",
   demasiadas_pendientes: "Tienes 3 recargas esperando revisión. Espera a que las aprobemos.",
   paquete_no_disponible: "Ese paquete ya no está disponible. Elige otro.",
+  recarga_pendiente: "Ya tienes una recarga en revisión. Podrás recargar de nuevo cuando la confirmemos.",
+  requiere_verificacion: "Por seguridad, vuelve a ingresar con el enlace de tu correo para recargar.",
   sin_permiso: "Solo los dueños pueden recargar.",
 };
 
 /** Paso a paso para recargar: paquete → medio → datos para pagar → número de operación. */
-export function FormularioRecarga({ saldo, alAvisar }: { saldo: Saldo; alAvisar: () => void }) {
+export function FormularioRecarga({
+  saldo,
+  alAvisar,
+  hayPendiente = false,
+}: {
+  saldo: Saldo;
+  alAvisar: () => void;
+  /** Ya tiene una recarga por aprobar o por verificar: solo se permite una (033) */
+  hayPendiente?: boolean;
+}) {
   const [paquetes, setPaquetes] = useState<Paquete[]>(MONTOS);
   const [conPaquetes, setConPaquetes] = useState(false);
   const [elegido, setElegido] = useState<string>(MONTOS[1].id);
@@ -65,6 +76,17 @@ export function FormularioRecarga({ saldo, alAvisar }: { saldo: Saldo; alAvisar:
   const montoValido = Number.isFinite(montoFinal) && montoFinal >= MINIMO && montoFinal <= MAXIMO;
   const operacionLimpia = operacion.replace(/[\s-]/g, "").toUpperCase();
   const operacionValida = /^[0-9A-Z]{4,20}$/.test(operacionLimpia);
+
+  if (hayPendiente) {
+    return (
+      <Tarjeta titulo="Recargar créditos">
+        <Aviso>
+          Tienes una recarga en revisión. Por seguridad solo se permite una a la vez: podrás recargar de nuevo apenas la
+          confirmemos (normalmente en unas horas).
+        </Aviso>
+      </Tarjeta>
+    );
+  }
 
   if (!saldo.yape_numero && !saldo.bcp_cuenta) {
     return (

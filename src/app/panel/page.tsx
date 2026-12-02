@@ -14,6 +14,7 @@ import ChatsRecientes from "@/components/ChatsRecientes";
 import DevolucionesDueno from "@/components/panel/DevolucionesDueno";
 import CierresCanchas from "@/components/panel/CierresCanchas";
 import MisReportes from "@/components/MisReportes";
+import ActivarAvisos from "@/components/panel/ActivarAvisos";
 
 export const metadata = { title: "Mi panel" };
 export const dynamic = "force-dynamic";
@@ -223,6 +224,7 @@ export default async function Panel() {
           </Aparece>
         )}
 
+        {tieneCanchas && <ActivarAvisos />}
         {tieneCanchas && <DevolucionesDueno duenoId={user.id} />}
         {tieneCanchas && <PendientesEnVivo duenoId={user.id} />}
         {tieneCanchas && <MisReportes />}

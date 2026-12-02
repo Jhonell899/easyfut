@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import { avisarAlDueno } from "@/lib/avisosPush";
 import { guardarCodigo } from "@/lib/misReservas";
 import type { IdMedio } from "@/lib/rentador";
 import {
@@ -301,7 +302,11 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
     if (medio) await supabase.rpc("elegir_medio_pago", { p_codigo: codigo, p_medio: medio });
     // Efectivo: no hay nada que pagar ahora, así que reservar ya avisa al dueño. La reserva
     // no vence a los 10 minutos y le llega al instante en "Por confirmar".
-    if (medio === "efectivo") await supabase.rpc("avisar_pago", { p_codigo: codigo });
+    if (medio === "efectivo") {
+      const { error: errorAviso } = await supabase.rpc("avisar_pago", { p_codigo: codigo });
+      // Aviso push al celular del dueño (migración 033)
+      if (!errorAviso) avisarAlDueno(codigo);
+    }
     // La página de la reserva abre directo con la forma de pago elegida
     router.push(`/r/${codigo}${medio ? `?medio=${medio}` : ""}`);
   }

@@ -379,7 +379,9 @@ function DetalleReserva({
 
   async function actualizar(estado: "confirmada" | "cancelada") {
     if (estado === "cancelada" && !confirm(r.pago_avisado_en && r.estado === "pendiente"
-      ? `¿No te llegó el pago de ${r.nombre_cliente}? La reserva se cancelará y contará como pago falso.`
+      ? r.medio_pago === "efectivo"
+        ? `¿Rechazar la reserva en efectivo de ${r.nombre_cliente}? El horario quedará libre.`
+        : `¿No te llegó el pago de ${r.nombre_cliente}? La reserva se cancelará y contará como pago falso.`
       : `¿Cancelar la reserva de ${r.nombre_cliente}? El horario quedará libre.`)) return;
     const supabase = supabaseNavegador();
     if (!supabase) return;
@@ -465,7 +467,7 @@ function DetalleReserva({
           {r.estado === "pendiente" && (
             <>
               <button type="button" disabled={ocupado} onClick={() => actualizar("cancelada")} className="flex-1 rounded-xl border border-[#E3E3E3] py-3 font-bold disabled:opacity-50">
-                {r.pago_avisado_en ? "No me llegó" : "Cancelar"}
+                {r.pago_avisado_en ? (r.medio_pago === "efectivo" ? "Rechazar" : "No me llegó") : "Cancelar"}
               </button>
               <button type="button" disabled={ocupado} onClick={() => actualizar("confirmada")} className="flex-[2] rounded-xl bg-[#6D28D9] py-3 font-bold text-white disabled:opacity-50">
                 Confirmar pago

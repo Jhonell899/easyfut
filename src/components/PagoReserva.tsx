@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import { avisarAlDueno } from "@/lib/avisosPush";
 import { pagosDe } from "@/lib/rentador";
 import { soles } from "@/lib/horario";
 
@@ -138,6 +139,8 @@ export default function PagoReserva(p: Props) {
               : "No pudimos registrar tu aviso. Inténtalo de nuevo."
       );
     }
+    // Aviso push al celular del dueño (migración 033)
+    avisarAlDueno(p.codigo);
     router.refresh();
   }
 

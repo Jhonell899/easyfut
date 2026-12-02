@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import webpush from "web-push";
+
+// Aviso push al dueño cuando un jugador avisa un pago o reserva en efectivo (migración 033).
+// Lo llama el navegador del jugador justo después. La base decide a quién avisar y lo hace
+// UNA sola vez por reserva y solo dentro de los 10 minutos del aviso, así que llamarla de
+// más no sirve para mandar avisos falsos.
+
+type Destino = { push_endpoint: string; push_p256dh: string; push_auth: string; titulo: string; cuerpo: string };
+
+export async function POST(req: Request) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const publica = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const privada = process.env.VAPID_PRIVATE_KEY;
+  const clave = process.env.PUSH_CLAVE;
+  // Sin configurar: no hay avisos, pero tampoco es un error para el jugador
+  if (!url || !anon || !publica || !privada || !clave) return NextResponse.json({ enviados: 0, configurado: false });
+
+  let codigo = "";
+  try {
+    codigo = String(((await req.json()) as { codigo?: unknown }).codigo ?? "")
+      .trim()
+      .toUpperCase();
+  } catch {}
+  if (!/^[A-Z0-9]{4,12}$/.test(codigo)) return NextResponse.json({ error: "codigo_invalido" }, { status: 400 });
+
+  const supabase = createClient(url, anon, { auth: { persistSession: false } });
+  const { data, error } = await supabase.rpc("push_aviso_reserva", { p_clave: clave, p_codigo: codigo });
+  if (error) return NextResponse.json({ enviados: 0 }, { status: 200 });
+
+  webpush.setVapidDetails(process.env.VAPID_CONTACTO || "mailto:easyfutinquiries@gmail.com", publica, privada);
+  let enviados = 0;
+  await Promise.all(
+    ((data ?? []) as Destino[]).map(async (d) => {
+      try {
+        await webpush.sendNotification(
+          { endpoint: d.push_endpoint, keys: { p256dh: d.push_p256dh, auth: d.push_auth } },
+          JSON.stringify({ titulo: d.titulo, cuerpo: d.cuerpo, url: "/panel", tag: `reserva-${codigo}` }),
+          { TTL: 600, urgency: "high" }
+        );
+        enviados++;
+      } catch (e) {
+        // El dispositivo ya no existe (desinstaló o quitó el permiso): se borra
+        const estado = (e as { statusCode?: number }).statusCode;
+        if (estado === 404 || estado === 410) await supabase.rpc("push_quitar", { p_clave: clave, p_endpoint: d.push_endpoint });
+      }
+    })
+  );
+  return NextResponse.json({ enviados });
+}

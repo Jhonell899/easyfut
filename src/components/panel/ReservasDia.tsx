@@ -341,7 +341,7 @@ export default function ReservasDia({
                   {r.estado === "pendiente" && !vencida && (
                     <>
                       <Accion onClick={() => cambiarEstado(r, "cancelada")} disabled={ocupado === r.id}>
-                        {avisoPago ? "No me llegó" : "Cancelar"}
+                        {avisoPago ? (r.medio_pago === "efectivo" ? "Rechazar" : "No me llegó") : "Cancelar"}
                       </Accion>
                       <Accion principal onClick={() => cambiarEstado(r, "confirmada")} disabled={ocupado === r.id}>
                         {r.medio_pago === "efectivo" ? "Confirmar reserva" : "Confirmar pago"}

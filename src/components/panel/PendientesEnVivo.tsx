@@ -110,7 +110,14 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
   }, [cargar, duenoId]);
 
   async function responder(r: Pendiente, estado: "confirmada" | "cancelada") {
-    if (estado === "cancelada" && !confirm(`¿No te llegó el pago de ${r.nombre_cliente}? La reserva se cancelará y el horario quedará libre.`))
+    if (
+      estado === "cancelada" &&
+      !confirm(
+        r.medio_pago === "efectivo"
+          ? `¿Rechazar la reserva en efectivo de ${r.nombre_cliente}? El horario quedará libre.`
+          : `¿No te llegó el pago de ${r.nombre_cliente}? La reserva se cancelará y el horario quedará libre.`
+      )
+    )
       return;
     const supabase = supabaseNavegador();
     if (!supabase) return;
