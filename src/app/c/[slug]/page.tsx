@@ -147,7 +147,7 @@ export default async function DetalleCancha({
   const medios = mediosDisponibles(pagosDe(cancha.medios_pago));
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-24 lg:pb-16">
+    <div className="min-h-screen bg-[#F8FAFC] pb-40">
       {/* Barra de navegación superior responsive */}
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8 py-3.5">
@@ -332,7 +332,10 @@ export default async function DetalleCancha({
           </div>
 
           {/* Columna Derecha: Tarjeta de Reserva Flotante / Sticky en Desktop */}
-          <div className="lg:col-span-5 xl:col-span-5 lg:sticky lg:top-20">
+          {/* Fija al costado en computadora, pero con su propio desplazamiento: si la tarjeta es
+              más alta que la pantalla, se puede bajar hasta el final (y queda espacio libre
+              debajo para que la barra fija de "Reservar" no tape los últimos campos). */}
+          <div className="lg:col-span-5 xl:col-span-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:pb-40 lg:-mx-2">
             <div className="rounded-3xl bg-white p-5 sm:p-7 sombra-fuerte border border-slate-100 flex flex-col gap-5">
               <div className="border-b border-slate-100 pb-4">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Tarifa por turno</span>
