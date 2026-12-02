@@ -31,6 +31,7 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
   const [ahora, setAhora] = useState(0);
   // La consulta falló: se avisa en vez de esconder la sección (podría haber una devolución pendiente)
   const [falloCarga, setFalloCarga] = useState(false);
+  const [falloCelulares, setFalloCelulares] = useState(false);
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
@@ -46,7 +47,8 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
     const lista = (data ?? []) as unknown as Devolucion[];
     const ids = lista.map((d) => d.reservas?.id).filter((x): x is string => !!x);
     if (ids.length) {
-      const { data: contactos } = await supabase.rpc("contactos_de_reservas", { p_ids: ids });
+      const { data: contactos, error: errorContactos } = await supabase.rpc("contactos_de_reservas", { p_ids: ids });
+      setFalloCelulares(!!errorContactos);
       const cel = new Map(((contactos ?? []) as { reserva_id: string; celular: string | null }[]).map((c) => [c.reserva_id, c.celular]));
       for (const d of lista) d.celular = d.reservas ? (cel.get(d.reservas.id) ?? null) : null;
     }
@@ -86,6 +88,17 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
   return (
     <section className="flex flex-col gap-2 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4">
       <h2 className="font-bold text-amber-950">Devoluciones pendientes</h2>
+      {falloCarga && (
+        <p className="text-xs font-bold text-red-700" role="alert">
+          No pudimos actualizar esta lista; puede estar desactualizada.{" "}
+          <button type="button" onClick={cargar} className="underline">
+            Reintentar
+          </button>
+        </p>
+      )}
+      {falloCelulares && (
+        <p className="text-xs text-red-700">No pudimos cargar los celulares de los jugadores. Recarga la página.</p>
+      )}
       <p className="text-xs text-amber-900">
         Cancelaste estas reservas: devuelve el dinero por el mismo medio con que te pagaron y márcalo aquí. Si pasan 48
         horas sin marcarlo, EasyFut recibe una alerta.

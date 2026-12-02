@@ -14,6 +14,8 @@ type Detalle = {
   en_disputa?: boolean;
   /** El crédito del dueño se devuelve recién si confirmas la falta */
   devolucion_pendiente?: boolean;
+  /** Ya la revisaste: no se puede volver a decidir (036) */
+  resuelta?: boolean;
 };
 type Jugador = {
   usuario_id: string;
@@ -29,7 +31,10 @@ type Jugador = {
 
 function traducir(msg: string) {
   if (/sin_permiso/.test(msg)) return "Tu cuenta no es administradora (o falta verificar este dispositivo).";
-  if (/admin_faltas|admin_suspender|admin_resolver|does not exist|schema cache/i.test(msg))
+  if (/ya_resuelta/.test(msg)) return "Esa falta ya fue resuelta.";
+  if (/admin_resolver_falta/.test(msg) && /does not exist|schema cache/i.test(msg))
+    return "Falta ejecutar la migración 035 en Supabase.";
+  if (/admin_faltas|admin_suspender/.test(msg) && /does not exist|schema cache/i.test(msg))
     return "Falta ejecutar la migración 029 en Supabase.";
   return "No se pudo completar. Inténtalo de nuevo.";
 }
@@ -47,7 +52,9 @@ export default function AdminFaltas() {
     const supabase = supabaseNavegador();
     if (!supabase) return;
     const { data, error } = await supabase.rpc("admin_faltas");
-    setError(error ? traducir(error.message) : null);
+    // Si falla, se avisa y se conserva lo que ya se veía (no "sin faltas")
+    if (error) return setError(traducir(error.message));
+    setError(null);
     setLista((data ?? []) as Jugador[]);
   }, []);
 
@@ -142,7 +149,8 @@ export default function AdminFaltas() {
                     )}
                   </span>
                   <span className="flex gap-3">
-                    {d.en_disputa && (
+                    {d.resuelta && <span className="text-[#8A968F]">Revisada: vale</span>}
+                    {!d.resuelta && d.en_disputa && (
                       <button
                         type="button"
                         onClick={() => resolver(j, d, true)}
@@ -152,14 +160,16 @@ export default function AdminFaltas() {
                         La falta vale
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => resolver(j, d, false)}
-                      disabled={ocupado === j.usuario_id}
-                      className="font-bold text-[#0F7A55] disabled:opacity-50"
-                    >
-                      {d.en_disputa ? "Sí fue: anular" : "Anular"}
-                    </button>
+                    {!d.resuelta && (
+                      <button
+                        type="button"
+                        onClick={() => resolver(j, d, false)}
+                        disabled={ocupado === j.usuario_id}
+                        className="font-bold text-[#0F7A55] disabled:opacity-50"
+                      >
+                        {d.en_disputa ? "Sí fue: anular" : "Anular"}
+                      </button>
+                    )}
                   </span>
                 </li>
               ))}

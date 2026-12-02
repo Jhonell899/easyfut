@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 
 /**
@@ -26,12 +26,16 @@ export type Historial = {
 export function useHistorial(claves: (string | null | undefined)[]) {
   const [mapa, setMapa] = useState<Record<string, Historial>>({});
   const clave = [...new Set(claves.filter((x): x is string => !!x))].sort().join(",");
+  // Última clave pedida: una respuesta vieja que llega tarde se ignora
+  const pedida = useRef(clave);
 
   const recargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase || !clave) return setMapa({});
+    pedida.current = clave;
     const ids = [...new Set(clave.split(",").map((c) => c.split(":")[0]))];
     const { data, error } = await supabase.rpc("contactos_de_reservas", { p_ids: ids });
+    if (pedida.current !== clave) return;
     // Si falla, se conserva lo que ya se veía
     if (error) return;
     const nuevo: Record<string, Historial> = {};

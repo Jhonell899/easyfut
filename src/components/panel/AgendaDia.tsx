@@ -391,17 +391,19 @@ function DetalleReserva({
     const supabase = supabaseNavegador();
     if (!supabase) return;
     setOcupado(true);
-    const { error } = await supabase.from("reservas").update({ estado, expira_en: null }).eq("id", r.id);
+    const { data, error } = await supabase.from("reservas").update({ estado, expira_en: null }).eq("id", r.id).select("id");
     setOcupado(false);
     if (error) return setError(/reserva_vencida/.test(error.message) ? "Esa reserva ya venció." : "No se pudo actualizar.");
+    if (!data?.length) return setError("No se aplicó el cambio: tu sesión puede haber vencido o la reserva cambió. Recarga la página.");
     onCambio();
   }
 
   async function quitarBloqueo() {
     setOcupado(true);
-    const { error } = await supabaseNavegador()!.from("reservas").delete().eq("id", r.id);
+    const { data, error } = await supabaseNavegador()!.from("reservas").delete().eq("id", r.id).select("id");
     setOcupado(false);
     if (error) return setError("No se pudo quitar el bloqueo.");
+    if (!data?.length) return setError("No se aplicó el cambio: tu sesión puede haber vencido o la reserva cambió. Recarga la página.");
     onCambio();
   }
 

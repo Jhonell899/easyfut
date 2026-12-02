@@ -26,9 +26,9 @@ export default function WhatsappCliente({
     if (!supabase) return;
     setOcupado(true);
     setError(false);
-    const { error } = await supabase.from("reservas").update({ whatsapp_cliente: v }).eq("id", reservaId);
+    const { data, error } = await supabase.from("reservas").update({ whatsapp_cliente: v }).eq("id", reservaId).select("id");
     setOcupado(false);
-    if (error) return setError(true);
+    if (error || !data?.length) return setError(true);
     setActual(v);
     onCambio?.(v);
   }

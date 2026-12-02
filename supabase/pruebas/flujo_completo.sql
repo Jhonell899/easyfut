@@ -12,7 +12,7 @@
 --   "RESULTADO: 50 de 50 pruebas bien"  → todo funciona
 --   "RESULTADO: 48 de 50 …" y la lista ✗ → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 035. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 036. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -59,7 +59,7 @@ declare
   v_dia1 date := (now() at time zone 'America/Lima')::date + 1;
   v_dia2 date := (now() at time zone 'America/Lima')::date + 2;
   v_cod1 text; v_cod2 text; v_cod3 text; v_cod4 text;
-  v_id1 uuid; v_id3 uuid; v_id4 uuid;
+  v_id1 uuid; v_id3 uuid; v_id4 uuid; v_id5 uuid; v_cod5 text; v_man uuid;
   v_txt text; v_num numeric; v_n int; v_bool boolean; v_json jsonb; v_uuid uuid;
   v_saldo0 numeric; v_saldo1 numeric;
   v_paq uuid; v_rec1 uuid; v_rec2 uuid; v_cierre uuid; v_caso uuid; v_dev uuid;
@@ -276,6 +276,21 @@ begin
   perform public._t_ok('2.9 Ya no existe la función que dejaba adivinar celulares',
                        not exists (select 1 from pg_proc where proname = 'historial_clientes'));
 
+  begin
+    perform public._t_como(v_d);
+    insert into reservas (cancha_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado)
+    values (v_c, (v_dia1 + time '20:00') at time zone 'America/Lima', (v_dia1 + time '21:00') at time zone 'America/Lima',
+            'Cliente presencial', '-', 50, 'confirmada')
+    returning id into v_man;
+    perform public._t_ok('2.10 El dueño sí puede anotar una reserva presencial',
+                         exists (select 1 from reservas where id = v_man and creada_por_dueno));
+    delete from reservas where id = v_man;
+    get diagnostics v_n = row_count;
+    perform public._t_ok('2.11 Y puede borrar la que anotó él', v_n = 1);
+  exception when others then perform public._t_ok('2.10 Reserva presencial del dueño', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
   ---------------------------------------------------------------------------
   -- 3. Cancelación del dueño, devolución, reclamo y reportes aislados
   ---------------------------------------------------------------------------
@@ -345,6 +360,16 @@ begin
 
   begin
     perform public._t_como(v_d);
+    update reservas set expira_en = now() - interval '1 hour' where codigo = v_cod2;
+    perform public._t_ok('4.2b El dueño no puede forzar el vencimiento de una reserva de jugador', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('4.2b El dueño no puede forzar el vencimiento de una reserva de jugador',
+                         sqlerrm like '%cambio_no_permitido%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
     select clave into v_txt from claves_efectivo limit 1;
     perform public._t_ok('4.3 El dueño no puede leer el código', false, 'lo leyó');
   exception when others then perform public._t_ok('4.3 El dueño no puede leer el código', true);
@@ -369,10 +394,18 @@ begin
   ---------------------------------------------------------------------------
   -- 5. No se presentó: falta, devolución del S/ 1 y suspensión
   ---------------------------------------------------------------------------
+  -- Se crea "como el jugador" (sin cambiar de rol) para que el disparador del chat no
+  -- borre al jugador, y se confirma "como el dueño" (así se cobra el crédito)
+  perform set_config('request.jwt.claim.sub', v_j::text, true);
   insert into reservas (cancha_id, cliente_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado, medio_pago)
   values (v_c, v_j, now() - interval '3 hours', now() - interval '2 hours', 'Jugador Uno', '922222222', 50, 'pendiente', 'efectivo')
   returning id, codigo into v_id3, v_cod3;
+  perform set_config('request.jwt.claim.sub', v_d::text, true);
   update reservas set estado = 'confirmada' where id = v_id3;   -- se cobra 1 crédito
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform public._t_ok('5.0 La reserva de prueba es del jugador y se cobró',
+                       exists (select 1 from reservas where id = v_id3 and cliente_id = v_j)
+                       and exists (select 1 from movimientos_saldo where reserva_id = v_id3 and tipo = 'reserva'));
   v_saldo0 := saldo_de(v_d);
 
   begin
@@ -437,8 +470,56 @@ begin
   end;
   perform public._t_sistema();
   perform public._t_ok('5.12 Si sí fue: se anula la falta y se le vuelve a cobrar el crédito al dueño',
-                       not exists (select 1 from faltas where reserva_id = v_id3) and saldo_de(v_d) = v_saldo0 - 1,
+                       exists (select 1 from faltas where reserva_id = v_id3 and anulada_en is not null)
+                       and saldo_de(v_d) = v_saldo0 - 1,
                        v_saldo0 || ' → ' || saldo_de(v_d));
+
+  begin
+    perform public._t_como(v_d);
+    perform marcar_no_asistio(v_cod3);
+    perform public._t_ok('5.13 El dueño no puede volver a marcar una reserva ya revisada', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('5.13 El dueño no puede volver a marcar una reserva ya revisada', sqlerrm like '%ya_revisada%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_j);
+    perform disputar_falta(v_cod3, 'otra vez');
+    perform public._t_ok('5.14 El jugador no puede volver a disputar una falta ya revisada', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('5.14 El jugador no puede volver a disputar una falta ya revisada', sqlerrm like '%no_aplica%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Código bloqueado: la falta nace en disputa y el crédito espera al admin
+  perform set_config('request.jwt.claim.sub', v_j::text, true);
+  insert into reservas (cancha_id, cliente_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado, medio_pago)
+  values (v_c, v_j, now() - interval '6 hours', now() - interval '5 hours', 'Jugador Uno', '922222222', 50, 'pendiente', 'efectivo')
+  returning id, codigo into v_id5, v_cod5;
+  perform set_config('request.jwt.claim.sub', v_d::text, true);
+  update reservas set estado = 'confirmada' where id = v_id5;
+  perform set_config('request.jwt.claim.sub', '', true);
+  insert into claves_efectivo (reserva_id, clave, intentos) values (v_id5, '123456', 5);
+  v_saldo0 := saldo_de(v_d);
+  begin
+    perform public._t_como(v_d);
+    perform marcar_no_asistio(v_cod5);
+  exception when others then perform public._t_ok('5.15 No se presentó con código bloqueado', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('5.15 Con el código bloqueado, la falta nace en disputa y el crédito no se devuelve aún',
+                       exists (select 1 from faltas where reserva_id = v_id5 and en_disputa and devolucion_pendiente)
+                       and saldo_de(v_d) = v_saldo0, v_saldo0 || ' → ' || saldo_de(v_d));
+  select id into v_uuid from faltas where reserva_id = v_id5;
+  begin
+    perform public._t_como(v_a);
+    perform admin_resolver_falta(v_uuid, true);
+  exception when others then perform public._t_ok('5.16 El admin confirma la falta', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('5.16 Si el admin confirma la falta, recién se le devuelve el crédito al dueño',
+                       saldo_de(v_d) = v_saldo0 + 1, v_saldo0 || ' → ' || saldo_de(v_d));
 
   ---------------------------------------------------------------------------
   -- 6. Cierres de cancha

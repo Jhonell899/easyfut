@@ -157,7 +157,8 @@ export default function ReservasDia({
     const supabase = supabaseNavegador();
     if (!supabase) return;
     setOcupado(r.id);
-    const { error } = await supabase.from("reservas").update({ estado, expira_en: null }).eq("id", r.id);
+    // .select("id"): si la base no dejó cambiar nada, no hay error pero tampoco filas
+    const { data, error } = await supabase.from("reservas").update({ estado, expira_en: null }).eq("id", r.id).select("id");
     setOcupado(null);
     if (error)
       return setError(
@@ -165,6 +166,7 @@ export default function ReservasDia({
           ? "Esa reserva venció: el cliente no avisó el pago a tiempo."
           : "No se pudo actualizar la reserva."
       );
+    if (!data?.length) return setError("No se aplicó el cambio: tu sesión puede haber vencido o la reserva cambió. Recarga la página.");
     setRecarga((n) => n + 1);
   }
 
@@ -187,6 +189,8 @@ export default function ReservasDia({
       return setError(
         /no_aplica/.test(error.message)
           ? "Solo se puede marcar cuando el partido ya empezó."
+          : /ya_revisada/.test(error.message)
+            ? "EasyFut ya revisó esta reserva: no se puede volver a marcar."
           : /ya_pagada/.test(error.message)
             ? "Esta reserva ya está pagada: el jugador sí vino."
           : /marcar_no_asistio|does not exist|schema cache/i.test(error.message)
@@ -200,9 +204,10 @@ export default function ReservasDia({
     const supabase = supabaseNavegador();
     if (!supabase) return;
     setOcupado(r.id);
-    const { error } = await supabase.from("reservas").delete().eq("id", r.id);
+    const { data, error } = await supabase.from("reservas").delete().eq("id", r.id).select("id");
     setOcupado(null);
     if (error) return setError("No se pudo quitar el bloqueo.");
+    if (!data?.length) return setError("No se aplicó el cambio: tu sesión puede haber vencido o la reserva cambió. Recarga la página.");
     setRecarga((n) => n + 1);
   }
 

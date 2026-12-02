@@ -48,7 +48,7 @@ type Reserva = {
   es_parte?: boolean;
   // Migración 035: quien mira es el jugador, y si tiene una falta en esta reserva
   soy_jugador?: boolean;
-  falta_estado?: "vigente" | "en_disputa" | null;
+  falta_estado?: "vigente" | "en_disputa" | "resuelta" | "anulada" | null;
 };
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -228,7 +228,7 @@ export default async function PaginaReserva({
       )}
 
       {/* No se presentó: el jugador puede decir "Sí fui" (035) */}
-      {reserva.estado === "no_asistio" && reserva.soy_jugador && reserva.falta_estado && (
+      {(reserva.estado === "no_asistio" || reserva.falta_estado === "anulada") && reserva.soy_jugador && reserva.falta_estado && (
         <DisputaFalta codigo={reserva.codigo} estado={reserva.falta_estado} />
       )}
 

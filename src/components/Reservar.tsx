@@ -316,7 +316,9 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
     const params = new URLSearchParams();
     if (medio) params.set("medio", medio);
     if (fallo) params.set("aviso", "fallo");
-    router.push(`/r/${codigo}${params.size ? `?${params}` : ""}`);
+    // (toString en vez de .size: .size no existe en iPhone con iOS 16 ni en Android viejos)
+    const consulta = params.toString();
+    router.push(`/r/${codigo}${consulta ? `?${consulta}` : ""}`);
   }
 
   // Números de los pasos: el pago va primero cuando hay formas de pago

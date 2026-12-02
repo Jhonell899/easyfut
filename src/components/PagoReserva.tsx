@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { avisarAlDueno } from "@/lib/avisosPush";
@@ -65,16 +65,20 @@ export default function PagoReserva(p: Props) {
   const [medio, setMedio] = useState((medios.find((m) => m.id === p.medioInicial) ?? medios[0])?.clave ?? "");
 
   // Guarda en la reserva cómo va a pagar, para que el dueño lo vea en su panel (migración 026)
+  // Último medio que la base guardó: si un cambio falla, se vuelve a ESTE (no a uno viejo)
+  const medioGuardado = useRef(medio);
+  const [falloAviso, setFalloAviso] = useState(!!p.falloAviso);
   function elegirMedio(m: Medio) {
-    const anterior = medio;
     setMedio(m.clave);
-    // Si no se guarda, vuelve a lo anterior y se avisa (el dueño vería otro medio)
     const deshacer = () => {
-      setMedio(anterior);
+      setMedio((actual) => (actual === m.clave ? medioGuardado.current : actual));
       setError("No pudimos guardar tu forma de pago. Inténtalo de nuevo.");
     };
     supabase?.rpc("elegir_medio_pago", { p_codigo: p.codigo, p_medio: m.id }).then(({ error }) => {
-      if (error) deshacer();
+      if (error) return deshacer();
+      medioGuardado.current = m.clave;
+      setFalloAviso(false);
+      setError(null);
     }, deshacer);
   }
   const enEfectivo = medio === "Efectivo";
@@ -218,7 +222,7 @@ export default function PagoReserva(p: Props) {
   // --- Pendiente: pagar ------------------------------------------------------
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-[#E3E3E3] bg-white p-4">
-      {p.falloAviso && (
+      {falloAviso && (
         <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
           No pudimos guardar tu forma de pago o avisar al dueño. Elígela de nuevo abajo y toca el botón para avisarle.
         </p>

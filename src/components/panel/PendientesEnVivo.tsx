@@ -128,7 +128,8 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
     if (!supabase) return;
     setOcupado(r.id);
     setError(null);
-    const { error } = await supabase.from("reservas").update({ estado, expira_en: null }).eq("id", r.id);
+    // .select("id"): si la base no dejó cambiar nada, no hay error pero tampoco filas
+    const { data, error } = await supabase.from("reservas").update({ estado, expira_en: null }).eq("id", r.id).select("id");
     setOcupado(null);
     if (error)
       setError(
@@ -136,6 +137,7 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
           ? "Esa reserva venció: el cliente no avisó el pago a tiempo."
           : "No se pudo actualizar la reserva."
       );
+    else if (!data?.length) setError("No se aplicó el cambio: tu sesión puede haber vencido o la reserva cambió. Recarga la página.");
     cargar();
   }
 

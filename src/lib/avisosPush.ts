@@ -55,6 +55,7 @@ async function guardar(supabase: SupabaseClient, sub: PushSubscription) {
     p_p256dh: j.keys?.p256dh ?? "",
     p_auth: j.keys?.auth ?? "",
   });
+  if (error) console.warn("No se pudo guardar este dispositivo para los avisos:", error.message);
   return !error;
 }
 

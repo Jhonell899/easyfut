@@ -60,6 +60,7 @@ export default function CierresCanchas({ canchas }: { canchas: Cancha[] }) {
       .order("desde");
     // Si falla, se avisa y se conserva lo que ya se veía (no se finge que no hay cierres)
     if (error) return setError(traducir(error.message));
+    setError(null);
     setCierres((data ?? []) as Cierre[]);
   }, [ids]);
 

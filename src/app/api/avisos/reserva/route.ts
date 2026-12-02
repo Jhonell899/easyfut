@@ -40,7 +40,8 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error("avisos push: claves VAPID inválidas:", (e as Error).message);
     // Se deja listo para reintentar cuando se corrijan las claves
-    await supabase.rpc("push_reintentar", { p_clave: clave, p_codigo: codigo });
+    const { error: errorReintento } = await supabase.rpc("push_reintentar", { p_clave: clave, p_codigo: codigo });
+    if (errorReintento) console.error("avisos push: no se pudo dejar para reintentar:", errorReintento.message);
     return NextResponse.json({ enviados: 0 });
   }
   let enviados = 0;
@@ -68,6 +69,9 @@ export async function POST(req: Request) {
     })
   );
   // Si no llegó a ningún dispositivo por un fallo del servicio, se permite reintentar
-  if (enviados === 0 && fallidos > 0) await supabase.rpc("push_reintentar", { p_clave: clave, p_codigo: codigo });
+  if (enviados === 0 && fallidos > 0) {
+    const { error: errorReintento } = await supabase.rpc("push_reintentar", { p_clave: clave, p_codigo: codigo });
+    if (errorReintento) console.error("avisos push: no se pudo dejar para reintentar:", errorReintento.message);
+  }
   return NextResponse.json({ enviados, fallidos });
 }
