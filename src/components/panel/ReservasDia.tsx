@@ -372,6 +372,14 @@ export default function ReservasDia({
                           Cancelar
                         </Accion>
                       )}
+                      {r.cliente_id && (
+                        <a
+                          href={`/r/${r.codigo}#reporte`}
+                          className="rounded-lg border border-[#E3E3E3] px-3 py-1.5 text-xs font-bold text-[#5A5A5A]"
+                        >
+                          Reportar
+                        </a>
+                      )}
                       {enlaceAvisoConfirmada(r, canchaNombre) && (
                         <a
                           href={enlaceAvisoConfirmada(r, canchaNombre)!}

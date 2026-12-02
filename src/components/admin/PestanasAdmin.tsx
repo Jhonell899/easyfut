@@ -13,6 +13,7 @@ import AdminChats from "@/components/admin/AdminChats";
 import AdminPagosSinConfirmar from "@/components/admin/AdminPagosSinConfirmar";
 import AdminFaltas from "@/components/admin/AdminFaltas";
 import AdminDevoluciones from "@/components/admin/AdminDevoluciones";
+import AdminReportes from "@/components/admin/AdminReportes";
 
 type Clave =
   | "recargas"
@@ -22,6 +23,7 @@ type Clave =
   | "rentadores"
   | "clientes"
   | "faltas"
+  | "reportes"
   | "resenas"
   | "chats"
   | "accesos";
@@ -33,6 +35,7 @@ const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string;
   { clave: "canchas", icono: "⚽", titulo: "Canchas", detalle: "Publica, pausa y revisa todas las canchas", grupo: "Canchas y personas" },
   { clave: "rentadores", icono: "🏟️", titulo: "Dueños", detalle: "Confirma su WhatsApp para que puedan publicar", grupo: "Canchas y personas" },
   { clave: "clientes", icono: "👤", titulo: "Jugadores", detalle: "Historial de reservas y bloqueos", grupo: "Canchas y personas" },
+  { clave: "reportes", icono: "📨", titulo: "Reportes", detalle: "Casos de dueños y jugadores, cada uno en su conversación", grupo: "Confianza y seguridad" },
   { clave: "faltas", icono: "🚩", titulo: "Faltas", detalle: "Jugadores que no se presentaron y suspensión de cuentas", grupo: "Confianza y seguridad" },
   { clave: "resenas", icono: "⭐", titulo: "Reseñas", detalle: "Oculta las reseñas falsas o denunciadas", grupo: "Confianza y seguridad" },
   { clave: "chats", icono: "💬", titulo: "Chats reportados", detalle: "Revisa los chats que alguien reportó", grupo: "Confianza y seguridad" },
@@ -54,6 +57,11 @@ const AVISOS: { clave: Clave; texto: (n: number) => string; ayuda: string }[] = 
     clave: "devoluciones",
     texto: (n) => `${n} devolución${n === 1 ? "" : "es"} con problemas`,
     ayuda: "El dueño no la marcó en 48 horas o el jugador dice que no le llegó.",
+  },
+  {
+    clave: "reportes",
+    texto: (n) => `${n} reporte${n === 1 ? "" : "s"} esperando respuesta`,
+    ayuda: "Un dueño o un jugador te escribió y todavía no le respondes.",
   },
   {
     clave: "rentadores",
@@ -104,13 +112,14 @@ export default function PestanasAdmin() {
   const contar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const [rec, ren, res, can, cha, dev] = await Promise.all([
+    const [rec, ren, res, can, cha, dev, cas] = await Promise.all([
       supabase.rpc("admin_recargas"),
       supabase.rpc("admin_rentadores"),
       supabase.rpc("admin_resenas"),
       supabase.rpc("admin_canchas"),
       supabase.rpc("admin_reportes_chat"),
       supabase.rpc("admin_devoluciones"),
+      supabase.rpc("admin_casos"),
     ]);
     type Fila = Record<string, unknown>;
     const filas = (r: { data: unknown }) => (Array.isArray(r.data) ? (r.data as Fila[]) : []);
@@ -120,6 +129,7 @@ export default function PestanasAdmin() {
       resenas: filas(res).filter((r) => Number(r.reportes) > 0 && !r.oculta).length,
       chats: filas(cha).filter((r) => r.estado === "pendiente").length,
       devoluciones: filas(dev).length,
+      reportes: filas(cas).filter((c) => c.estado === "abierto" && (c.espera_dueno || c.espera_cliente)).length,
       canchas: filas(can).filter(
         (c) => !c.dueno_whatsapp || Number(c.tarifas_horarias) === 0 || !c.tiene_pagos || !c.foto
       ).length,
@@ -164,6 +174,8 @@ export default function PestanasAdmin() {
           <AdminClientes />
         ) : actual.clave === "devoluciones" ? (
           <AdminDevoluciones />
+        ) : actual.clave === "reportes" ? (
+          <AdminReportes />
         ) : actual.clave === "faltas" ? (
           <AdminFaltas />
         ) : actual.clave === "chats" ? (

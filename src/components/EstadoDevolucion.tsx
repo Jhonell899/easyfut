@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha, soles } from "@/lib/horario";
+import { EVENTO_CASO } from "@/components/CasoReporte";
 
 const cuando = (iso: string) =>
   fmtFecha(iso, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: false });
@@ -44,6 +45,8 @@ export default function EstadoDevolucion({
     setOcupado(false);
     if (error || !data) return setError("Ingresa con la cuenta de esta reserva para avisar.");
     setReclamado(true);
+    // Se abrió el caso: la sección de reporte lo muestra para seguir conversando
+    window.dispatchEvent(new Event(EVENTO_CASO));
   }
 
   return (
@@ -78,8 +81,8 @@ export default function EstadoDevolucion({
       {!!monto && (devueltaEn || vencida) && (
         reclamado ? (
           <p className="rounded-xl bg-white/70 p-2 text-xs">
-            Avisaste a EasyFut que no te llegó. Lo revisaremos con el dueño; también puedes escribir a{" "}
-            <strong>easyfutinquiries@gmail.com</strong>.
+            Avisaste a EasyFut que no te llegó. Lo revisaremos con el dueño; puedes contarnos más en{" "}
+            <a href="#reporte" className="font-bold underline">tu reporte</a>.
           </p>
         ) : (
           <button

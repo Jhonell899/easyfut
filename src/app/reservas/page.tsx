@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MisReservas from "@/components/MisReservas";
 import ChatsRecientes from "@/components/ChatsRecientes";
+import MisReportes from "@/components/MisReportes";
 
 export const metadata = { title: "Mis reservas" };
 
@@ -12,6 +13,7 @@ export default function PaginaMisReservas() {
       </Link>
       <h1 className="text-2xl font-bold text-[#1B1B1B]">Mis reservas</h1>
       <ChatsRecientes titulo="Chats con las canchas" />
+      <MisReportes />
       <MisReservas />
     </main>
   );

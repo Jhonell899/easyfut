@@ -10,6 +10,7 @@ import CalificarReserva from "@/components/CalificarReserva";
 import EnlaceChat from "@/components/EnlaceChat";
 import ClaveEfectivo from "@/components/ClaveEfectivo";
 import EstadoDevolucion from "@/components/EstadoDevolucion";
+import CasoReporte from "@/components/CasoReporte";
 
 // El estado de una reserva cambia (pago, expiración): siempre datos frescos
 export const dynamic = "force-dynamic";
@@ -213,6 +214,9 @@ export default async function PaginaReserva({
           enEfectivo={enEfectivo}
         />
       )}
+
+      {/* Reportar a EasyFut (jugador o dueño, cada uno con su conversación aparte) */}
+      {reserva.estado !== "expirada" && <CasoReporte codigo={reserva.codigo} />}
 
       <AccionesReserva
         codigo={reserva.codigo}

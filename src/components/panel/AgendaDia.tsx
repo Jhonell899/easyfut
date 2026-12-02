@@ -443,6 +443,11 @@ function DetalleReserva({
             {r.estado === "confirmada" && r.medio_pago === "efectivo" && r.cliente_id && !r.pagado_en && (
               <CobrarEfectivo codigo={r.codigo} onPagada={onCambio} />
             )}
+            {r.cliente_id && (r.estado === "confirmada" || r.estado === "no_asistio" || r.estado === "cancelada") && (
+              <a href={`/r/${r.codigo}#reporte`} className="self-start text-xs font-bold text-[#6D28D9] underline-offset-2 hover:underline">
+                Reportar a EasyFut
+              </a>
+            )}
             <InsigniaHistorial h={h} />
           </div>
         )}

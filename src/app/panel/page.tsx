@@ -12,6 +12,7 @@ import IngresosDueno from "@/components/panel/IngresosDueno";
 import ChatsRecientes from "@/components/ChatsRecientes";
 import DevolucionesDueno from "@/components/panel/DevolucionesDueno";
 import CierresCanchas from "@/components/panel/CierresCanchas";
+import MisReportes from "@/components/MisReportes";
 
 export const metadata = { title: "Mi panel" };
 export const dynamic = "force-dynamic";
@@ -223,6 +224,7 @@ export default async function Panel() {
 
         {tieneCanchas && <DevolucionesDueno duenoId={user.id} />}
         {tieneCanchas && <PendientesEnVivo duenoId={user.id} />}
+        {tieneCanchas && <MisReportes />}
         {tieneCanchas && <ChatsRecientes titulo="Chats con tus clientes" />}
         {tieneCanchas && <IngresosDueno duenoId={user.id} />}
         {tieneCanchas && <BloqueadosDueno duenoId={user.id} />}

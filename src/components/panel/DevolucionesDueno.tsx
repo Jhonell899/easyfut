@@ -95,7 +95,12 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
                 </span>
               </div>
               {d.reclamada_en && (
-                <p className="text-xs font-bold text-red-700">El jugador avisó a EasyFut que no le llegó.</p>
+                <p className="text-xs font-bold text-red-700">
+                  El jugador avisó a EasyFut que no le llegó.{" "}
+                  <a href={`/r/${r?.codigo}#reporte`} className="underline">
+                    Responder a EasyFut
+                  </a>
+                </p>
               )}
               {abierta === d.id ? (
                 <div className="flex flex-wrap items-center gap-2">
