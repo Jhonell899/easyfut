@@ -9,6 +9,7 @@ import PedirCancelacion from "@/components/PedirCancelacion";
 import CalificarReserva from "@/components/CalificarReserva";
 import EnlaceChat from "@/components/EnlaceChat";
 import ClaveEfectivo from "@/components/ClaveEfectivo";
+import EstadoDevolucion from "@/components/EstadoDevolucion";
 
 // El estado de una reserva cambia (pago, expiración): siempre datos frescos
 export const dynamic = "force-dynamic";
@@ -34,6 +35,13 @@ type Reserva = {
   politica_cancelacion?: string | null; // migración 016
   medio_pago?: string | null; // migración 026: cómo dijo que va a pagar
   pagado_en?: string | null; // migración 029: el dueño recibió el efectivo con el código
+  // Migración 030: cancelación del dueño y devolución
+  cancelada_por?: "cancha" | "jugador" | null;
+  motivo_cancelacion?: string | null;
+  devolucion_monto?: number | null;
+  devolucion_vence_en?: string | null;
+  devuelta_en?: string | null;
+  devolucion_reclamada_en?: string | null;
 };
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -175,11 +183,23 @@ export default async function PaginaReserva({
         </p>
       )}
 
-      {reserva.estado === "cancelada" && (
-        <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
-          Esta reserva fue cancelada y el horario quedó libre.
-        </p>
-      )}
+      {reserva.estado === "cancelada" &&
+        (reserva.cancelada_por ? (
+          <EstadoDevolucion
+            codigo={reserva.codigo}
+            canceladaPor={reserva.cancelada_por}
+            motivo={reserva.motivo_cancelacion ?? null}
+            monto={reserva.devolucion_monto == null ? null : Number(reserva.devolucion_monto)}
+            venceEn={reserva.devolucion_vence_en ?? null}
+            devueltaEn={reserva.devuelta_en ?? null}
+            reclamadaEn={reserva.devolucion_reclamada_en ?? null}
+            enEfectivo={enEfectivo}
+          />
+        ) : (
+          <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
+            Esta reserva fue cancelada y el horario quedó libre.
+          </p>
+        ))}
 
       {(reserva.estado === "confirmada" || (reserva.estado === "pendiente" && !!reserva.pago_avisado_en)) && (
         <PedirCancelacion

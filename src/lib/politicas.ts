@@ -48,8 +48,8 @@ export const POLITICA_POR_DEFECTO: Politica = "moderada";
 export const REGLAS_COMUNES = [
   "Si el dueño cancela o la cancha no se puede usar (cierre, lluvia que impide jugar, falta de luz), recibes la devolución completa o eliges otro horario.",
   "Puedes cambiar de horario una vez sin costo si avisas antes del límite de devolución completa, según disponibilidad.",
-  "Si no llegas al partido sin avisar, no hay devolución.",
-  "La devolución la hace el dueño por el mismo medio con que pagaste (Yape, Plin o transferencia), en un máximo de 48 horas.",
+  "Si no llegas al partido sin avisar, no hay devolución. Si ibas a pagar en efectivo, tu cuenta recibe una falta.",
+  "La devolución la hace el dueño por el mismo medio con que pagaste (Yape, Plin o transferencia), en un máximo de 48 horas. Si no te llega, avísanos desde tu reserva.",
 ];
 
 export function politicaDe(v: unknown): Politica {

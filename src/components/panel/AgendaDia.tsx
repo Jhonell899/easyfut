@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import CobrarEfectivo from "@/components/panel/CobrarEfectivo";
+import CancelarConfirmada from "@/components/panel/CancelarConfirmada";
 import WhatsappCliente from "@/components/panel/WhatsappCliente";
 import { aMinutos, diaSemana, fmtFecha, fmtMinutos, hoyLima, inicioDia, instante, soles, sumarDias } from "@/lib/horario";
 import { NuevaReserva, type Nuevo } from "@/components/panel/ReservasDia";
@@ -468,9 +469,13 @@ function DetalleReserva({
           )}
           {r.estado === "confirmada" && (
             <>
-              <button type="button" disabled={ocupado} onClick={() => actualizar("cancelada")} className="flex-1 rounded-xl border border-[#E3E3E3] py-3 font-bold disabled:opacity-50">
-                Cancelar reserva
-              </button>
+              {r.cliente_id ? (
+                <CancelarConfirmada codigo={r.codigo} nombre={r.nombre_cliente} onHecho={onCambio} grande />
+              ) : (
+                <button type="button" disabled={ocupado} onClick={() => actualizar("cancelada")} className="flex-1 rounded-xl border border-[#E3E3E3] py-3 font-bold disabled:opacity-50">
+                  Cancelar reserva
+                </button>
+              )}
               {enlaceAvisoConfirmada(r, cancha) && (
                 <a
                   href={enlaceAvisoConfirmada(r, cancha)!}

@@ -4,14 +4,14 @@ import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { DEPORTES, ordenarModalidades } from "@/components/TarjetaCancha";
 import AvisoConfig from "@/components/AvisoConfig";
-import Reservar from "@/components/Reservar";
+import Reservar, { type CierreReserva } from "@/components/Reservar";
 import Ubicacion from "@/components/Ubicacion";
 import ContactoDueno from "@/components/ContactoDueno";
 import PoliticaCancha from "@/components/PoliticaCancha";
 import ResenasCancha, { type ResenaPublica } from "@/components/ResenasCancha";
 import ConfianzaCancha, { type DatosConfianza } from "@/components/ConfianzaCancha";
 import Logo from "@/components/Logo";
-import { aMinutos, fmtMinutos, soles } from "@/lib/horario";
+import { aMinutos, fmtFecha, fmtMinutos, hoyLima, soles } from "@/lib/horario";
 import { mediosDisponibles, pagosDe } from "@/lib/rentador";
 
 export const revalidate = 60;
@@ -130,7 +130,8 @@ export default async function DetalleCancha({
   );
   const resumen = resumirHorario(franjas);
 
-  const [{ data: datosResenas }, { data: datosConfianza }] = await Promise.all([
+  const hoy = hoyLima();
+  const [{ data: datosResenas }, { data: datosConfianza }, { data: datosCierres }] = await Promise.all([
     supabase
       .from("resenas")
       .select("id, estrellas, comentario, nombre, respuesta, created_at")
@@ -138,7 +139,17 @@ export default async function DetalleCancha({
       .order("created_at", { ascending: false })
       .limit(30),
     supabase.rpc("confianza_canchas", { p_ids: [cancha.id] }),
+    // Días cerrados por el dueño (migración 030); sin la tabla, no hay cierres
+    supabase
+      .from("cierres_cancha")
+      .select("desde, hasta, motivo")
+      .eq("cancha_id", cancha.id)
+      .or(`hasta.is.null,hasta.gte.${hoy}`)
+      .order("desde"),
   ]);
+  const cierres = (datosCierres ?? []) as CierreReserva[];
+  // Cerrada hasta nuevo aviso desde hoy o antes: no se puede reservar
+  const cerradaIndefinida = cierres.find((c) => !c.hasta && c.desde <= hoy) ?? null;
   const resenas = (datosResenas ?? []) as ResenaPublica[];
   const confianza = ((datosConfianza ?? []) as DatosConfianza[])[0] ?? null;
   const hayResenas = datosResenas !== null;
@@ -346,10 +357,21 @@ export default async function DetalleCancha({
               </div>
 
               {/* Formulario de reserva de horarios */}
-              {franjas.length > 0 ? (
+              {cerradaIndefinida ? (
+                <div className="flex flex-col gap-1 rounded-2xl border border-[#E3E3E3] bg-[#F4F4F4] p-4 text-sm text-[#4A4A4A]">
+                  <p className="font-bold text-[#1B1B1B]">🔒 Cerrada temporalmente</p>
+                  <p>
+                    El dueño cerró esta cancha desde el{" "}
+                    {fmtFecha(`${cerradaIndefinida.desde}T12:00:00Z`, { day: "numeric", month: "long" })}, hasta nuevo aviso
+                    {cerradaIndefinida.motivo ? ` (${cerradaIndefinida.motivo.toLowerCase()})` : ""}. Vuelve pronto para
+                    reservar.
+                  </p>
+                </div>
+              ) : franjas.length > 0 ? (
                 <Reservar
                   canchaId={cancha.id}
                   medios={medios}
+                  cierres={cierres}
                   turnoMin={cancha.duracion_turno_min ?? 60}
                   franjas={franjas.map((f) => ({
                     dia_semana: f.dia_semana!,

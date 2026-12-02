@@ -10,6 +10,8 @@ import PendientesEnVivo from "@/components/panel/PendientesEnVivo";
 import BloqueadosDueno from "@/components/panel/BloqueadosDueno";
 import IngresosDueno from "@/components/panel/IngresosDueno";
 import ChatsRecientes from "@/components/ChatsRecientes";
+import DevolucionesDueno from "@/components/panel/DevolucionesDueno";
+import CierresCanchas from "@/components/panel/CierresCanchas";
 
 export const metadata = { title: "Mi panel" };
 export const dynamic = "force-dynamic";
@@ -219,6 +221,7 @@ export default async function Panel() {
           </Aparece>
         )}
 
+        {tieneCanchas && <DevolucionesDueno duenoId={user.id} />}
         {tieneCanchas && <PendientesEnVivo duenoId={user.id} />}
         {tieneCanchas && <ChatsRecientes titulo="Chats con tus clientes" />}
         {tieneCanchas && <IngresosDueno duenoId={user.id} />}
@@ -295,6 +298,13 @@ export default async function Panel() {
                 ))}
               </ul>
             </section>
+          </Aparece>
+        )}
+
+        {/* Cerrar canchas unos días o hasta nuevo aviso, sin borrarlas (migración 030) */}
+        {tieneCanchas && (
+          <Aparece orden={orden++}>
+            <CierresCanchas canchas={misCanchas.map((c) => ({ id: c.id, nombre: c.nombre }))} />
           </Aparece>
         )}
       </main>

@@ -12,11 +12,23 @@ import AdminRecargas from "@/components/admin/AdminRecargas";
 import AdminChats from "@/components/admin/AdminChats";
 import AdminPagosSinConfirmar from "@/components/admin/AdminPagosSinConfirmar";
 import AdminFaltas from "@/components/admin/AdminFaltas";
+import AdminDevoluciones from "@/components/admin/AdminDevoluciones";
 
-type Clave = "recargas" | "pagos" | "canchas" | "rentadores" | "clientes" | "faltas" | "resenas" | "chats" | "accesos";
+type Clave =
+  | "recargas"
+  | "devoluciones"
+  | "pagos"
+  | "canchas"
+  | "rentadores"
+  | "clientes"
+  | "faltas"
+  | "resenas"
+  | "chats"
+  | "accesos";
 
 const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string; grupo: string }[] = [
   { clave: "recargas", icono: "💰", titulo: "Recargas", detalle: "Aprueba los pagos (Yape o BCP) y mira el saldo de cada dueño", grupo: "Dinero" },
+  { clave: "devoluciones", icono: "↩️", titulo: "Devoluciones", detalle: "Dueños que no devolvieron a tiempo o que el jugador reclamó", grupo: "Dinero" },
   { clave: "pagos", icono: "🔁", titulo: "Cambios de pago", detalle: "Quién cambió el Yape o la cuenta de una cancha", grupo: "Dinero" },
   { clave: "canchas", icono: "⚽", titulo: "Canchas", detalle: "Publica, pausa y revisa todas las canchas", grupo: "Canchas y personas" },
   { clave: "rentadores", icono: "🏟️", titulo: "Dueños", detalle: "Confirma su WhatsApp para que puedan publicar", grupo: "Canchas y personas" },
@@ -37,6 +49,11 @@ const AVISOS: { clave: Clave; texto: (n: number) => string; ayuda: string }[] = 
     clave: "recargas",
     texto: (n) => `${n} recarga${n === 1 ? "" : "s"} por aprobar o verificar`,
     ayuda: "Busca cada pago en tu Yape o en tu BCP y apruébalo o recházalo.",
+  },
+  {
+    clave: "devoluciones",
+    texto: (n) => `${n} devolución${n === 1 ? "" : "es"} con problemas`,
+    ayuda: "El dueño no la marcó en 48 horas o el jugador dice que no le llegó.",
   },
   {
     clave: "rentadores",
@@ -87,12 +104,13 @@ export default function PestanasAdmin() {
   const contar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const [rec, ren, res, can, cha] = await Promise.all([
+    const [rec, ren, res, can, cha, dev] = await Promise.all([
       supabase.rpc("admin_recargas"),
       supabase.rpc("admin_rentadores"),
       supabase.rpc("admin_resenas"),
       supabase.rpc("admin_canchas"),
       supabase.rpc("admin_reportes_chat"),
+      supabase.rpc("admin_devoluciones"),
     ]);
     type Fila = Record<string, unknown>;
     const filas = (r: { data: unknown }) => (Array.isArray(r.data) ? (r.data as Fila[]) : []);
@@ -101,6 +119,7 @@ export default function PestanasAdmin() {
       rentadores: filas(ren).filter((r) => !r.celular_verificado).length,
       resenas: filas(res).filter((r) => Number(r.reportes) > 0 && !r.oculta).length,
       chats: filas(cha).filter((r) => r.estado === "pendiente").length,
+      devoluciones: filas(dev).length,
       canchas: filas(can).filter(
         (c) => !c.dueno_whatsapp || Number(c.tarifas_horarias) === 0 || !c.tiene_pagos || !c.foto
       ).length,
@@ -143,6 +162,8 @@ export default function PestanasAdmin() {
           <AdminRentadores />
         ) : actual.clave === "clientes" ? (
           <AdminClientes />
+        ) : actual.clave === "devoluciones" ? (
+          <AdminDevoluciones />
         ) : actual.clave === "faltas" ? (
           <AdminFaltas />
         ) : actual.clave === "chats" ? (

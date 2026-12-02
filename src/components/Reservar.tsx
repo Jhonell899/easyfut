@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
@@ -30,7 +30,12 @@ type Props = {
   medios?: { id: IdMedio; texto: string; icono: string }[];
   turnoMin: number;
   franjas: FranjaReserva[];
+  /** Días que el dueño cerró (migración 030); hasta vacío = hasta nuevo aviso */
+  cierres?: CierreReserva[];
 };
+
+export type CierreReserva = { desde: string; hasta: string | null; motivo: string | null };
+const SIN_CIERRES: CierreReserva[] = [];
 
 // minutos desde medianoche; en_espera = reservado sin confirmar; libera = cuándo vence (ms) si no avisó pago
 type Rango = { ini: number; fin: number; enEspera: boolean; libera: number | null };
@@ -61,6 +66,7 @@ const ERRORES: Record<string, string> = {
     "Tienes 2 reservas esperando que el dueño confirme el pago. Cuando las confirme podrás reservar otra.",
   limite_conexion: "Hay demasiadas reservas sin pagar desde esta conexión. Paga una o espera a que venzan.",
   muy_lejos: "Solo se puede reservar con hasta 30 días de anticipación.",
+  cancha_cerrada: "La cancha está cerrada ese día. Elige otra fecha.",
   demasiadas_cancelaciones: "Cancelaste varias reservas hoy. Podrás volver a reservar mañana.",
   demasiadas_vencidas:
     "Dejaste vencer varias reservas sin pagar esta semana, así que no puedes reservar por unos días.",
@@ -84,7 +90,7 @@ const diaLargo = (f: string) =>
 const conMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 
-export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: Props) {
+export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cierres }: Props) {
   const router = useRouter();
   const supabase = supabaseNavegador();
   const ruta = usePathname();
@@ -96,10 +102,19 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
     () => Array.from({ length: DIAS_VISIBLES }, (_, i) => sumarDias(hoy, i)),
     [hoy]
   );
-
-  const [fecha, setFecha] = useState(
-    () => fechas.find((f) => diasConAtencion.has(diaSemana(f))) ?? hoy
+  // Un día se puede reservar si la cancha atiende y el dueño no lo cerró
+  const listaCierres = cierres ?? SIN_CIERRES;
+  const cierreDe = useCallback(
+    (f: string) => listaCierres.find((c) => f >= c.desde && (!c.hasta || f <= c.hasta)) ?? null,
+    [listaCierres]
   );
+  const abre = useCallback((f: string) => diasConAtencion.has(diaSemana(f)) && !cierreDe(f), [diasConAtencion, cierreDe]);
+  // Cierres que caen en los días que se muestran (para avisar arriba de las fechas)
+  const cierresVisibles = listaCierres.filter(
+    (c) => c.desde <= fechas[fechas.length - 1] && (!c.hasta || c.hasta >= fechas[0])
+  );
+
+  const [fecha, setFecha] = useState(() => fechas.find((f) => abre(f)) ?? hoy);
   const [duracion, setDuracion] = useState(turnoMin);
   const [elegido, setElegido] = useState<Slot | null>(null);
   const [ocupados, setOcupados] = useState<Rango[] | null>(null);
@@ -238,9 +253,7 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
     return lista;
   }, [ocupados, franjasDelDia, duracion, turnoMin, fecha, ahora]);
 
-  const siguienteDia = fechas.find(
-    (f) => f > fecha && diasConAtencion.has(diaSemana(f))
-  );
+  const siguienteDia = fechas.find((f) => f > fecha && abre(f));
 
   // La reserva usa el celular de la cuenta; "celular" es solo lo que se escribe para vincularlo
   const celularLimpio = celularCuenta ?? "";
@@ -349,10 +362,22 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
 
       {/* Paso: día */}
       <Paso numero={pasoDia} titulo="Elige el día" detalle={<span className="capitalize">{fmtFecha(`${fecha}T12:00:00Z`, { month: "long" })}</span>}>
+        {cierresVisibles.map((c) => (
+          <p key={`${c.desde}-${c.hasta}`} className="rounded-xl bg-[#F4F4F4] px-3 py-2 text-xs text-[#4A4A4A]">
+            🔒 Cerrado{" "}
+            {c.hasta === c.desde
+              ? `el ${fmtFecha(`${c.desde}T12:00:00Z`, { weekday: "long", day: "numeric", month: "long" })}`
+              : c.hasta
+                ? `del ${fmtFecha(`${c.desde}T12:00:00Z`, { day: "numeric", month: "short" })} al ${fmtFecha(`${c.hasta}T12:00:00Z`, { day: "numeric", month: "short" })}`
+                : `desde el ${fmtFecha(`${c.desde}T12:00:00Z`, { day: "numeric", month: "long" })}, hasta nuevo aviso`}
+            {c.motivo ? ` · ${c.motivo}` : ""}
+          </p>
+        ))}
         <div className="sin-scroll -mx-5 flex gap-2 overflow-x-auto px-5">
           {fechas.map((f) => {
             const activo = f === fecha;
-            const atiende = diasConAtencion.has(diaSemana(f));
+            const atiende = abre(f);
+            const cerrado = !!cierreDe(f);
             return (
               <button
                 key={f}
@@ -370,6 +395,7 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
                   {f === hoy ? "Hoy" : fmtFecha(`${f}T12:00:00Z`, { weekday: "short" }).replace(".", "")}
                 </span>
                 <span className="text-lg font-bold leading-none">{Number(f.slice(8))}</span>
+                {cerrado && <span className="text-[9px] font-bold uppercase">Cerrado</span>}
               </button>
             );
           })}

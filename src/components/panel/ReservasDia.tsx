@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import WhatsappCliente from "@/components/panel/WhatsappCliente";
 import CobrarEfectivo from "@/components/panel/CobrarEfectivo";
+import CancelarConfirmada from "@/components/panel/CancelarConfirmada";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
 import { enlaceAvisoConfirmada } from "@/lib/avisos";
 import {
@@ -357,9 +358,20 @@ export default function ReservasDia({
                           No se presentó
                         </Accion>
                       )}
-                      <Accion onClick={() => cambiarEstado(r, "cancelada")} disabled={ocupado === r.id}>
-                        Cancelar
-                      </Accion>
+                      {/* Reserva de un jugador: se cancela anotando la devolución (migración 030) */}
+                      {r.cliente_id ? (
+                        new Date(r.inicio).getTime() > ahora && (
+                          <CancelarConfirmada
+                            codigo={r.codigo}
+                            nombre={r.nombre_cliente}
+                            onHecho={() => setRecarga((n) => n + 1)}
+                          />
+                        )
+                      ) : (
+                        <Accion onClick={() => cambiarEstado(r, "cancelada")} disabled={ocupado === r.id}>
+                          Cancelar
+                        </Accion>
+                      )}
                       {enlaceAvisoConfirmada(r, canchaNombre) && (
                         <a
                           href={enlaceAvisoConfirmada(r, canchaNombre)!}
