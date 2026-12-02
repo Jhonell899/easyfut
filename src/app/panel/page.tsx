@@ -25,6 +25,8 @@ type ReservaPanel = {
   celular_cliente: string | null;
   cliente_id?: string | null;
   medio_pago?: string | null;
+  expira_en?: string | null;
+  pago_avisado_en?: string | null;
   canchas: { id: string; nombre: string } | null;
 };
 
@@ -106,7 +108,12 @@ export default async function Panel() {
 
   const saldo = (datosSaldo as SaldoPanel[] | null)?.[0] ?? null;
   const misCanchas = (canchas ?? []) as CanchaPanel[];
-  const proximas = (reservas ?? []) as unknown as ReservaPanel[];
+  // Una pendiente que venció sin aviso de pago ya no cuenta: el horario se libera y no se
+  // puede confirmar (se marca "expirada" sola en cuanto alguien vuelve a reservar esa cancha)
+  const ahoraMs = Date.now();
+  const proximas = ((reservas ?? []) as unknown as ReservaPanel[]).filter(
+    (r) => !(r.estado === "pendiente" && !r.pago_avisado_en && r.expira_en && new Date(r.expira_en).getTime() < ahoraMs)
+  );
   const pendientes = proximas.filter((r) => r.estado === "pendiente").length;
   const tieneCanchas = misCanchas.length > 0;
 

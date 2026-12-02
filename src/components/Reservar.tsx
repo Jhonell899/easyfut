@@ -280,6 +280,9 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas }: P
     guardarCodigo(codigo);
     // Queda guardado en la reserva cómo va a pagar: el dueño lo ve en su panel (migración 026)
     if (medio) await supabase.rpc("elegir_medio_pago", { p_codigo: codigo, p_medio: medio });
+    // Efectivo: no hay nada que pagar ahora, así que reservar ya avisa al dueño. La reserva
+    // no vence a los 10 minutos y le llega al instante en "Por confirmar".
+    if (medio === "efectivo") await supabase.rpc("avisar_pago", { p_codigo: codigo });
     // La página de la reserva abre directo con la forma de pago elegida
     router.push(`/r/${codigo}${medio ? `?medio=${medio}` : ""}`);
   }
