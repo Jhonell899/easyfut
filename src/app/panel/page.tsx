@@ -5,6 +5,7 @@ import { usuarioActual } from "@/lib/sesionServidor";
 import Logo from "@/components/Logo";
 import MenuUsuario from "@/components/MenuUsuario";
 import { fmtFecha, soles } from "@/lib/horario";
+import { creditos } from "@/lib/creditos";
 import VerificarCelular from "@/components/panel/VerificarCelular";
 import PendientesEnVivo from "@/components/panel/PendientesEnVivo";
 import BloqueadosDueno from "@/components/panel/BloqueadosDueno";
@@ -399,7 +400,7 @@ function GuiaPrimerosPasos({ pasos }: { pasos: Paso[] }) {
 /** Saldo para recibir reservas (S/ 1 por reserva confirmada). Al empezar, es el bono de bienvenida. */
 function TarjetaSaldo({ saldo, soloBono, bono }: { saldo: SaldoPanel; soloBono: boolean; bono: number }) {
   const quedan = saldo.reservas_disponibles;
-  const precio = soles(Number(saldo.precio_reserva));
+  const precio = creditos(Number(saldo.precio_reserva));
   const reservas = `${quedan} reserva${quedan === 1 ? "" : "s"}`;
 
   // Se acabó el saldo: las canchas no reciben reservas
@@ -408,12 +409,12 @@ function TarjetaSaldo({ saldo, soloBono, bono }: { saldo: SaldoPanel; soloBono: 
       <Link href="/panel/saldo" className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 shadow-sm transition hover:shadow-md">
         <span className="min-w-0">
           <span className="block text-xs text-[#5A5A5A]">
-            {Number(saldo.saldo) < 0 ? "Saldo en contra" : soloBono ? "Usaste tu bono de bienvenida" : "Saldo para reservas"}
+            {Number(saldo.saldo) < 0 ? "Créditos en contra" : soloBono ? "Usaste tu bono de bienvenida" : "Créditos para reservas"}
           </span>
-          <span className="block text-xl font-extrabold text-[#1B1B1B]">{soles(Number(saldo.saldo))}</span>
+          <span className="block text-xl font-extrabold text-[#1B1B1B]">{creditos(Number(saldo.saldo))}</span>
           <span className="block text-xs font-bold text-red-700">
             {Number(saldo.saldo) < 0
-              ? `Confirmaste reservas sin saldo: debes ${soles(-Number(saldo.saldo))}. Recarga para que tus canchas vuelvan a recibir reservas.`
+              ? `Confirmaste reservas sin créditos: debes ${creditos(-Number(saldo.saldo))}. Recarga para que tus canchas vuelvan a recibir reservas.`
               : "Tus canchas no reciben reservas. Recarga para seguir."}
           </span>
         </span>
@@ -434,10 +435,10 @@ function TarjetaSaldo({ saldo, soloBono, bono }: { saldo: SaldoPanel; soloBono: 
             🎁 Bono de bienvenida
           </span>
           <span className="mt-1.5 block text-xl font-extrabold text-[#1B1B1B]">
-            {soles(Number(saldo.saldo))} <span className="text-sm font-medium text-[#5A5A5A]">· {reservas} gratis</span>
+            {creditos(Number(saldo.saldo))} <span className="text-sm font-medium text-[#5A5A5A]">· {reservas} gratis</span>
           </span>
           <span className="block text-xs text-[#5A5A5A]">
-            Te regalamos {soles(bono)} para tus primeras reservas. Solo se descuenta {precio} cuando confirmas el pago de una
+            Te regalamos {creditos(bono)} para tus primeras reservas. Solo se descuenta {precio} cuando confirmas el pago de una
             reserva.
           </span>
         </span>
@@ -455,9 +456,9 @@ function TarjetaSaldo({ saldo, soloBono, bono }: { saldo: SaldoPanel; soloBono: 
       }`}
     >
       <span className="min-w-0">
-        <span className="block text-xs text-[#5A5A5A]">Saldo para reservas</span>
+        <span className="block text-xs text-[#5A5A5A]">Créditos para reservas</span>
         <span className="block text-xl font-extrabold text-[#1B1B1B]">
-          {soles(Number(saldo.saldo))} <span className="text-sm font-medium text-[#5A5A5A]">· {reservas}</span>
+          {creditos(Number(saldo.saldo))} <span className="text-sm font-medium text-[#5A5A5A]">· {reservas}</span>
         </span>
         {pocas ? (
           <span className="block text-xs font-bold text-amber-800">Te quedan pocas reservas. Recarga pronto.</span>

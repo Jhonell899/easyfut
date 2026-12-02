@@ -1,5 +1,6 @@
 import { Insignia, Vacio, type TonoInsignia } from "@/components/ui";
 import { fmtFecha, soles } from "@/lib/horario";
+import { creditos } from "@/lib/creditos";
 import type { Movimiento, Recarga } from "./tipos";
 
 const fecha = (iso: string) =>
@@ -32,7 +33,12 @@ export function ListaRecargas({ recargas }: { recargas: Recarga[] }) {
           return (
             <li key={r.id} className="flex items-center justify-between gap-3 p-4 text-sm">
               <span className="min-w-0">
-                <span className="block font-bold">{soles(Number(r.monto))}</span>
+                <span className="block font-bold">
+                  {soles(Number(r.monto))}
+                  {r.creditos != null && Number(r.creditos) !== Number(r.monto) && (
+                    <span className="font-medium text-tinta-suave"> · paquete de {creditos(Number(r.creditos))}</span>
+                  )}
+                </span>
                 <span className="block truncate text-xs text-tinta-suave">
                   {r.medio === "bcp" ? "BCP" : "Yape"} · operación {r.operacion} · {fecha(r.created_at)}
                 </span>
@@ -66,7 +72,7 @@ export function ListaMovimientos({ movimientos }: { movimientos: Movimiento[] })
                 </span>
                 <span className={suma ? "shrink-0 font-bold text-exito" : "shrink-0 font-bold text-tinta"}>
                   {suma ? "+" : "−"}
-                  {soles(Math.abs(Number(m.monto)))}
+                  {creditos(Math.abs(Number(m.monto)))}
                 </span>
               </li>
             );

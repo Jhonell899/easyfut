@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Aviso, Boton, Campo, Tarjeta, cx } from "@/components/ui";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { soles } from "@/lib/horario";
+import { creditos, precioPorCredito } from "@/lib/creditos";
 import { DatoCopiable } from "./DatoCopiable";
-import { calculadora, formatoCuenta, type Medio, type Saldo } from "./tipos";
+import { calculadora, formatoCuenta, type Medio, type Paquete, type Saldo } from "./tipos";
 
-const MONTOS = [20, 50, 100];
+// Sin la migración 032 (o sin paquetes activos): montos sueltos a 1 crédito por sol
+const MONTOS: Paquete[] = [20, 50, 100].map((m) => ({ id: `monto-${m}`, creditos: m, precio: m }));
 const MINIMO = 1;
 const MAXIMO = 500;
 
@@ -18,12 +20,15 @@ const ERRORES: Record<string, string> = {
   codigo_invalido: "El código de seguridad de Yape tiene 3 números.",
   operacion_repetida: "Ese número de operación ya se usó en otra recarga.",
   demasiadas_pendientes: "Tienes 3 recargas esperando revisión. Espera a que las aprobemos.",
+  paquete_no_disponible: "Ese paquete ya no está disponible. Elige otro.",
   sin_permiso: "Solo los dueños pueden recargar.",
 };
 
-/** Paso a paso para recargar: monto → medio → datos para pagar → número de operación. */
+/** Paso a paso para recargar: paquete → medio → datos para pagar → número de operación. */
 export function FormularioRecarga({ saldo, alAvisar }: { saldo: Saldo; alAvisar: () => void }) {
-  const [monto, setMonto] = useState(50);
+  const [paquetes, setPaquetes] = useState<Paquete[]>(MONTOS);
+  const [conPaquetes, setConPaquetes] = useState(false);
+  const [elegido, setElegido] = useState<string>(MONTOS[1].id);
   const [otro, setOtro] = useState("");
   const [operacion, setOperacion] = useState("");
   const [codigo, setCodigo] = useState("");
@@ -31,11 +36,32 @@ export function FormularioRecarga({ saldo, alAvisar }: { saldo: Saldo; alAvisar:
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tono: "exito" | "error"; texto: string } | null>(null);
 
-  const { bonoPct, bonoDe, reservasDe } = calculadora(saldo);
+  const { bonoPct, creditosDe } = calculadora(saldo);
+
+  // Paquetes que armó el admin (migración 032)
+  useEffect(() => {
+    supabaseNavegador()
+      ?.from("paquetes_creditos")
+      .select("id, creditos, precio")
+      .eq("activo", true)
+      .order("creditos")
+      .then(({ data, error }) => {
+        const lista = ((data ?? []) as Paquete[]).map((p) => ({ ...p, creditos: Number(p.creditos), precio: Number(p.precio) }));
+        if (error || lista.length === 0) return;
+        setPaquetes(lista);
+        setConPaquetes(true);
+        // Por defecto, el del medio (o el único)
+        setElegido(lista[Math.min(1, lista.length - 1)].id);
+      });
+  }, []);
   // Si EasyFut aún no tiene Yape pero sí BCP, se usa BCP
   const medio: Medio = medioElegido === "yape" && !saldo.yape_numero && saldo.bcp_cuenta ? "bcp" : medioElegido;
 
-  const montoFinal = otro ? Number(otro.replace(",", ".")) : monto;
+  const paquete = paquetes.find((p) => p.id === elegido) ?? paquetes[0];
+  const montoFinal = otro ? Number(otro.replace(",", ".")) : paquete.precio;
+  // Créditos del paquete (sin promoción); "otro monto" = 1 crédito por sol
+  const creditosPaquete = otro ? null : paquete.creditos;
+  const recibe = creditosDe(montoFinal, creditosPaquete);
   const montoValido = Number.isFinite(montoFinal) && montoFinal >= MINIMO && montoFinal <= MAXIMO;
   const operacionLimpia = operacion.replace(/[\s-]/g, "").toUpperCase();
   const operacionValida = /^[0-9A-Z]{4,20}$/.test(operacionLimpia);
@@ -59,6 +85,8 @@ export function FormularioRecarga({ saldo, alAvisar }: { saldo: Saldo; alAvisar:
       p_operacion: operacionLimpia,
       p_medio: medio,
       p_codigo_seguridad: medio === "yape" && codigo ? codigo : null,
+      // Solo se manda con la 032 (si no, la función vieja no conoce este dato)
+      ...(conPaquetes && !otro ? { p_paquete: paquete.id } : {}),
     });
     setEnviando(false);
     if (error) {
@@ -72,7 +100,7 @@ export function FormularioRecarga({ saldo, alAvisar }: { saldo: Saldo; alAvisar:
     setMensaje({
       tono: "exito",
       texto: alInstante
-        ? `¡Listo! Sumamos ${soles(montoFinal)} a tu saldo. Lo verificaremos con tu ${medio === "bcp" ? "transferencia" : "Yape"}.`
+        ? `¡Listo! Sumamos ${creditos(recibe)}. Lo verificaremos con tu ${medio === "bcp" ? "transferencia" : "Yape"}.`
         : `¡Listo! Lo confirmaremos apenas veamos tu ${medio === "bcp" ? "transferencia" : "Yape"}. Normalmente toma unas horas.`,
     });
     alAvisar();
@@ -84,35 +112,44 @@ export function FormularioRecarga({ saldo, alAvisar }: { saldo: Saldo; alAvisar:
   ].filter((m) => m.activo);
 
   return (
-    <Tarjeta titulo="Recargar saldo" descripcion={`Desde ${soles(MINIMO)} hasta ${soles(MAXIMO)}`}>
+    <Tarjeta titulo="Recargar créditos" descripcion="1 crédito = S/ 1 = 1 reserva confirmada">
       <form onSubmit={avisar} className="flex flex-col gap-5">
-        {/* 1. Monto */}
+        {/* 1. Paquete */}
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-bold">1. Elige cuánto recargar</legend>
-          <div className="flex flex-wrap gap-2">
-            {MONTOS.map((m) => {
-              const activo = !otro && monto === m;
+          <legend className="mb-2 text-sm font-bold">1. Elige un paquete</legend>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Paquete de créditos">
+            {paquetes.map((p) => {
+              const activo = !otro && elegido === p.id;
+              const ahorro = p.creditos - p.precio;
               return (
                 <button
-                  key={m}
+                  key={p.id}
                   type="button"
-                  aria-pressed={activo}
+                  role="radio"
+                  aria-checked={activo}
                   onClick={() => {
-                    setMonto(m);
+                    setElegido(p.id);
                     setOtro("");
                   }}
                   className={cx(
-                    "rounded-xl border px-4 py-2 text-sm font-bold transition active:scale-[0.98]",
+                    "relative flex flex-col items-center gap-0.5 rounded-xl border px-2 py-3 text-center transition active:scale-[0.98]",
                     activo ? "border-marca bg-marca text-white" : "border-borde bg-superficie text-tinta hover:border-marca"
                   )}
                 >
-                  {soles(m)} <span className="font-medium opacity-80">· {reservasDe(m)} reservas</span>
-                  {bonoDe(m) > 0 && (
-                    <span className="ml-1 rounded-full bg-amber-400 px-1.5 text-[11px] text-amber-950">+{bonoPct} %</span>
+                  {ahorro > 0 && (
+                    <span className="absolute -top-2 rounded-full bg-amber-400 px-1.5 text-[10px] font-bold text-amber-950">
+                      Ahorras {soles(ahorro)}
+                    </span>
                   )}
+                  <span className="text-lg font-extrabold leading-tight">{p.creditos}</span>
+                  <span className="text-[11px] opacity-80">créditos</span>
+                  <span className="text-sm font-bold">{soles(p.precio)}</span>
+                  <span className="text-[10px] opacity-80">{precioPorCredito(p.precio, p.creditos)} c/u</span>
                 </button>
               );
             })}
+          </div>
+          <div className="flex items-center gap-2">
             <input
               value={otro}
               onChange={(e) => setOtro(e.target.value.replace(/[^\d.,]/g, ""))}
@@ -121,13 +158,17 @@ export function FormularioRecarga({ saldo, alAvisar }: { saldo: Saldo; alAvisar:
               aria-label="Otro monto en soles"
               className="w-32 rounded-xl border border-borde px-3 py-2 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
             />
+            <span className="text-xs text-tinta-suave">1 crédito por cada sol</span>
           </div>
           {otro && !montoValido && <p className="text-xs text-red-700">De S/ 1 a S/ 500.</p>}
           {montoValido && (
             <p className="text-sm text-tinta-suave">
-              Recibes <strong className="text-tinta">{soles(montoFinal + bonoDe(montoFinal))}</strong> de saldo ={" "}
-              {reservasDe(montoFinal)} reservas
-              {bonoDe(montoFinal) > 0 && <span className="text-amber-800"> (incluye {soles(bonoDe(montoFinal))} de bono)</span>}
+              Pagas <strong className="text-tinta">{soles(montoFinal)}</strong> y recibes{" "}
+              <strong className="text-tinta">{creditos(recibe)}</strong> = {Math.floor(recibe / Number(saldo.precio_reserva))}{" "}
+              reservas
+              {bonoPct > 0 && recibe > (creditosPaquete ?? montoFinal) && (
+                <span className="text-amber-800"> (incluye la promoción +{bonoPct} %)</span>
+              )}
             </p>
           )}
         </fieldset>

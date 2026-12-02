@@ -1,3 +1,5 @@
+import { creditosDeRecarga } from "@/lib/creditos";
+
 export type Saldo = {
   saldo: number;
   precio_reserva: number;
@@ -23,6 +25,8 @@ export type Saldo = {
 export type Recarga = {
   id: string;
   monto: number;
+  /** Créditos del paquete (032); vacío = 1 crédito por sol */
+  creditos?: number | null;
   medio: string;
   operacion: string;
   estado: string;
@@ -36,13 +40,23 @@ export type Movimiento = { id: string; tipo: string; monto: number; detalle: str
 
 export type Medio = "yape" | "bcp";
 
-/** Saldo extra de la promoción y cuántas reservas da un monto. */
+/** Paquete de créditos que arma el admin (032). */
+export type Paquete = { id: string; creditos: number; precio: number };
+
+/** Créditos que da una recarga (paquete + promoción, con tope de S/ 0.80 por crédito). */
 export function calculadora(saldo: Saldo) {
   const precio = Number(saldo.precio_reserva);
   const bonoPct = Number(saldo.bono_porcentaje);
   const bonoDesde = Number(saldo.bono_desde);
-  const bonoDe = (m: number) => (bonoPct > 0 && m >= bonoDesde ? Math.round(m * bonoPct) / 100 : 0);
-  return { precio, bonoPct, bonoDesde, bonoDe, reservasDe: (m: number) => Math.floor((m + bonoDe(m)) / precio) };
+  const creditosDe = (pagado: number, paquete: number | null = null) =>
+    creditosDeRecarga(pagado, paquete, bonoPct, bonoDesde);
+  return {
+    precio,
+    bonoPct,
+    bonoDesde,
+    creditosDe,
+    reservasDe: (pagado: number, paquete: number | null = null) => Math.floor(creditosDe(pagado, paquete) / precio),
+  };
 }
 
 /** Cuenta BCP con guiones (191-12345678-0-12) y CCI por bloques. */

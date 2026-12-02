@@ -9,6 +9,7 @@ import AdminCambiosPagos from "@/components/admin/AdminCambiosPagos";
 import AdminResenas from "@/components/admin/AdminResenas";
 import AdminAccesos from "@/components/admin/AdminAccesos";
 import AdminRecargas from "@/components/admin/AdminRecargas";
+import AdminPaquetes from "@/components/admin/AdminPaquetes";
 import AdminChats from "@/components/admin/AdminChats";
 import AdminPagosSinConfirmar from "@/components/admin/AdminPagosSinConfirmar";
 import AdminFaltas from "@/components/admin/AdminFaltas";
@@ -163,7 +164,10 @@ export default function PestanasAdmin() {
           </div>
         </div>
         {actual.clave === "recargas" ? (
-          <AdminRecargas />
+          <div className="flex flex-col gap-4">
+            <AdminPaquetes />
+            <AdminRecargas />
+          </div>
         ) : actual.clave === "pagos" ? (
           <AdminCambiosPagos />
         ) : actual.clave === "canchas" ? (

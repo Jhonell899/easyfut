@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha, soles } from "@/lib/horario";
+import { creditos, creditosDeRecarga } from "@/lib/creditos";
 
 type Recarga = {
   id: string;
@@ -21,6 +22,8 @@ type Recarga = {
   nota: string | null;
   created_at: string;
   saldo: number;
+  /** Créditos del paquete (032); igual al monto si no es paquete */
+  creditos?: number | null;
 };
 type Aviso = {
   id: string;
@@ -164,11 +167,12 @@ export default function AdminRecargas() {
     }
   }, [supabase]);
 
-  /** Bono que recibiría una recarga pendiente con la promoción de hoy. */
-  const bonoDe = (r: Recarga) =>
-    promo && Number(r.monto) >= promo.desde && (!promo.hasta || new Date(r.created_at) <= new Date(promo.hasta))
-      ? Math.round(Number(r.monto) * promo.porcentaje) / 100
-      : 0;
+  /** Créditos que recibiría una recarga pendiente (paquete + promoción de hoy, tope S/ 0.80 por crédito). */
+  const creditosDe = (r: Recarga) => {
+    const vale = !!promo && (!promo.hasta || new Date(r.created_at) <= new Date(promo.hasta));
+    const paquete = r.creditos != null && Number(r.creditos) !== Number(r.monto) ? Number(r.creditos) : null;
+    return creditosDeRecarga(Number(r.monto), paquete, vale ? promo!.porcentaje : 0, vale ? promo!.desde : 0);
+  };
 
   async function guardarBcp(e: React.FormEvent) {
     e.preventDefault();
@@ -195,7 +199,7 @@ export default function AdminRecargas() {
       p_desde: Number(promoDesde) || 50,
       p_hasta: hasta,
     });
-    if (error) return setPromoMensaje("Revisa los datos: porcentaje de 1 a 100, monto mínimo desde S/ 10 y una fecha futura.");
+    if (error) return setPromoMensaje("Revisa los datos: porcentaje de 1 a 25, monto mínimo desde S/ 10 y una fecha futura.");
     setEditandoPromo(false);
     cargar();
   }
@@ -422,7 +426,7 @@ export default function AdminRecargas() {
       {promo && !editandoPromo ? (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <div className="min-w-0 text-sm text-amber-900">
-            <p className="font-bold">🎁 Promoción activa: +{promo.porcentaje} % de saldo extra</p>
+            <p className="font-bold">🎁 Promoción activa: +{promo.porcentaje} % de créditos extra</p>
             <p className="text-xs">
               En recargas desde {soles(promo.desde)}
               {promo.hasta ? ` · hasta el ${fmtFecha(promo.hasta, { day: "numeric", month: "long" })}` : " · sin fecha de fin"}
@@ -446,10 +450,10 @@ export default function AdminRecargas() {
           </div>
           <div className="grid grid-cols-3 gap-2 text-sm">
             <label className="flex flex-col gap-1">
-              <span className="text-xs text-[#5A5A5A]">Saldo extra (%)</span>
+              <span className="text-xs text-[#5A5A5A]">Créditos extra (máx. 25 %)</span>
               <input
                 value={promoPct}
-                onChange={(e) => setPromoPct(e.target.value.replace(/[^\d]/g, ""))}
+                onChange={(e) => setPromoPct(String(Math.min(25, Number(e.target.value.replace(/[^\d]/g, "")) || 0) || ""))}
                 inputMode="numeric"
                 className="rounded-xl border border-[#E3E3E3] px-3 py-2 outline-none focus:border-[#6D28D9]"
               />
@@ -476,7 +480,8 @@ export default function AdminRecargas() {
           {Number(promoPct) > 0 && Number(promoDesde) >= 10 && (
             <p className="rounded-xl bg-[#F4F4F4] p-3 text-xs text-[#5A5A5A]">
               Ejemplo: quien recargue {soles(Number(promoDesde))} recibirá{" "}
-              <strong>{soles(Number(promoDesde) + (Number(promoDesde) * Number(promoPct)) / 100)}</strong> de saldo.
+              <strong>{creditos(creditosDeRecarga(Number(promoDesde), null, Number(promoPct), Number(promoDesde)))}</strong>.
+              Sumada a un paquete, nunca baja de S/ 0.80 por crédito.
             </p>
           )}
           {promoMensaje && <p className="text-xs text-red-700">{promoMensaje}</p>}
@@ -562,7 +567,12 @@ export default function AdminRecargas() {
             {porVerificar.map((r) => (
               <li key={r.id} className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-white p-4 shadow-sm">
                 <div className="text-sm">
-                  <p className="text-xl font-extrabold">{soles(Number(r.monto))}</p>
+                  <p className="text-xl font-extrabold">
+                    {soles(Number(r.monto))}
+                    {r.creditos != null && Number(r.creditos) !== Number(r.monto) && (
+                      <span className="ml-2 align-middle text-xs font-bold text-amber-800">paquete de {creditos(Number(r.creditos))}</span>
+                    )}
+                  </p>
                   <p>
                     <EtiquetaMedio medio={r.medio} /> Operación <strong className="font-mono">{r.operacion}</strong>
                     {r.codigo_seguridad && (
@@ -618,9 +628,9 @@ export default function AdminRecargas() {
                   <div className="min-w-0 text-sm">
                     <p className="text-xl font-extrabold">
                       {soles(Number(r.monto))}
-                      {bonoDe(r) > 0 && (
+                      {creditosDe(r) !== Number(r.monto) && (
                         <span className="ml-2 rounded-full bg-amber-100 px-2 align-middle text-xs font-bold text-amber-800">
-                          + {soles(bonoDe(r))} de bono
+                          → {creditos(creditosDe(r))}
                         </span>
                       )}
                     </p>
