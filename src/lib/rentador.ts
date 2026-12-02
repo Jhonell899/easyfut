@@ -40,19 +40,10 @@ export function pagosDe(v: unknown): Pagos {
 
 export type IdMedio = "efectivo" | "yape" | "plin" | "banco";
 
-/** Adelanto por defecto para pagar en efectivo (migración 029; el valor real lo da la base). */
-export const ADELANTO_EFECTIVO = 10;
-
-/** ¿Tiene algún medio digital (Yape, Plin, QR o cuenta)? Ahí se recibe el adelanto del efectivo. */
-export function tieneMedioDigital(p: Pagos): boolean {
-  return !!(p.yape || p.plin || p.qr || p.cuenta || p.cci);
-}
-
 /** Formas de pago que el dueño activó, en el orden en que se ofrecen al reservar. */
 export function mediosDisponibles(p: Pagos): { id: IdMedio; texto: string; icono: string }[] {
   const r: { id: IdMedio; texto: string; icono: string }[] = [];
-  // Efectivo lleva un adelanto digital: sin Yape, Plin ni cuenta no se puede ofrecer
-  if (p.efectivo && tieneMedioDigital(p)) r.push({ id: "efectivo", texto: "Efectivo + adelanto", icono: "💵" });
+  if (p.efectivo) r.push({ id: "efectivo", texto: "Efectivo", icono: "💵" });
   if (p.yape) r.push({ id: "yape", texto: "Yape", icono: "📱" });
   if (p.plin) r.push({ id: "plin", texto: "Plin", icono: "📲" });
   // Solo QR (sin número): se paga escaneando con Yape o Plin
@@ -79,8 +70,6 @@ export function validarPagos(p: Pagos): string | null {
   if (p.deposito && !p.cuenta) return "Para recibir depósitos, escribe tu número de cuenta.";
   if (!p.yape && !p.plin && !p.cuenta && !p.cci && !p.qr && !p.efectivo)
     return "Agrega al menos un medio de pago (Yape, Plin, cuenta o efectivo).";
-  if (p.efectivo && !tieneMedioDigital(p))
-    return `Para aceptar efectivo agrega también Yape, Plin o una cuenta: ahí el cliente te paga el adelanto de S/ ${ADELANTO_EFECTIVO}.`;
   if ((p.yape || p.plin || p.cuenta || p.cci) && p.titular.trim().length < 3)
     return "Escribe el nombre del titular: así el cliente sabe que paga a la persona correcta.";
   return null;
