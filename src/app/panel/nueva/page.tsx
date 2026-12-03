@@ -11,7 +11,7 @@ export default async function NuevaCancha() {
   const sesion = await usuarioActual();
   if (!sesion || sesion.perfil?.rol !== "dueno") redirect("/publicar");
 
-  // Primero el celular verificado: se muestra público en la cancha
+  // Primero el celular verificado: sus jugadores lo ven al confirmar la reserva (026)
   if (!sesion.perfil.celular_verificado) {
     return (
       <MarcoPanel subtitulo="Antes de publicar" titulo="Confirma tu WhatsApp" volver={{ href: "/panel", texto: "Mi panel" }}>

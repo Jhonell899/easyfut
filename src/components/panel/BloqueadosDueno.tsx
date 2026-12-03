@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 // El número se ve oculto (solo los 3 últimos): la base ya no entrega celulares completos (034)
 type Bloqueo = { id: string; celular_oculto: string; nombre: string | null; motivo: string | null; created_at: string };
@@ -10,6 +11,7 @@ type Bloqueo = { id: string; celular_oculto: string; nombre: string | null; moti
 /** Clientes que el dueño bloqueó en sus canchas. */
 export default function BloqueadosDueno({ duenoId }: { duenoId: string }) {
   const [lista, setLista] = useState<Bloqueo[] | null>(null);
+  const { confirmar } = useDialogo();
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
@@ -23,10 +25,17 @@ export default function BloqueadosDueno({ duenoId }: { duenoId: string }) {
   }, [cargar, duenoId]);
 
   async function desbloquear(b: Bloqueo) {
-    if (!confirm(`¿Desbloquear a ${b.nombre ?? "este cliente"}? Podrá volver a reservar en tus canchas.`)) return;
-    const res = await supabaseNavegador()?.from("clientes_bloqueados").delete().eq("id", b.id).select("id");
-    if (!res || res.error || !res.data?.length) return alert("No se pudo desbloquear. Recarga la página e inténtalo de nuevo.");
-    cargar();
+    const ok = await confirmar({
+      titulo: `¿Desbloquear a ${b.nombre ?? "este cliente"}?`,
+      mensaje: "Podrá volver a reservar en tus canchas.",
+      boton: "Desbloquear",
+      accion: async () => {
+        const res = await supabaseNavegador()?.from("clientes_bloqueados").delete().eq("id", b.id).select("id");
+        if (!res || res.error || !res.data?.length) return "No se pudo desbloquear. Recarga la página e inténtalo de nuevo.";
+        return null;
+      },
+    });
+    if (ok) cargar();
   }
 
   if (!lista || lista.length === 0) return null;

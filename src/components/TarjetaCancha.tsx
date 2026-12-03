@@ -132,10 +132,10 @@ export default function TarjetaCancha({
                 <span className="flex items-center gap-1 font-bold text-slate-800">
                   <span className="text-amber-500" aria-hidden="true">★</span>
                   {Number(confianza.promedio).toFixed(1)}
-                  <span className="font-normal text-slate-400">({confianza.total_resenas})</span>
+                  <span className="font-normal text-slate-500">({confianza.total_resenas})</span>
                 </span>
               ) : (
-                confianza && <span className="text-slate-400 text-[11px]">Sin reseñas aún</span>
+                confianza && <span className="text-slate-500 text-[11px]">Sin reseñas aún</span>
               )}
               {confianza && confianza.partidos > 0 && (
                 <span className="text-slate-500 text-[11px]">
@@ -153,7 +153,7 @@ export default function TarjetaCancha({
                   {d}
                 </span>
               ))}
-              {extra > 0 && <span className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-400">+{extra}</span>}
+              {extra > 0 && <span className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-500">+{extra}</span>}
             </div>
           )}
         </div>
@@ -162,7 +162,7 @@ export default function TarjetaCancha({
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3.5 mt-1">
           {desde !== null ? (
             <div className="leading-tight">
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Desde</span>
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Desde</span>
               <div className="whitespace-nowrap text-xl sm:text-2xl font-black text-slate-900">
                 S/ {Number.isInteger(desde) ? desde : desde.toFixed(2)}
                 <span className="text-xs font-medium text-slate-500"> /hora</span>

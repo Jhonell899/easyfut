@@ -102,7 +102,8 @@ export default function AsistenteCancha() {
       return setError("Tu sesión expiró. Vuelve a ingresar.");
     }
 
-    // 1. Crear la cancha (si un intento anterior ya la creó, se reutiliza)
+    // 1. Crear la cancha OCULTA (si un intento anterior ya la creó, se reutiliza). Se publica al
+    //    final, cuando ya tiene horarios: así nunca aparece una cancha sin horarios ni precios.
     let cancha = creada;
     if (!cancha) {
       const base = slugDe(datos.nombre);
@@ -110,7 +111,7 @@ export default function AsistenteCancha() {
         const slug = intento === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`;
         const { data, error } = await supabase
           .from("canchas")
-          .insert({ ...filaCancha(datos), slug, dueno_id: user.id, activa: true })
+          .insert({ ...filaCancha(datos), slug, dueno_id: user.id, activa: false })
           .select("id, slug")
           .single();
         if (data) cancha = data;
@@ -137,9 +138,18 @@ export default function AsistenteCancha() {
       return setError(traducirError(errFranjas.message));
     }
 
+    // 3. Ahora sí: visible para los jugadores
+    const { error: errActivar } = await supabase.from("canchas").update({ activa: true }).eq("id", cancha.id);
+
     try {
       localStorage.removeItem(BORRADOR);
     } catch {}
+    if (errActivar) {
+      // Quedó guardada pero oculta: se puede publicar desde su página
+      setPublicando(false);
+      router.push(`/panel/c/${cancha.id}?nueva=1`);
+      return;
+    }
     await refrescarPublico(cancha.slug);
     router.push(`/panel/c/${cancha.id}?nueva=1`);
   }

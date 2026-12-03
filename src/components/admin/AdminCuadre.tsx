@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha, hoyLima, soles, sumarDias } from "@/lib/horario";
 import { creditos } from "@/lib/creditos";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 type Fila = {
   id: string;
@@ -38,6 +39,7 @@ export default function AdminCuadre() {
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const { confirmar } = useDialogo();
   // Día pedido por última vez: una respuesta tardía de otro día se ignora
   const diaPedido = useRef(dia);
 
@@ -80,15 +82,26 @@ export default function AdminCuadre() {
   }
 
   async function noLlego(f: Fila) {
-    if (!confirm(`¿El pago de ${soles(f.monto)} (operación ${f.operacion}) NO está en tu ${f.medio === "bcp" ? "BCP" : "Yape"}? Se le quitan los créditos al dueño y se le apagan las recargas al instante.`))
-      return;
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    setOcupado(true);
-    const { error } = await supabase.rpc("admin_verificar_recarga", { p_id: f.id, p_llego: false, p_nota: "No apareció en el cuadre diario" });
-    setOcupado(false);
-    if (error) return setError(traducir(error.message));
-    cargar();
+    const ok = await confirmar({
+      titulo: `¿El pago NO está en tu ${f.medio === "bcp" ? "BCP" : "Yape"}?`,
+      mensaje: "Se le quitan los créditos al dueño y se le apagan las recargas al instante.",
+      datos: [
+        { etiqueta: "Monto", valor: soles(f.monto) },
+        { etiqueta: "Operación", valor: f.operacion, mono: true },
+        { etiqueta: "Dueño", valor: f.dueno_nombre ?? "Dueño" },
+      ],
+      peligro: true,
+      boton: "No llegó · Anular",
+      accion: async () => {
+        setOcupado(true);
+        const { error } = await supabase.rpc("admin_verificar_recarga", { p_id: f.id, p_llego: false, p_nota: "No apareció en el cuadre diario" });
+        setOcupado(false);
+        return error ? traducir(error.message) : null;
+      },
+    });
+    if (ok) cargar();
   }
 
   const alternar = (id: string) => setElegidas((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));

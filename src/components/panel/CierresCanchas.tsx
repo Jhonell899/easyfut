@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha, hoyLima, soles, sumarDias } from "@/lib/horario";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 type Cancha = { id: string; nombre: string };
 type Cierre = { id: string; cancha_id: string; desde: string; hasta: string | null; motivo: string | null };
@@ -27,7 +28,7 @@ function traducir(msg: string) {
   if (/fechas_invalidas/.test(msg)) return "La fecha final debe ser igual o posterior a la inicial.";
   if (/sin_permiso/.test(msg)) return "No puedes cerrar esa cancha (o falta verificar este dispositivo).";
   if (/cerrar_canchas|abrir_cierre|cierres_cancha|does not exist|schema cache/i.test(msg))
-    return "Falta ejecutar la migración 030 en Supabase.";
+    return "Esta opción todavía no está disponible. Inténtalo más tarde.";
   return "No se pudo completar. Inténtalo de nuevo.";
 }
 
@@ -47,6 +48,8 @@ export default function CierresCanchas({ canchas }: { canchas: Cancha[] }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  // "dialogo.confirmar": llamar() ya tiene un parámetro que se llama confirmar
+  const dialogo = useDialogo();
 
   const ids = canchas.map((c) => c.id).join(",");
   const cargar = useCallback(async () => {
@@ -75,6 +78,10 @@ export default function CierresCanchas({ canchas }: { canchas: Cancha[] }) {
     if (!supabase) return null;
     setOcupado(true);
     setError(null);
+    // Lo que ya venció (por ejemplo un "No me llegó" sin respuesta) se cierra antes de contar
+    // los pagos por revisar, para que no bloquee el cierre (038; sin la 038 no hace nada)
+    const { error: errorVencidas } = await supabase.rpc("cerrar_vencidas");
+    if (errorVencidas) console.warn("No se pudieron cerrar las reservas vencidas:", errorVencidas.message);
     const { data, error } = await supabase.rpc("cerrar_canchas", {
       p_canchas: elegidas,
       p_desde: desde,
@@ -112,12 +119,21 @@ export default function CierresCanchas({ canchas }: { canchas: Cancha[] }) {
   }
 
   async function reabrir(c: Cierre) {
-    if (!confirm(`¿Abrir de nuevo ${nombre(c.cancha_id)} (${textoCierre(c)})?`)) return;
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const { error } = await supabase.rpc("abrir_cierre", { p_cierre: c.id });
-    if (error) return setError(traducir(error.message));
-    cargar();
+    const ok = await dialogo.confirmar({
+      titulo: `¿Abrir de nuevo ${nombre(c.cancha_id)}?`,
+      datos: [
+        { etiqueta: "Cierre", valor: textoCierre(c) },
+        ...(c.motivo ? [{ etiqueta: "Motivo", valor: c.motivo }] : []),
+      ],
+      boton: "Abrir de nuevo",
+      accion: async () => {
+        const { error } = await supabase.rpc("abrir_cierre", { p_cierre: c.id });
+        return error ? traducir(error.message) : null;
+      },
+    });
+    if (ok) cargar();
   }
 
   const nombre = (id: string) => canchas.find((c) => c.id === id)?.nombre ?? "Cancha";

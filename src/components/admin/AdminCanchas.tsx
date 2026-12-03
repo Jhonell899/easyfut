@@ -6,6 +6,7 @@ import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { etiquetaDeporte } from "@/components/TarjetaCancha";
 import { fmtFecha } from "@/lib/horario";
 import { refrescarPublico } from "@/app/panel/acciones";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 type CanchaAdmin = {
   id: string;
@@ -53,6 +54,7 @@ export default function AdminCanchas() {
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const { confirmar } = useDialogo();
 
   const cargar = useCallback(async () => {
     const { data, error } = await supabaseNavegador()!.rpc("admin_canchas");
@@ -67,7 +69,16 @@ export default function AdminCanchas() {
 
   async function alternar(c: CanchaAdmin) {
     const nuevo = !c.activa;
-    if (!nuevo && !confirm(`¿Pausar "${c.nombre}"? Dejará de aparecer y nadie podrá reservarla.`)) return;
+    if (
+      !nuevo &&
+      !(await confirmar({
+        titulo: `¿Pausar «${c.nombre}»?`,
+        mensaje: "Dejará de aparecer y nadie podrá reservarla.",
+        peligro: true,
+        boton: "Pausar",
+      }))
+    )
+      return;
     setOcupado(c.id);
     const { error } = await supabaseNavegador()!.from("canchas").update({ activa: nuevo }).eq("id", c.id);
     setOcupado(null);

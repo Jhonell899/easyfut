@@ -18,7 +18,7 @@ export default function HacermeRentador() {
       setEnviando(false);
       return setError(
         /hacerme_rentador|does not exist|schema cache/i.test(error.message)
-          ? "Falta ejecutar la migración 004 en Supabase."
+          ? "Esta opción todavía no está disponible. Inténtalo más tarde."
           : "No pudimos cambiar tu cuenta. Inténtalo de nuevo."
       );
     }

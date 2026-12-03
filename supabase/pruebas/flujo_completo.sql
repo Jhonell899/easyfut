@@ -4,15 +4,16 @@
 -- Crea un dueño, dos jugadores, un admin y una cancha; hace de cada uno como si usara
 -- la app (con su sesión verificada) y recorre todos los flujos: reservas, pagos,
 -- efectivo con código, no se presentó, faltas y suspensión, cancelaciones y
--- devoluciones, cierres, reportes, recargas y créditos, registro de dinero y las
--- reglas de seguridad de la 034.
+-- devoluciones, cierres, reportes, recargas y créditos, registro de dinero, las
+-- reglas de seguridad de la 034 y el pago completo de la 038 (número de operación,
+-- "No me llegó" con revisión, reclamo, EasyFut, otro monto, rescate y pago tardío).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 037. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 038. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -67,6 +68,11 @@ declare
   v_saldo0 numeric; v_saldo1 numeric;
   v_paq uuid; v_rec1 uuid; v_rec2 uuid; v_cierre uuid; v_caso uuid; v_dev uuid; v_dev2 uuid;
   v_bien int; v_total int; v_fallas text;
+  -- 038: cuatro jugadores nuevos (sin el historial de las pruebas anteriores) y otra cancha
+  v_p1 uuid := gen_random_uuid(); v_p2 uuid := gen_random_uuid();
+  v_p3 uuid := gen_random_uuid(); v_p4 uuid := gen_random_uuid();
+  v_c9 uuid;
+  v_q1 text; v_q2 text; v_q3 text; v_q4 text; v_q5 text; v_q6 text; v_q7 text; v_q8 text;
   u record;
 begin
   ---------------------------------------------------------------------------
@@ -860,6 +866,430 @@ begin
   exception when others then
     perform public._t_ok('8.2 Los avisos push piden la clave del servidor', sqlerrm like '%clave_invalida%', sqlerrm);
   end;
+
+  ---------------------------------------------------------------------------
+  -- 9. Pago completo (038): número de operación, "No me llegó", reclamo, EasyFut,
+  --    otro monto, vencimientos, rescate y pago tardío
+  ---------------------------------------------------------------------------
+  insert into movimientos_saldo (dueno_id, tipo, monto, detalle) values (v_d, 'ajuste', 20, 'Prueba 038: créditos');
+  for u in select * from (values
+      (v_p1, 'Jugador Tres',  '966666661'),
+      (v_p2, 'Jugador Cuatro','966666662'),
+      (v_p3, 'Jugador Cinco', '966666663'),
+      (v_p4, 'Jugador Seis',  '966666664')
+    ) as t(id, nombre, celular)
+  loop
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                            raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                            confirmation_token, recovery_token, email_change_token_new, email_change)
+    values ('00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated',
+            'prueba-' || u.id || '@easyfut.test', '', now(),
+            '{"provider": "email", "providers": ["email"]}'::jsonb,
+            jsonb_build_object('nombre', u.nombre, 'celular', u.celular, 'rol', 'cliente'),
+            now(), now(), '', '', '', '');
+    update usuarios set nombre = u.nombre, celular = u.celular, rol = 'cliente' where id = u.id;
+  end loop;
+  insert into canchas (dueno_id, nombre, slug, deporte, direccion, distrito, duracion_turno_min, activa,
+                       medios_pago, politica_cancelacion)
+  values (v_d, 'Cancha de Prueba Pagos', 'prueba9-' || substr(md5(random()::text), 1, 8), 'futbol', 'Av. Prueba 789',
+          'Lima', 60, true, '{"yape": "911111111", "titular": "Dueño Prueba", "efectivo": "si"}'::jsonb, 'moderada')
+  returning id into v_c9;
+  insert into tarifas_horarias (cancha_id, dia_semana, hora_inicio, hora_fin, precio_hora)
+  select v_c9, d, '06:00', '23:00', 50 from generate_series(0, 6) d;
+
+  -- 9a. "Ya pagué" con número de operación
+  begin
+    perform public._t_como(v_p1);
+    select r_codigo into v_q1 from crear_reserva(v_c9, (v_dia1 + time '07:00') at time zone 'America/Lima',
+                                                  (v_dia1 + time '08:00') at time zone 'America/Lima', 'Jugador Tres', null);
+    perform elegir_medio_pago(v_q1, 'yape');
+    begin
+      perform avisar_pago(v_q1, 'AB');
+      perform public._t_ok('9.1 Un número de operación inválido se rechaza', false, 'lo aceptó');
+    exception when others then
+      perform public._t_ok('9.1 Un número de operación inválido se rechaza', sqlerrm like '%operacion_invalida%', sqlerrm);
+    end;
+    v_res := avisar_pago(v_q1, '1234-5678');
+    perform public._t_ok('9.2 "Ya pagué" con número de operación', v_res = 'avisado', v_res);
+  exception when others then perform public._t_ok('9.2 "Ya pagué" con número de operación', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.3 Se guarda el número limpio y el dueño tiene plazo para responder',
+                       exists (select 1 from reservas where codigo = v_q1 and operacion_pago = '12345678'
+                                 and responder_antes > now() and expira_en is null));
+
+  begin
+    perform public._t_sistema();
+    execute 'set local role authenticated';   -- conectado, pero sin sesión de nadie
+    perform avisar_pago(v_q1, null);
+    perform public._t_ok('9.4 Sin sesión no se puede avisar un pago', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.4 Sin sesión no se puede avisar un pago', sqlerrm like '%sin_sesion%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    update reservas set estado = 'cancelada', expira_en = null where codigo = v_q1;
+    perform public._t_ok('9.5 El dueño ya no cancela a mano un pago avisado (usa "No me llegó")', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.5 El dueño ya no cancela a mano un pago avisado (usa "No me llegó")', sqlerrm like '%usar_no_me_llego%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d2);
+    perform rechazar_pago(v_q1);
+    perform public._t_ok('9.6 Otro dueño no puede decir "No me llegó"', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.6 Otro dueño no puede decir "No me llegó"', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- 9b. "No me llegó": 30 minutos en revisión, sin marca; deshacer una sola vez
+  begin
+    perform public._t_como(v_d);
+    v_res := rechazar_pago(v_q1);
+    perform public._t_ok('9.7 "No me llegó" deja la reserva en revisión', v_res = 'revision', v_res);
+  exception when others then perform public._t_ok('9.7 "No me llegó" deja la reserva en revisión', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.8 En revisión: sigue pendiente, 30 minutos, sin marca de pago falso',
+                       exists (select 1 from reservas where codigo = v_q1 and estado = 'pendiente' and rechazo_en is not null
+                                 and expira_en between now() + interval '29 minutes' and now() + interval '31 minutes'
+                                 and pago_rechazado_en is null and responder_antes is not null));
+
+  begin
+    perform public._t_como(v_d);
+    update reservas set expira_en = null where codigo = v_q1;
+    perform public._t_ok('9.9 El dueño no puede congelar la revisión', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.9 El dueño no puede congelar la revisión', sqlerrm like '%cambio_no_permitido%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform deshacer_rechazo(v_q1);
+    perform public._t_ok('9.10 "Deshacer" vuelve a esperar al dueño',
+                         exists (select 1 from reservas where codigo = v_q1 and rechazo_en is null and expira_en is null));
+    perform rechazar_pago(v_q1);
+    begin
+      perform deshacer_rechazo(v_q1);
+      perform public._t_ok('9.11 Solo se puede deshacer una vez', false, 'lo dejó');
+    exception when others then
+      perform public._t_ok('9.11 Solo se puede deshacer una vez', sqlerrm like '%ya_deshecho%', sqlerrm);
+    end;
+  exception when others then perform public._t_ok('9.10 "Deshacer"', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- 9c. El jugador responde "Sí pagué"; el dueño mantiene → EasyFut decide
+  begin
+    perform public._t_como(v_k);
+    perform responder_rechazo(v_q1, true, '12345678', null);
+    perform public._t_ok('9.12 Otro jugador no puede responder', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.12 Otro jugador no puede responder', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_p1);
+    v_res := responder_rechazo(v_q1, true, null, 'Pagué a las 18:05 desde el Yape de mi mamá');
+    perform public._t_ok('9.13 "Sí pagué" (con el número que ya había dado)', v_res = 'reclamo', v_res);
+  exception when others then perform public._t_ok('9.13 "Sí pagué"', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.14 Con el reclamo la reserva ya no vence y el dueño tiene plazo nuevo',
+                       exists (select 1 from reservas where codigo = v_q1 and reclamo_en is not null and expira_en is null
+                                 and reclamo_nota like 'Pagué%' and responder_antes > now()));
+
+  begin
+    perform public._t_como(v_d);
+    v_res := rechazar_pago(v_q1);
+    perform public._t_ok('9.15 Si sigue sin llegarle, se abre un caso para EasyFut', v_res = 'caso'
+                         and exists (select 1 from casos where reserva_id = (select id from reservas where codigo = v_q1)
+                                       and motivo = 'pago' and estado = 'abierto'), v_res);
+  exception when others then perform public._t_ok('9.15 Caso para EasyFut', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform admin_resolver_pago(v_q1, true);
+    perform public._t_ok('9.16 El dueño no puede resolver como EasyFut', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.16 El dueño no puede resolver como EasyFut', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    select count(*) into v_n from admin_pagos_en_disputa() x where x.codigo = v_q1 and x.situacion = 'disputa';
+    perform public._t_ok('9.17 EasyFut ve el pago en disputa', v_n = 1, v_n || ' filas');
+    v_res := admin_resolver_pago(v_q1, true);
+    perform public._t_ok('9.18 EasyFut decide que sí pagó: la reserva se confirma', v_res = 'confirmada', v_res);
+  exception when others then perform public._t_ok('9.18 EasyFut decide', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.19 Confirmada y con el caso cerrado',
+                       exists (select 1 from reservas where codigo = v_q1 and estado = 'confirmada' and confirmada_en is not null)
+                       and not exists (select 1 from casos where reserva_id = (select id from reservas where codigo = v_q1)
+                                         and estado = 'abierto'));
+  perform public._t_ok('9.20 El historial guarda cada paso',
+                       (select count(distinct evento) from historial_pago
+                         where reserva_id = (select id from reservas where codigo = v_q1)
+                           and evento in ('aviso', 'rechazo', 'deshacer', 'reclamo', 'mantiene', 'confirmada', 'resuelto_pagado')) = 7,
+                       (select string_agg(evento, ', ' order by id) from historial_pago
+                         where reserva_id = (select id from reservas where codigo = v_q1)));
+
+  -- 9d. "Tienes razón": se cancela con la marca de pago falso
+  begin
+    perform public._t_como(v_p2);
+    select r_codigo into v_q2 from crear_reserva(v_c9, (v_dia1 + time '09:00') at time zone 'America/Lima',
+                                                  (v_dia1 + time '10:00') at time zone 'America/Lima', 'Jugador Cuatro', null);
+    perform elegir_medio_pago(v_q2, 'plin');
+    perform avisar_pago(v_q2);
+    perform public._t_como(v_d);
+    perform rechazar_pago(v_q2);
+    perform public._t_como(v_p2);
+    begin
+      perform responder_rechazo(v_q2, true, null, null);
+      perform public._t_ok('9.21 "Sí pagué" sin número ni mensaje no se acepta', false, 'lo dejó');
+    exception when others then
+      perform public._t_ok('9.21 "Sí pagué" sin número ni mensaje no se acepta', sqlerrm like '%falta_prueba%', sqlerrm);
+    end;
+    v_res := responder_rechazo(v_q2, false);
+    perform public._t_ok('9.22 "Tienes razón" cancela la reserva', v_res = 'cancelada', v_res);
+  exception when others then perform public._t_ok('9.22 "Tienes razón"', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.23 …y queda la marca de pago falso',
+                       exists (select 1 from reservas where codigo = v_q2 and estado = 'cancelada' and pago_rechazado_en is not null));
+
+  -- 9e. "Llegó otro monto": completa la diferencia, o pide que le devuelvan
+  begin
+    perform public._t_como(v_p1);
+    select r_codigo into v_q3 from crear_reserva(v_c9, (v_dia1 + time '11:00') at time zone 'America/Lima',
+                                                  (v_dia1 + time '12:00') at time zone 'America/Lima', 'Jugador Tres', null);
+    perform elegir_medio_pago(v_q3, 'yape');
+    perform avisar_pago(v_q3, '87654321');
+    perform public._t_como(v_d);
+    begin
+      perform pago_incompleto(v_q3, 50);
+      perform public._t_ok('9.24 "Otro monto" debe ser menos que el total', false, 'lo dejó');
+    exception when others then
+      perform public._t_ok('9.24 "Otro monto" debe ser menos que el total', sqlerrm like '%monto_invalido%', sqlerrm);
+    end;
+    perform pago_incompleto(v_q3, 20);
+    perform public._t_ok('9.25 "Llegó otro monto": 15 minutos para la diferencia',
+                         exists (select 1 from reservas where codigo = v_q3 and monto_recibido = 20
+                                   and expira_en between now() + interval '14 minutes' and now() + interval '16 minutes'));
+    begin
+      perform rechazar_pago(v_q3);
+      perform public._t_ok('9.26 Mientras paga la diferencia no se puede decir "No me llegó"', false, 'lo dejó');
+    exception when others then
+      perform public._t_ok('9.26 Mientras paga la diferencia no se puede decir "No me llegó"', sqlerrm like '%esperando_diferencia%', sqlerrm);
+    end;
+    perform public._t_como(v_p1);
+    v_res := responder_monto(v_q3, true);
+    perform public._t_como(v_d);
+    perform confirmar_pago(v_q3);
+    perform public._t_ok('9.27 Pagó la diferencia y el dueño confirma', v_res = 'avisado'
+                         and exists (select 1 from reservas where codigo = v_q3 and estado = 'confirmada'), v_res);
+  exception when others then perform public._t_ok('9.27 Otro monto', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_p2);
+    select r_codigo into v_q4 from crear_reserva(v_c9, (v_dia1 + time '13:00') at time zone 'America/Lima',
+                                                  (v_dia1 + time '14:00') at time zone 'America/Lima', 'Jugador Cuatro', null);
+    perform elegir_medio_pago(v_q4, 'yape');
+    perform avisar_pago(v_q4, '11112222');
+    perform public._t_como(v_d);
+    perform pago_incompleto(v_q4, 30);
+    perform public._t_como(v_p2);
+    v_res := responder_monto(v_q4, false);
+    perform public._t_ok('9.28 Prefiere que le devuelvan: se cancela', v_res = 'cancelada', v_res);
+  exception when others then perform public._t_ok('9.28 Otro monto con devolución', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.29 …sin marca de pago falso y con devolución de lo que llegó',
+                       exists (select 1 from reservas r join devoluciones d on d.reserva_id = r.id
+                                where r.codigo = v_q4 and r.estado = 'cancelada' and r.pago_rechazado_en is null
+                                  and d.motivo = 'pago' and d.monto = 30 and d.porcentaje = 100));
+
+  -- 9f. La revisión vence sin respuesta → se cierra sola con la marca
+  begin
+    perform public._t_como(v_p3);
+    select r_codigo into v_q5 from crear_reserva(v_c9, (v_dia1 + time '15:00') at time zone 'America/Lima',
+                                                  (v_dia1 + time '16:00') at time zone 'America/Lima', 'Jugador Cinco', null);
+    perform elegir_medio_pago(v_q5, 'yape');
+    perform avisar_pago(v_q5, '22223333');
+    perform public._t_como(v_d);
+    perform rechazar_pago(v_q5);
+  exception when others then perform public._t_ok('9.30 Revisión que vence', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  update reservas set expira_en = now() - interval '1 minute' where codigo = v_q5;
+  begin
+    perform public._t_como(v_p4);
+    v_n := cerrar_vencidas(v_q5);
+    perform public._t_ok('9.30 Cualquiera puede cerrar lo que el tiempo ya decidió', v_n = 1, v_n::text);
+  exception when others then perform public._t_ok('9.30 Cerrar lo vencido', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.31 Sin respuesta en 30 minutos: cancelada con marca de pago falso',
+                       exists (select 1 from reservas where codigo = v_q5 and estado = 'cancelada' and pago_rechazado_en is not null)
+                       and exists (select 1 from historial_pago h join reservas r on r.id = h.reserva_id
+                                    where r.codigo = v_q5 and h.evento = 'sin_respuesta_jugador'));
+
+  -- 9g. Avisó tarde y el horario sigue libre → se rescata (con número de operación)
+  begin
+    perform public._t_como(v_p4);
+    select r_codigo into v_q6 from crear_reserva(v_c9, (v_dia1 + time '17:00') at time zone 'America/Lima',
+                                                  (v_dia1 + time '18:00') at time zone 'America/Lima', 'Jugador Seis', null);
+    perform elegir_medio_pago(v_q6, 'yape');
+  exception when others then perform public._t_ok('9.32 Rescate', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  update reservas set expira_en = now() - interval '1 minute' where codigo = v_q6;
+  perform cerrar_vencidas(v_q6);
+  perform public._t_ok('9.32 Sin aviso en 10 minutos: expirada',
+                       exists (select 1 from reservas where codigo = v_q6 and estado = 'expirada'));
+  begin
+    perform public._t_como(v_p4);
+    begin
+      perform avisar_pago(v_q6, null);
+      perform public._t_ok('9.33 Avisar tarde exige el número de operación', false, 'lo dejó');
+    exception when others then
+      perform public._t_ok('9.33 Avisar tarde exige el número de operación', sqlerrm like '%falta_operacion%', sqlerrm);
+    end;
+    v_res := avisar_pago(v_q6, '33334444');
+    perform public._t_ok('9.34 Con el horario libre, la reserva se rescata', v_res = 'rescatada'
+                         and exists (select 1 from reservas where codigo = v_q6 and estado = 'pendiente'
+                                       and pago_avisado_en is not null and responder_antes is not null), v_res);
+  exception when others then perform public._t_ok('9.34 Rescate', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- 9g2. "Llegó otro monto" y el jugador dice que pagó todo → EasyFut decide
+  begin
+    perform public._t_como(v_d);
+    perform pago_incompleto(v_q6, 10);
+    perform public._t_como(v_p4);
+    begin
+      perform reclamar_monto(v_q6, 'X', null);
+      perform public._t_ok('9.34b Un número de operación inválido no sirve para reclamar', false, 'lo dejó');
+    exception when others then
+      perform public._t_ok('9.34b Un número de operación inválido no sirve para reclamar', sqlerrm like '%operacion_invalida%', sqlerrm);
+    end;
+    v_res := reclamar_monto(v_q6, null, 'Pagué los 50 en un solo Yape');
+    perform public._t_ok('9.34c "Pagué todo" pasa directo a EasyFut', v_res = 'disputa', v_res);
+  exception when others then perform public._t_ok('9.34c "Pagué todo"', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.34d …con el horario separado y un caso abierto',
+                       exists (select 1 from reservas r join casos k on k.reserva_id = r.id
+                                where r.codigo = v_q6 and r.estado = 'pendiente' and r.expira_en is null
+                                  and r.rechazo_mantenido_en is not null and k.estado = 'abierto' and k.motivo = 'pago'));
+  begin
+    perform public._t_como(v_a);
+    v_res := admin_resolver_pago(v_q6, false);
+    perform public._t_ok('9.34e EasyFut decide que no llegó todo: se cancela y se devuelve lo que llegó', v_res = 'devolucion', v_res);
+  exception when others then perform public._t_ok('9.34e EasyFut decide el monto', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.34f …sin marca de pago falso y con devolución de S/ 10',
+                       exists (select 1 from reservas r join devoluciones d on d.reserva_id = r.id
+                                where r.codigo = v_q6 and r.estado = 'cancelada' and r.pago_rechazado_en is null
+                                  and d.motivo = 'pago' and d.monto = 10));
+
+  -- 9h. Avisó tarde y el horario ya es de otro → pago tardío; si llegó, se devuelve completo
+  begin
+    perform public._t_como(v_p3);
+    select r_codigo into v_q7 from crear_reserva(v_c9, (v_dia1 + time '19:00') at time zone 'America/Lima',
+                                                  (v_dia1 + time '20:00') at time zone 'America/Lima', 'Jugador Cinco', null);
+    perform elegir_medio_pago(v_q7, 'yape');
+  exception when others then perform public._t_ok('9.35 Pago tardío', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  update reservas set expira_en = now() - interval '1 minute' where codigo = v_q7;
+  begin
+    perform public._t_como(v_p1);
+    select r_codigo into v_q8 from crear_reserva(v_c9, (v_dia1 + time '19:00') at time zone 'America/Lima',
+                                                  (v_dia1 + time '20:00') at time zone 'America/Lima', 'Jugador Tres', null);
+    perform public._t_como(v_p3);
+    v_res := avisar_pago(v_q7, '44445555');
+    perform public._t_ok('9.35 Con el horario tomado, queda como pago tardío', v_res = 'tardio'
+                         and exists (select 1 from reservas where codigo = v_q7 and estado = 'expirada' and pago_tardio = 'esperando'), v_res);
+    perform public._t_como(v_d);
+    perform responder_pago_tardio(v_q7, true);
+  exception when others then perform public._t_ok('9.35 Pago tardío', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('9.36 El dueño dice que llegó: devolución completa',
+                       exists (select 1 from reservas r join devoluciones d on d.reserva_id = r.id
+                                where r.codigo = v_q7 and r.pago_tardio = 'llego' and d.motivo = 'pago' and d.monto = 50));
+  perform public._t_ok('9.37 Un pago tardío que llegó no cuenta como vencida del jugador',
+                       not (select vencida_sin_pagar(r) from reservas r where r.codigo = v_q7));
+
+  -- 9i. Más reglas de seguridad
+  begin
+    perform public._t_como(v_d);
+    update reservas set operacion_pago = '99999999' where codigo = v_q8;
+    perform public._t_ok('9.38 El dueño no puede escribir los datos del pago a mano', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.38 El dueño no puede escribir los datos del pago a mano', sqlerrm like '%cambio_no_permitido%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    insert into reservas (cancha_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado, rechazo_en, pago_tardio)
+    values (v_c9, (v_dia1 + time '21:00') at time zone 'America/Lima', (v_dia1 + time '22:00') at time zone 'America/Lima',
+            'Presencial', '-', 50, 'confirmada', now(), 'llego')
+    returning id into v_uuid;
+    perform public._t_ok('9.39 Una reserva anotada por el dueño no trae datos de pago de jugador',
+                         exists (select 1 from reservas where id = v_uuid and rechazo_en is null and pago_tardio is null));
+  exception when others then perform public._t_ok('9.39 Reserva anotada por el dueño', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_k);
+    perform crear_resena(v_q1, 5, 'Excelente');
+    perform public._t_ok('9.40 Nadie más que su jugador califica una reserva', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.40 Nadie más que su jugador califica una reserva', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform push_aviso_paso('clave-falsa', v_q1, 'confirmada');
+    perform public._t_ok('9.41 Los avisos de cada paso piden la clave del servidor', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.41 Los avisos de cada paso piden la clave del servidor', sqlerrm like '%clave_invalida%', sqlerrm);
+  end;
+
+  begin
+    perform public._t_como(v_a);
+    select count(*) into v_n from admin_metricas_pago() m where m.dueno_id = v_d and m.rechazos >= 3;
+    perform public._t_ok('9.42 EasyFut ve cómo responde cada dueño', v_n = 1, v_n || ' filas');
+  exception when others then perform public._t_ok('9.42 Métricas de pago', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform admin_metricas_pago();
+    perform public._t_ok('9.43 Solo EasyFut ve las métricas', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('9.43 Solo EasyFut ve las métricas', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
 
   ---------------------------------------------------------------------------
   -- Resultado (y se deshace todo)

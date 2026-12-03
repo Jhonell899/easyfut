@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { soles } from "@/lib/horario";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 /**
  * Cancelar una reserva confirmada de un jugador (migración 030). El dueño dice quién
@@ -24,6 +25,7 @@ export default function CancelarConfirmada({
   const [abierto, setAbierto] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { avisar } = useDialogo();
 
   async function cancelar(quien: "cancha" | "jugador") {
     const supabase = supabaseNavegador();
@@ -39,16 +41,19 @@ export default function CancelarConfirmada({
           : /no_aplica/.test(error.message)
             ? "Esta reserva ya no se puede cancelar."
             : /cancelar_reserva_dueno|does not exist|schema cache/i.test(error.message)
-              ? "Falta ejecutar la migración 030 en Supabase."
+              ? "Esta opción todavía no está disponible. Inténtalo más tarde."
               : "No se pudo cancelar. Inténtalo de nuevo."
       );
     }
     const devolver = Number(data ?? 0);
-    alert(
-      devolver > 0
-        ? `Reserva cancelada. Devuelve ${soles(devolver)} a ${nombre ?? "el jugador"} en 48 horas y márcalo en "Devoluciones pendientes".`
-        : "Reserva cancelada. No hay nada que devolver."
-    );
+    // Igual que antes: se cierra y se recarga recién cuando el dueño leyó el aviso
+    await avisar({
+      titulo: "Reserva cancelada",
+      mensaje:
+        devolver > 0
+          ? `Devuelve ${soles(devolver)} a ${nombre ?? "el jugador"} en 48 horas y márcalo en "Devoluciones pendientes".`
+          : "No hay nada que devolver.",
+    });
     setAbierto(false);
     onHecho();
   }

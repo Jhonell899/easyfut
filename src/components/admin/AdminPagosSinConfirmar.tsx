@@ -25,8 +25,8 @@ function haceCuanto(iso: string): string {
 }
 
 /**
- * Jugadores que avisaron "Ya pagué" hace más de 2 horas y el dueño todavía no responde.
- * Su horario sigue separado hasta la hora del partido: aquí el admin los ve para ayudar.
+ * Reservas en efectivo que el jugador avisó hace más de 2 horas y el dueño todavía no confirma.
+ * Los pagos por Yape, Plin o banco sin respuesta están en «Pagos en disputa» (migración 038).
  */
 export default function AdminPagosSinConfirmar() {
   const { datos, cargando } = useConsulta<Pendiente[]>(
@@ -35,6 +35,7 @@ export default function AdminPagosSinConfirmar() {
         .from("reservas")
         .select(`${COLUMNAS_RESERVA}, canchas(id, nombre)`)
         .eq("estado", "pendiente")
+        .eq("medio_pago", "efectivo")
         .not("pago_avisado_en", "is", null)
         .lt("pago_avisado_en", new Date(Date.now() - DOS_HORAS).toISOString())
         .gte("fin", new Date().toISOString())
@@ -47,9 +48,9 @@ export default function AdminPagosSinConfirmar() {
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-bold">Pagos sin confirmar (más de 2 horas)</h2>
+      <h2 className="font-bold">Efectivo sin confirmar (más de 2 horas)</h2>
       <p className="text-xs text-[#5A5A5A]">
-        El jugador avisó que pagó y el dueño no responde. Escríbele al dueño o revisa la reserva.
+        El jugador avisó que pagará en efectivo y el dueño no confirma. Si no lo hace a tiempo, el horario se libera.
       </p>
       <ul className="flex flex-col gap-2">
         {datos.map((r) => (

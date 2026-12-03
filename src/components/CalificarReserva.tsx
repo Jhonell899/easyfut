@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabaseNavegador } from "@/lib/sesionNavegador";
 import Estrellas from "@/components/Estrellas";
 
 type Resena = { estrellas: number; comentario: string | null; respuesta: string | null };
@@ -18,7 +18,8 @@ export default function CalificarReserva({ codigo, canchaNombre }: { codigo: str
   const [disponible, setDisponible] = useState(true);
 
   useEffect(() => {
-    supabase?.rpc("resena_de_reserva", { p_codigo: codigo }).then(({ data, error }) => {
+    // Con la sesión del jugador: solo él (o el dueño) ve y crea la reseña de su reserva (038)
+    supabaseNavegador()?.rpc("resena_de_reserva", { p_codigo: codigo }).then(({ data, error }) => {
       if (error) {
         setDisponible(false); // migración 017 pendiente
         return setExistente(null);
@@ -29,6 +30,7 @@ export default function CalificarReserva({ codigo, canchaNombre }: { codigo: str
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
+    const supabase = supabaseNavegador();
     if (!supabase || estrellas < 1) return;
     setEnviando(true);
     setError(null);
@@ -44,7 +46,9 @@ export default function CalificarReserva({ codigo, canchaNombre }: { codigo: str
           ? "Esta reserva ya tiene una reseña."
           : /no_calificable/.test(error.message)
             ? "Solo se puede calificar una reserva pagada, después del partido y dentro de los 30 días."
-            : "No pudimos guardar tu reseña. Inténtalo de nuevo."
+            : /sin_permiso|sin_sesion|JWT/i.test(error.message)
+              ? "Ingresa con la cuenta con la que hiciste esta reserva para calificarla."
+              : "No pudimos guardar tu reseña. Inténtalo de nuevo."
       );
     setExistente({ estrellas, comentario: comentario.trim() || null, respuesta: null });
   }

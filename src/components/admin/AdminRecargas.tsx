@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha, soles } from "@/lib/horario";
 import { creditos, creditosDeRecarga } from "@/lib/creditos";
+import { useDialogo, type DatoDialogo } from "@/components/ui/Dialogo";
 
 type Recarga = {
   id: string;
@@ -81,6 +82,7 @@ const fecha = (iso: string) => fmtFecha(iso, { day: "numeric", month: "short", h
 /** Yape de EasyFut, recargas por aprobar y saldo de cada dueño. */
 export default function AdminRecargas() {
   const supabase = supabaseNavegador();
+  const { confirmar, pedirTexto, avisar } = useDialogo();
   const [recargas, setRecargas] = useState<Recarga[] | null>(null);
   const [saldos, setSaldos] = useState<SaldoDueno[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -237,30 +239,63 @@ export default function AdminRecargas() {
     cargar();
   }
 
+  /** Monto, operación y dueño de una recarga, para revisarlos en la ventana. */
+  const datosRecarga = (r: Recarga): DatoDialogo[] => [
+    { etiqueta: "Monto", valor: soles(Number(r.monto)) },
+    { etiqueta: r.medio === "bcp" ? "Operación BCP" : "Operación Yape", valor: r.operacion, mono: true },
+    { etiqueta: "Dueño", valor: r.dueno_nombre ?? r.dueno_correo ?? "—" },
+  ];
+
   async function revisar(r: Recarga, aprobar: boolean) {
     if (!supabase) return;
-    const nota = aprobar ? "" : window.prompt("Motivo del rechazo (lo verá el dueño):", "No encontramos ese Yape") ?? null;
-    if (nota === null) return;
+    const guardar = async (nota: string) => {
+      const { error } = await supabase.rpc("admin_revisar_recarga", { p_id: r.id, p_aprobar: aprobar, p_nota: nota });
+      if (!error) return null;
+      return /ya_revisada/.test(error.message) ? "Esa recarga ya fue revisada." : "No se pudo guardar.";
+    };
     setOcupado(r.id);
-    const { error } = await supabase.rpc("admin_revisar_recarga", { p_id: r.id, p_aprobar: aprobar, p_nota: nota });
+    if (aprobar) {
+      const fallo = await guardar("");
+      if (fallo) void avisar({ titulo: "No se pudo aprobar", mensaje: fallo });
+    } else {
+      await pedirTexto({
+        titulo: "¿Rechazar esta recarga?",
+        datos: datosRecarga(r),
+        campo: { etiqueta: "Motivo del rechazo (lo verá el dueño)", inicial: "No encontramos ese Yape", multilinea: true, max: 300 },
+        peligro: true,
+        boton: "Rechazar recarga",
+        accion: guardar,
+      });
+    }
     setOcupado(null);
-    if (error) window.alert(/ya_revisada/.test(error.message) ? "Esa recarga ya fue revisada." : "No se pudo guardar.");
+    // Se recarga también si falló: así se ve el estado real de la recarga
     cargar();
   }
 
   async function verificar(r: Recarga, llego: boolean) {
     if (!supabase) return;
-    const nota = llego
-      ? ""
-      : window.prompt(
-          "Se le quitará el saldo de esta recarga y ya no podrá recargar al instante. Motivo (lo verá el dueño):",
-          "El pago no llegó"
-        ) ?? null;
-    if (nota === null) return;
+    const guardar = async (nota: string) => {
+      const { error } = await supabase.rpc("admin_verificar_recarga", { p_id: r.id, p_llego: llego, p_nota: nota });
+      if (!error) return null;
+      return /ya_verificada/.test(error.message) ? "Esa recarga ya fue verificada." : "No se pudo guardar.";
+    };
     setOcupado(r.id);
-    const { error } = await supabase.rpc("admin_verificar_recarga", { p_id: r.id, p_llego: llego, p_nota: nota });
+    if (llego) {
+      const fallo = await guardar("");
+      if (fallo) void avisar({ titulo: "No se pudo verificar", mensaje: fallo });
+    } else {
+      await pedirTexto({
+        titulo: "¿El pago no llegó?",
+        mensaje: "Se le quitará el saldo de esta recarga y ya no podrá recargar al instante.",
+        datos: datosRecarga(r),
+        campo: { etiqueta: "Motivo (lo verá el dueño)", inicial: "El pago no llegó", multilinea: true, max: 300 },
+        peligro: true,
+        boton: "No llegó · Anular",
+        accion: guardar,
+      });
+    }
     setOcupado(null);
-    if (error) window.alert(/ya_verificada/.test(error.message) ? "Esa recarga ya fue verificada." : "No se pudo guardar.");
+    // Se recarga también si falló: así se ve el estado real de la recarga
     cargar();
   }
 
@@ -277,16 +312,24 @@ export default function AdminRecargas() {
 
   async function generarClave() {
     if (!supabase) return;
-    if (!window.confirm("Se creará una clave nueva y la anterior dejará de funcionar. ¿Continuar?")) return;
-    const { data, error } = await supabase.rpc("admin_generar_clave_avisos");
-    if (error) return window.alert("No se pudo generar la clave.");
-    setClaveNueva(String(data));
+    await confirmar({
+      titulo: "¿Generar una clave nueva?",
+      mensaje: "Se creará una clave nueva y la anterior dejará de funcionar.",
+      peligro: true,
+      boton: "Generar clave",
+      accion: async () => {
+        const { data, error } = await supabase.rpc("admin_generar_clave_avisos");
+        if (error) return "No se pudo generar la clave.";
+        setClaveNueva(String(data));
+        return null;
+      },
+    });
   }
 
   async function permitirAuto(dueno: string, permitir: boolean) {
     if (!supabase) return;
     const { error } = await supabase.rpc("admin_permitir_recarga_auto", { p_dueno: dueno, p_permitir: permitir });
-    if (error) return window.alert("No se pudo guardar.");
+    if (error) return void avisar({ titulo: "No se pudo guardar", mensaje: "Inténtalo de nuevo." });
     cargar();
   }
 
@@ -301,7 +344,8 @@ export default function AdminRecargas() {
       p_nota: ajuste.nota,
     });
     setGuardandoAjuste(false);
-    if (error) return window.alert("Revisa el monto (no 0, máximo 1000) y escribe un motivo.");
+    if (error)
+      return void avisar({ titulo: "No se pudo ajustar el saldo", mensaje: "Revisa el monto (no 0, máximo 1000) y escribe un motivo." });
     setAjuste(null);
     cargar();
   }

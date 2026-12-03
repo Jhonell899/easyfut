@@ -50,7 +50,10 @@ export default function ChatReserva({ chatId }: { chatId: string }) {
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [falloCarga, setFalloCarga] = useState(false);
   const fin = useRef<HTMLDivElement>(null);
+  // Evita mandar dos veces el mismo mensaje con un doble toque (antes de que se pinte "enviando")
+  const enviandoRef = useRef(false);
 
   // Datos de la otra persona y las reservas confirmadas entre los dos
   useEffect(() => {
@@ -68,13 +71,16 @@ export default function ChatReserva({ chatId }: { chatId: string }) {
 
   const cargarMensajes = useCallback(async () => {
     if (!supabase || !participa) return;
-    const { data } = await supabase
+    // Los 300 MÁS RECIENTES (se piden del último al primero y se ordenan para mostrarlos)
+    const { data, error } = await supabase
       .from("mensajes_chat")
       .select("id, autor, texto, created_at")
       .eq("chat_id", chatId)
-      .order("created_at")
+      .order("created_at", { ascending: false })
       .limit(300);
-    setMensajes((data ?? []) as Mensaje[]);
+    if (error) return setFalloCarga(true);
+    setFalloCarga(false);
+    setMensajes(((data ?? []) as Mensaje[]).reverse());
     supabase.rpc("marcar_chat_leido", { p_chat: chatId });
   }, [supabase, chatId, participa]);
 
@@ -83,7 +89,8 @@ export default function ChatReserva({ chatId }: { chatId: string }) {
     if (!supabase || !participa) return;
     cargarMensajes();
     const canal = supabase
-      .channel(`chat-${chatId}`)
+      // Nombre único: si la página se vuelve a montar rápido, no reutiliza un canal que se cierra
+      .channel(`chat-${chatId}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "mensajes_chat", filter: `chat_id=eq.${chatId}` },
@@ -107,10 +114,12 @@ export default function ChatReserva({ chatId }: { chatId: string }) {
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     const limpio = texto.trim();
-    if (!supabase || !limpio) return;
+    if (!supabase || !limpio || enviandoRef.current) return;
+    enviandoRef.current = true;
     setEnviando(true);
     setError(null);
     const { error } = await supabase.rpc("enviar_mensaje", { p_chat: chatId, p_texto: limpio });
+    enviandoRef.current = false;
     setEnviando(false);
     if (error) {
       const clave = Object.keys(ERRORES).find((k) => error.message.includes(k));
@@ -210,8 +219,13 @@ export default function ChatReserva({ chatId }: { chatId: string }) {
       </section>
 
       {/* Mensajes */}
-      <section aria-label="Mensajes" className="flex flex-col gap-2 pb-2">
-        {mensajes.length === 0 && (
+      <section aria-label="Mensajes" aria-live="polite" className="flex flex-col gap-2 pb-2">
+        {falloCarga && (
+          <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900" role="alert">
+            No pudimos cargar los mensajes. Revisa tu conexión y recarga la página.
+          </p>
+        )}
+        {mensajes.length === 0 && !falloCarga && (
           <p className="text-center text-sm text-[#5A5A5A]">Aún no hay mensajes. ¡Escribe el primero!</p>
         )}
         {mensajes.map((m) =>

@@ -8,7 +8,7 @@ type Devolucion = {
   id: string;
   monto: number;
   porcentaje: number;
-  motivo: "cierre" | "cancha" | "jugador";
+  motivo: "cierre" | "cancha" | "jugador" | "pago";
   vence_en: string;
   reclamada_en: string | null;
   reservas: { id: string; codigo: string; nombre_cliente: string | null; medio_pago: string | null; inicio: string } | null;
@@ -19,7 +19,8 @@ type Devolucion = {
 const MEDIO: Record<string, string> = { yape: "Yape", plin: "Plin", banco: "transferencia", efectivo: "efectivo" };
 
 /**
- * Lo que el dueño debe devolver por reservas que canceló (migración 030). Tiene 48 horas:
+ * Lo que el dueño debe devolver por reservas que canceló (migración 030) o por pagos que llegaron
+ * tarde, incompletos o que EasyFut confirmó (motivo "pago", migración 038). Tiene 48 horas:
  * si no marca "Ya devolví" a tiempo, EasyFut recibe una alerta.
  */
 export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
@@ -100,8 +101,8 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
         <p className="text-xs text-red-700">No pudimos cargar los celulares de los jugadores. Recarga la página.</p>
       )}
       <p className="text-xs text-amber-900">
-        Cancelaste estas reservas: devuelve el dinero por el mismo medio con que te pagaron y márcalo aquí. Si pasan 48
-        horas sin marcarlo, EasyFut recibe una alerta.
+        Devuelve este dinero por el mismo medio con que te pagaron y márcalo aquí (reservas que cancelaste o pagos que
+        llegaron tarde o incompletos). Si pasan 48 horas sin marcarlo, EasyFut recibe una alerta.
       </p>
       <ul className="flex flex-col gap-2">
         {lista.map((d) => {
@@ -117,7 +118,8 @@ export default function DevolucionesDueno({ duenoId }: { duenoId: string }) {
                   </p>
                   <p className="text-xs text-[#5A5A5A]">
                     {d.celular && <>Cel. {d.celular} · </>}
-                    {r?.medio_pago && MEDIO[r.medio_pago] ? `Pagó por ${MEDIO[r.medio_pago]} · ` : ""}#{r?.codigo}
+                    {r?.medio_pago && MEDIO[r.medio_pago] ? `Pagó por ${MEDIO[r.medio_pago]} · ` : ""}
+                    {d.motivo === "pago" ? "Pago tardío o incompleto · " : ""}#{r?.codigo}
                   </p>
                 </div>
                 <span

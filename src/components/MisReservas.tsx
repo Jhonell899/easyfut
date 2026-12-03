@@ -6,22 +6,13 @@ import { useRouter } from "next/navigation";
 import { leerCodigos } from "@/lib/misReservas";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha, soles } from "@/lib/horario";
+import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
+import { CLASE_TONO, esperaAlJugador, etiquetaFase, fasePago, type ReservaPago } from "@/lib/estadoPago";
 
-type ReservaCuenta = {
+type ReservaCuenta = ReservaPago & {
   codigo: string;
-  estado: string;
-  inicio: string;
   fin: string;
-  monto: number;
-  expira_en: string | null;
   canchas: { nombre: string } | null;
-};
-
-const ESTADOS: Record<string, { texto: string; clase: string }> = {
-  pendiente: { texto: "Pendiente de pago", clase: "bg-amber-50 text-amber-800" },
-  confirmada: { texto: "Confirmada", clase: "bg-[#DCF5EA] text-[#0F7A55]" },
-  cancelada: { texto: "Cancelada", clase: "bg-red-50 text-red-700" },
-  expirada: { texto: "Expirada", clase: "bg-[#F4F4F4] text-[#5A5A5A]" },
 };
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -30,7 +21,8 @@ export default function MisReservas() {
   const router = useRouter();
   const [codigos, setCodigos] = useState<string[]>([]);
   const [codigo, setCodigo] = useState("");
-  const [cuenta, setCuenta] = useState<"cargando" | "sin-sesion" | ReservaCuenta[]>("cargando");
+  const [cuenta, setCuenta] = useState<"cargando" | "sin-sesion" | "error" | ReservaCuenta[]>("cargando");
+  const [intento, setIntento] = useState(0);
 
   useEffect(() => {
     setCodigos(leerCodigos());
@@ -39,15 +31,19 @@ export default function MisReservas() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return setCuenta("sin-sesion");
-      const { data } = await supabase
+      // Lo que ya venció se cierra con su resultado antes de mostrarlo (migración 038)
+      const { error: errorCierre } = await supabase.rpc("cerrar_vencidas");
+      if (errorCierre) console.warn("No se pudieron cerrar las reservas vencidas:", errorCierre.message);
+      const { data, error } = await supabase
         .from("reservas")
-        .select("codigo, estado, inicio, fin, monto, expira_en, canchas(nombre)")
+        .select(`${COLUMNAS_RESERVA}, canchas(nombre)`)
         .eq("cliente_id", u.user.id)
         .order("inicio", { ascending: false })
         .limit(50);
+      if (error) return setCuenta("error");
       setCuenta((data ?? []) as unknown as ReservaCuenta[]);
     })();
-  }, []);
+  }, [intento]);
 
   function buscar(e: React.FormEvent) {
     e.preventDefault();
@@ -73,6 +69,20 @@ export default function MisReservas() {
             Ingresar
           </Link>
         </div>
+      ) : cuenta === "error" ? (
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900" role="alert">
+          <p>No pudimos cargar tus reservas. Revisa tu conexión.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setCuenta("cargando");
+              setIntento((n) => n + 1);
+            }}
+            className="shrink-0 rounded-xl border border-amber-300 bg-white px-4 py-2 font-bold"
+          >
+            Reintentar
+          </button>
+        </div>
       ) : (
         <section className="flex flex-col gap-2">
           <h2 className="text-lg font-bold text-[#1B1B1B]">En tu cuenta</h2>
@@ -86,12 +96,16 @@ export default function MisReservas() {
           ) : (
             <ul className="divide-y divide-[#E3E3E3] overflow-hidden rounded-2xl bg-white">
               {enCuenta.map((r) => {
-                const vencida =
-                  r.estado === "pendiente" && r.expira_en && new Date(r.expira_en) < new Date();
-                const e = ESTADOS[vencida ? "expirada" : r.estado] ?? ESTADOS.expirada;
+                // En qué punto del pago está (038); lo que necesita su respuesta se resalta
+                const fase = fasePago(r, Date.now());
+                const e = etiquetaFase(fase, "jugador");
+                const urgente = esperaAlJugador(fase) && fase.fase !== "por_pagar";
                 return (
                   <li key={r.codigo}>
-                    <Link href={`/r/${r.codigo}`} className="flex items-center justify-between gap-3 p-4 text-sm">
+                    <Link
+                      href={`/r/${r.codigo}`}
+                      className={`flex items-center justify-between gap-3 p-4 text-sm ${urgente ? "bg-red-50/60" : ""}`}
+                    >
                       <span className="min-w-0">
                         <span className="block truncate font-bold">{r.canchas?.nombre}</span>
                         <span className="block text-[#5A5A5A] first-letter:uppercase">
@@ -100,10 +114,10 @@ export default function MisReservas() {
                         </span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1">
-                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${e.clase}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${CLASE_TONO[e.tono]}`}>
                           {e.texto}
                         </span>
-                        <span className="font-bold">{soles(r.monto)}</span>
+                        <span className="font-bold">{soles(Number(r.monto))}</span>
                       </span>
                     </Link>
                   </li>

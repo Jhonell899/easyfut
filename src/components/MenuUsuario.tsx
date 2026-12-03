@@ -40,21 +40,33 @@ export default function MenuUsuario({ claro = false }: { claro?: boolean }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  // Cerrar al tocar fuera
+  // Cerrar al tocar fuera o con Escape (y el foco vuelve al botón)
+  const boton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!abierto) return;
     const cerrar = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) setAbierto(false);
     };
+    const conTecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        setAbierto(false);
+        boton.current?.focus();
+      }
+    };
     document.addEventListener("click", cerrar);
-    return () => document.removeEventListener("click", cerrar);
+    document.addEventListener("keydown", conTecla);
+    return () => {
+      document.removeEventListener("click", cerrar);
+      document.removeEventListener("keydown", conTecla);
+    };
   }, [abierto]);
 
   async function salir() {
     const supabase = supabaseNavegador();
     // Este dispositivo deja de recibir los avisos de esta cuenta (035)
     if (supabase) await desactivarAvisos(supabase).catch((e) => console.warn("No se pudieron apagar los avisos:", e));
-    await supabase?.auth.signOut();
+    // Solo este dispositivo: las demás sesiones de la cuenta siguen abiertas
+    await supabase?.auth.signOut({ scope: "local" });
     window.location.assign("/");
   }
 
@@ -94,6 +106,7 @@ export default function MenuUsuario({ claro = false }: { claro?: boolean }) {
   return (
     <div ref={ref} className="relative">
       <button
+        ref={boton}
         type="button"
         onClick={() => setAbierto((v) => !v)}
         aria-expanded={abierto}

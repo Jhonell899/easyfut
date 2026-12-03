@@ -4,11 +4,27 @@ import { useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { activarAvisos, asegurarAvisos, desactivarAvisos, iosSinInstalar, pushDisponible } from "@/lib/avisosPush";
 
+const TEXTOS = {
+  dueno: {
+    titulo: "🔔 Recibe un aviso en tu celular con cada reserva",
+    detalle:
+      "Te avisamos cuando un jugador pague o reserve en efectivo, aunque tengas EasyFut cerrado. Actívalo en cada celular o computadora donde quieras recibirlos.",
+  },
+  jugador: {
+    titulo: "🔔 Te avisamos cuando el dueño responda",
+    detalle:
+      "Recibe un aviso cuando confirme tu pago o si necesita algo de ti (a veces hay poco tiempo para responder), aunque tengas EasyFut cerrado.",
+  },
+};
+
 /**
- * El dueño activa los avisos en su celular (migración 033): le llega una notificación
- * cuando un jugador avisa un pago o reserva en efectivo, aunque tenga EasyFut cerrado.
+ * Avisos en el celular, aunque EasyFut esté cerrado (migración 033).
+ * Dueño: cuando un jugador avisa un pago o reserva en efectivo.
+ * Jugador (038): cuando el dueño confirma, dice que no le llegó o que llegó otro monto.
+ * compacto: una sola línea (para ponerlo dentro de otra tarjeta).
  */
-export default function ActivarAvisos() {
+export default function ActivarAvisos({ para = "dueno", compacto = false }: { para?: "dueno" | "jugador"; compacto?: boolean }) {
+  const t = TEXTOS[para];
   const [estado, setEstado] = useState<"cargando" | "no_soporta" | "ios" | "apagado" | "activo" | "denegado">("cargando");
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(false);
@@ -49,6 +65,25 @@ export default function ActivarAvisos() {
 
   if (estado === "cargando" || estado === "no_soporta") return null;
 
+  if (compacto) {
+    if (estado === "activo") return <p className="text-xs opacity-80">🔔 Te avisaremos en este dispositivo.</p>;
+    if (estado === "denegado" || estado === "ios") return null;
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span>{t.titulo}</span>
+        <button
+          type="button"
+          onClick={activar}
+          disabled={ocupado}
+          className="rounded-lg bg-white px-3 py-1.5 font-bold text-[#6D28D9] ring-1 ring-[#DDD6FE] disabled:opacity-50"
+        >
+          {ocupado ? "Activando…" : "Activar avisos"}
+        </button>
+        {error && <span className="text-red-700" role="alert">No se pudo activar.</span>}
+      </div>
+    );
+  }
+
   if (estado === "activo") {
     return (
       <p className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 text-xs text-[#5A5A5A] shadow-sm">
@@ -62,7 +97,7 @@ export default function ActivarAvisos() {
 
   return (
     <section className="flex flex-col gap-2 rounded-2xl border border-[#DDD6FE] bg-[#F5F3FF] p-4 text-sm">
-      <p className="font-bold text-[#4C1D95]">🔔 Recibe un aviso en tu celular con cada reserva</p>
+      <p className="font-bold text-[#4C1D95]">{t.titulo}</p>
       {estado === "ios" ? (
         <p className="text-xs text-[#4C1D95]">
           En iPhone: toca <strong>Compartir</strong> → <strong>Agregar a inicio</strong>, abre EasyFut desde ese ícono y
@@ -75,10 +110,7 @@ export default function ActivarAvisos() {
         </p>
       ) : (
         <>
-          <p className="text-xs text-[#4C1D95]">
-            Te avisamos cuando un jugador pague o reserve en efectivo, aunque tengas EasyFut cerrado. Actívalo en cada
-            celular o computadora donde quieras recibirlos.
-          </p>
+          <p className="text-xs text-[#4C1D95]">{t.detalle}</p>
           <button
             type="button"
             onClick={activar}
@@ -87,7 +119,11 @@ export default function ActivarAvisos() {
           >
             {ocupado ? "Activando…" : "Activar avisos"}
           </button>
-          {error && <p className="text-xs text-red-700">No se pudo activar. Inténtalo de nuevo.</p>}
+          {error && (
+            <p className="text-xs text-red-700" role="alert">
+              No se pudo activar. Inténtalo de nuevo.
+            </p>
+          )}
         </>
       )}
     </section>

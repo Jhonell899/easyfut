@@ -12,9 +12,13 @@ import ClaveEfectivo from "@/components/ClaveEfectivo";
 import EstadoDevolucion from "@/components/EstadoDevolucion";
 import CasoReporte from "@/components/CasoReporte";
 import DisputaFalta from "@/components/DisputaFalta";
+import { CLASE_TONO, etiquetaFase, fasePago, type FasePago } from "@/lib/estadoPago";
 
 // El estado de una reserva cambia (pago, expiración): siempre datos frescos
 export const dynamic = "force-dynamic";
+
+// Página privada de cada reserva: con título, pero sin aparecer en buscadores
+export const metadata = { title: "Tu reserva", robots: { index: false, follow: false } };
 
 type Reserva = {
   codigo: string;
@@ -49,18 +53,38 @@ type Reserva = {
   // Migración 035: quien mira es el jugador, y si tiene una falta en esta reserva
   soy_jugador?: boolean;
   falta_estado?: "vigente" | "en_disputa" | "resuelta" | "anulada" | null;
+  // Migración 038: los pasos del pago
+  operacion_pago?: string | null;
+  responder_antes?: string | null;
+  rechazo_en?: string | null;
+  reclamo_en?: string | null;
+  reclamo_nota?: string | null;
+  rechazo_mantenido_en?: string | null;
+  monto_recibido?: number | null;
+  diferencia_avisada_en?: string | null;
+  pago_tardio?: "esperando" | "llego" | "no_llego" | null;
+  pago_tardio_en?: string | null;
+  pago_rechazado_en?: string | null;
+  devolucion_motivo?: "cierre" | "cancha" | "jugador" | "pago" | null;
 };
+
+// Fases en las que el jugador ve la tarjeta de pago (pagar, esperar, responder…)
+const FASES_PAGO = new Set<FasePago["fase"]>([
+  "por_pagar",
+  "vencida",
+  "efectivo_vencida",
+  "efectivo_esperando",
+  "esperando_dueno",
+  "en_revision",
+  "revision_vencida",
+  "reclamado",
+  "en_easyfut",
+  "monto_incompleto",
+  "diferencia_vencida",
+  "pago_tardio",
+]);
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
-
-const ESTADOS: Record<string, { texto: string; clase: string }> = {
-  pendiente: { texto: "Pendiente de pago", clase: "bg-amber-50 text-amber-800" },
-  revision: { texto: "Pago en revisión", clase: "bg-[#EDE9FE] text-[#6D28D9]" },
-  confirmada: { texto: "Confirmada", clase: "bg-[#DCF5EA] text-[#0F7A55]" },
-  cancelada: { texto: "Cancelada", clase: "bg-red-50 text-red-700" },
-  expirada: { texto: "Expirada", clase: "bg-[#F4F4F4] text-[#5A5A5A]" },
-  no_asistio: { texto: "No se presentó", clase: "bg-[#F4F4F4] text-[#5A5A5A]" },
-};
 
 export default async function PaginaReserva({
   params,
@@ -83,6 +107,11 @@ export default async function PaginaReserva({
     );
   }
 
+  // Lo que ya venció se cierra con su resultado antes de mostrarlo (sin reloj en el servidor; 038)
+  const { error: errorCierre } = await supabase.rpc("cerrar_vencidas", { p_codigo: codigo });
+  if (errorCierre && !/does not exist|schema cache|Could not find/i.test(errorCierre.message))
+    console.error("No se pudo cerrar la reserva vencida:", errorCierre.message);
+
   const { data, error } = await supabase.rpc("obtener_reserva", { p_codigo: codigo });
   const reserva = (data as Reserva[] | null)?.[0];
 
@@ -98,20 +127,19 @@ export default async function PaginaReserva({
   if (!reserva || reserva.estado === "bloqueo") notFound();
   if (reserva.es_parte === false) return <ReservaAjena reserva={reserva} />;
 
-  // Una pendiente cuyo plazo ya venció se muestra como expirada aunque
-  // la tarea automática todavía no la haya marcado.
-  // (En efectivo, también si el dueño no la confirmó a tiempo; migración 034.)
-  const vencida =
-    reserva.estado === "pendiente" &&
-    reserva.expira_en !== null &&
-    new Date(reserva.expira_en).getTime() < Date.now();
+  // En qué punto del pago está (migración 038). Una pendiente cuyo plazo ya venció se ve
+  // como vencida aunque todavía no se haya cerrado.
+  const ahora = Date.now();
+  const fase = fasePago(reserva, ahora);
+  const etiqueta = etiquetaFase(fase, "jugador");
+  const vencida = fase.fase === "vencida" || fase.fase === "efectivo_vencida";
   const finMs = new Date(reserva.fin).getTime();
-  const jugado = finMs < Date.now();
+  const jugado = finMs < ahora;
   const enEfectivo = reserva.medio_pago === "efectivo";
-  const haceMenosDe30Dias = Date.now() - finMs < 30 * 24 * 3600 * 1000;
-
-  const estado =
-    ESTADOS[vencida ? "expirada" : reserva.estado === "pendiente" && reserva.pago_avisado_en ? "revision" : reserva.estado];
+  const haceMenosDe30Dias = ahora - finMs < 30 * 24 * 3600 * 1000;
+  // Ya avisó el pago y espera al dueño (puede pedir cancelar)
+  const esperandoDueno = fase.fase === "esperando_dueno" || fase.fase === "efectivo_esperando";
+  const hayDevolucion = reserva.devolucion_monto != null;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-5 p-5">
@@ -120,8 +148,8 @@ export default async function PaginaReserva({
       </Link>
 
       <div className="flex flex-col gap-2">
-        <span className={`self-start rounded-full px-3 py-1 text-xs font-medium ${estado.clase}`}>
-          {estado.texto}
+        <span className={`self-start rounded-full px-3 py-1 text-xs font-bold ${CLASE_TONO[etiqueta.tono]}`}>
+          {etiqueta.texto}
         </span>
         <h1 className="text-2xl font-bold text-[#1B1B1B]">Reserva {reserva.codigo}</h1>
         <p className="text-sm text-[#5A5A5A]">
@@ -143,25 +171,30 @@ export default async function PaginaReserva({
         <Fila nombre="Total" valor={soles(reserva.monto)} fuerte />
       </dl>
 
-      {reserva.estado === "pendiente" && !vencida && (
-        <PagoReserva
-          codigo={reserva.codigo}
-          monto={Number(reserva.monto)}
-          expiraEn={reserva.expira_en}
-          pagoAvisadoEn={reserva.pago_avisado_en ?? null}
-          pagos={reserva.medios_pago}
-          medioInicial={reserva.medio_pago ?? medio}
-          falloAviso={aviso === "fallo"}
-          ahoraServidor={Date.now()}
-          duenoNombre={reserva.dueno_nombre ?? null}
-          duenoCelular={reserva.dueno_celular ?? null}
-          nombreCliente={reserva.nombre_cliente ?? null}
-          canchaNombre={reserva.cancha_nombre}
-          canchaId={reserva.cancha_id ?? ""}
-          pagosCambiadoEn={reserva.medios_pago_cambiado_en ?? null}
-          cuando={`${fmtFecha(reserva.inicio, { weekday: "long", day: "numeric", month: "long" })}, ${hora(reserva.inicio)} – ${hora(reserva.fin)}`}
-        />
-      )}
+      {/* El pago: solo su jugador lo ve y lo responde (el dueño lo hace desde su panel) */}
+      {FASES_PAGO.has(fase.fase) &&
+        (reserva.soy_jugador ? (
+          <PagoReserva
+            codigo={reserva.codigo}
+            r={reserva}
+            pagos={reserva.medios_pago}
+            medioInicial={reserva.medio_pago ?? medio}
+            falloAviso={aviso === "fallo"}
+            ahoraServidor={ahora}
+            duenoNombre={reserva.dueno_nombre ?? null}
+            pagosCambiadoEn={reserva.medios_pago_cambiado_en ?? null}
+          />
+        ) : (
+          reserva.estado === "pendiente" && (
+            <p className="rounded-2xl bg-[#F5F3FF] p-4 text-sm text-[#4C1D95]">
+              Esta es la página del jugador. Responde su pago desde{" "}
+              <Link href="/panel" className="font-bold underline">
+                tu panel
+              </Link>
+              .
+            </p>
+          )
+        ))}
 
       {reserva.estado === "confirmada" && !jugado && (
         <p className="rounded-2xl bg-[#DCF5EA] p-4 text-sm font-medium text-[#0F7A55]">
@@ -189,33 +222,43 @@ export default async function PaginaReserva({
         <CalificarReserva codigo={reserva.codigo} canchaNombre={reserva.cancha_nombre} />
       )}
 
-      {vencida && (
-        <p className="rounded-2xl bg-[#F4F4F4] p-4 text-sm text-[#5A5A5A]">
-          {reserva.pago_avisado_en
-            ? "El dueño no confirmó a tiempo tu reserva en efectivo y el horario se liberó. Puedes hacer una nueva reserva."
-            : "Pasaron los 10 minutos sin aviso de pago y el horario se liberó. Puedes hacer una nueva reserva."}
-        </p>
-      )}
-
-      {reserva.estado === "cancelada" &&
-        (reserva.cancelada_por ? (
-          <EstadoDevolucion
-            codigo={reserva.codigo}
-            canceladaPor={reserva.cancelada_por}
-            motivo={reserva.motivo_cancelacion ?? null}
-            monto={reserva.devolucion_monto == null ? null : Number(reserva.devolucion_monto)}
-            venceEn={reserva.devolucion_vence_en ?? null}
-            devueltaEn={reserva.devuelta_en ?? null}
-            reclamadaEn={reserva.devolucion_reclamada_en ?? null}
-            enEfectivo={enEfectivo}
-          />
+      {/* Devolución: el dueño canceló, o un pago que llegó tarde o incompleto (030 y 038) */}
+      {((reserva.estado === "cancelada" && reserva.cancelada_por) || hayDevolucion) ? (
+        <EstadoDevolucion
+          codigo={reserva.codigo}
+          canceladaPor={reserva.cancelada_por ?? "cancha"}
+          titulo={
+            reserva.devolucion_motivo === "pago"
+              ? reserva.pago_tardio === "llego"
+                ? "Tu pago llegó cuando el horario ya no estaba: el dueño te lo devuelve."
+                : reserva.estado === "cancelada"
+                  ? "Tu reserva se canceló."
+                  : undefined
+              : undefined
+          }
+          motivo={reserva.motivo_cancelacion ?? null}
+          monto={reserva.devolucion_monto == null ? null : Number(reserva.devolucion_monto)}
+          venceEn={reserva.devolucion_vence_en ?? null}
+          devueltaEn={reserva.devuelta_en ?? null}
+          reclamadaEn={reserva.devolucion_reclamada_en ?? null}
+          enEfectivo={enEfectivo}
+        />
+      ) : (
+        reserva.estado === "cancelada" &&
+        (fase.fase === "cancelada" && fase.pagoFalso ? (
+          <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
+            La reserva se canceló porque el dueño no recibió el pago
+            {reserva.motivo_cancelacion ? ` (${reserva.motivo_cancelacion.toLowerCase()})` : ""}. Si sí pagaste,
+            repórtalo a EasyFut abajo con tu constancia.
+          </p>
         ) : (
           <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
             Esta reserva fue cancelada y el horario quedó libre.
           </p>
-        ))}
+        ))
+      )}
 
-      {(reserva.estado === "confirmada" || (reserva.estado === "pendiente" && !!reserva.pago_avisado_en)) && (
+      {(reserva.estado === "confirmada" || esperandoDueno) && (
         <PedirCancelacion
           codigo={reserva.codigo}
           inicio={reserva.inicio}
@@ -234,7 +277,7 @@ export default async function PaginaReserva({
       )}
 
       {/* Reportar a EasyFut (jugador o dueño, cada uno con su conversación aparte) */}
-      {reserva.estado !== "expirada" && <CasoReporte codigo={reserva.codigo} />}
+      {(reserva.estado !== "expirada" || !!reserva.pago_tardio) && <CasoReporte codigo={reserva.codigo} />}
 
       <AccionesReserva
         codigo={reserva.codigo}
@@ -243,7 +286,7 @@ export default async function PaginaReserva({
         inicio={reserva.inicio}
         fin={reserva.fin}
         cuando={`${fmtFecha(reserva.inicio, { weekday: "long", day: "numeric", month: "long" })}, ${hora(reserva.inicio)} – ${hora(reserva.fin)}`}
-        puedeCancelar={reserva.estado === "pendiente" && !vencida && !reserva.pago_avisado_en}
+        puedeCancelar={fase.fase === "por_pagar"}
         activa={reserva.estado === "confirmada" || (reserva.estado === "pendiente" && !vencida)}
       />
 

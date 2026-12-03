@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 type Cliente = {
   celular: string;
@@ -40,6 +41,7 @@ export default function AdminClientes() {
   const [abierto, setAbierto] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const { confirmar } = useDialogo();
 
   // Última búsqueda pedida: una respuesta vieja ("ab") no pisa a la nueva ("abc")
   const ultima = useRef("");
@@ -74,12 +76,21 @@ export default function AdminClientes() {
   }
 
   async function desbloquear(c: Cliente) {
-    if (!confirm(`¿Desbloquear +51 ${c.celular} en toda EasyFut?`)) return;
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const { error } = await supabase.rpc("admin_desbloquear_cliente", { p_celular: c.celular });
-    if (error) return setError(traducir(error.message));
-    cargar(buscar.trim());
+    const ok = await confirmar({
+      titulo: `¿Desbloquear +51 ${c.celular} en toda EasyFut?`,
+      datos: [
+        { etiqueta: "Nombre", valor: c.nombre ?? "Sin nombre" },
+        { etiqueta: "Motivo del bloqueo", valor: c.bloqueo_motivo ?? "Sin motivo" },
+      ],
+      boton: "Desbloquear",
+      accion: async () => {
+        const { error } = await supabase.rpc("admin_desbloquear_cliente", { p_celular: c.celular });
+        return error ? traducir(error.message) : null;
+      },
+    });
+    if (ok) cargar(buscar.trim());
   }
 
   const visibles = (lista ?? []).filter((c) =>

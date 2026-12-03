@@ -21,7 +21,7 @@ export default function ClaveEfectivo({ codigo, monto }: { codigo: string; monto
         if (/sin_permiso|sin_sesion|no_aplica|JWT/i.test(error.message)) return;
         setFalla(
           /clave_efectivo|does not exist|schema cache/i.test(error.message)
-            ? "Falta ejecutar la migración 029 en Supabase."
+            ? "Esta opción todavía no está disponible. Inténtalo más tarde."
             : "No pudimos cargar tu código de pago. Recarga la página."
         );
         return;

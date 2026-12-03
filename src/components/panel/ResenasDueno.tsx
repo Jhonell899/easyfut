@@ -28,7 +28,7 @@ export default function ResenasDueno({ canchaId }: { canchaId: string }) {
       .select("id, estrellas, comentario, nombre, respuesta, oculta, created_at")
       .eq("cancha_id", canchaId)
       .order("created_at", { ascending: false });
-    if (error) setError("Falta ejecutar la migración 017 en Supabase.");
+    if (error) setError("No pudimos cargar tus reseñas. Recarga la página.");
     setLista((data ?? []) as Resena[]);
   }, [canchaId]);
 

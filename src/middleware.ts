@@ -58,6 +58,10 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
+// No pasan por aquí (no necesitan sesión y así no se consulta a Supabase en cada una): archivos
+// estáticos, íconos, el manifiesto, el service worker y los avisos push (que validan su propia clave)
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|iconos/|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|api/avisos/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
 };

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 type Reporte = {
   id: string;
@@ -40,6 +41,7 @@ export default function AdminChats() {
   const [abierto, setAbierto] = useState<string | null>(null);
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const { pedirTexto } = useDialogo();
 
   const cargar = useCallback(async () => {
     if (!supabase) return;
@@ -66,18 +68,26 @@ export default function AdminChats() {
 
   async function revisar(r: Reporte, bloquear: boolean | null) {
     if (!supabase) return;
-    const pregunta =
-      bloquear === true
-        ? "Se cerrará el chat para siempre: ninguno de los dos podrá escribir. Nota interna (opcional):"
-        : bloquear === false
-          ? "Se volverá a abrir el chat. Nota interna (opcional):"
-          : "Nota interna (opcional):";
-    const nota = window.prompt(pregunta, "");
-    if (nota === null) return;
     setOcupado(r.id);
-    const { error } = await supabase.rpc("admin_revisar_reporte_chat", { p_id: r.id, p_nota: nota, p_bloquear: bloquear });
+    await pedirTexto({
+      titulo:
+        bloquear === true ? "¿Cerrar el chat?" : bloquear === false ? "¿Reabrir el chat?" : "¿Marcar el reporte como revisado?",
+      mensaje:
+        bloquear === true
+          ? "Se cerrará el chat para siempre: ninguno de los dos podrá escribir."
+          : bloquear === false
+            ? "Se volverá a abrir el chat."
+            : undefined,
+      campo: { etiqueta: "Nota interna (opcional)", multilinea: true, max: 300 },
+      peligro: bloquear === true,
+      boton: bloquear === true ? "Cerrar el chat" : bloquear === false ? "Reabrir chat" : "Revisado, todo bien",
+      accion: async (nota) => {
+        const { error } = await supabase.rpc("admin_revisar_reporte_chat", { p_id: r.id, p_nota: nota, p_bloquear: bloquear });
+        return error ? "No se pudo guardar." : null;
+      },
+    });
     setOcupado(null);
-    if (error) window.alert("No se pudo guardar.");
+    // Se recarga al cerrar la ventana, también si falló: así se ve el estado real del reporte
     cargar();
   }
 

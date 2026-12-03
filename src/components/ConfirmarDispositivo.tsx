@@ -59,7 +59,7 @@ export default function ConfirmarDispositivo({ destino }: { destino: string }) {
       <button
         type="button"
         onClick={async () => {
-          await supabaseNavegador()?.auth.signOut();
+          await supabaseNavegador()?.auth.signOut({ scope: "local" });
           window.location.assign("/");
         }}
         className="text-center text-sm text-[#5A5A5A]"

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import {
+  borrarFoto,
   filaSinPagos,
   pagosParaGuardar,
   franjasParaGuardar,
@@ -58,6 +59,8 @@ export default function GestorCancha({
     horario: JSON.stringify(franjasParaGuardar(horarioDesdeFranjas(franjas))),
   }));
   const [guardando, setGuardando] = useState(false);
+  // Fotos y QR que la cancha tiene guardados: los que se quiten se borran recién al guardar
+  const archivosGuardados = useRef({ fotos: cancha.fotos, qr: cancha.pagos.qr || null });
   const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(
     nueva ? { tipo: "ok", texto: "¡Tu cancha ya está publicada! Los jugadores ya pueden reservarla." } : null
   );
@@ -117,6 +120,14 @@ export default function GestorCancha({
       pagos: JSON.stringify(pagosParaGuardar(datos.pagos)),
       horario: JSON.stringify(franjasParaGuardar(horario)),
     });
+    // Ya guardado: se borran del almacenamiento las fotos y el QR que se quitaron (si falla, no pasa nada)
+    const antes = archivosGuardados.current;
+    const quitados = [
+      ...antes.fotos.filter((u) => !datos.fotos.includes(u)),
+      ...(antes.qr && antes.qr !== (datos.pagos.qr || null) ? [antes.qr] : []),
+    ];
+    archivosGuardados.current = { fotos: datos.fotos, qr: datos.pagos.qr || null };
+    for (const u of quitados) borrarFoto(supabase, u).catch(() => {});
     await refrescarPublico(cancha.slug);
     setGuardando(false);
     setMensaje({ tipo: "ok", texto: "Cambios guardados." });

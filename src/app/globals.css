@@ -116,7 +116,9 @@ button:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
-[role="dialog"]:focus-visible {
+[role="dialog"]:focus-visible,
+[role="alertdialog"]:focus-visible,
+dialog:focus-visible {
   outline: 2px solid #6d28d9;
   outline-offset: 2px;
 }

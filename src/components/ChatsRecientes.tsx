@@ -29,7 +29,7 @@ export default function ChatsRecientes({ titulo = "Chats" }: { titulo?: string }
     cargar();
     // Si llega un mensaje nuevo a cualquiera de mis chats, actualizar la lista
     const canal = supabase
-      .channel("mis-chats")
+      .channel(`mis-chats-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes_chat" }, () => cargar())
       .subscribe();
     return () => {

@@ -17,7 +17,6 @@ import {
   NOMBRE_DIA,
   SERVICIOS,
   SUPERFICIES,
-  borrarFoto,
   subirFoto,
   traducirError,
   type DatosCancha,
@@ -450,10 +449,10 @@ export function EditorFotos({ datos, cambiar }: EditorProps) {
     if (input.current) input.current.value = "";
   }
 
+  // El archivo NO se borra aquí: si el dueño descarta los cambios, la cancha seguiría usándolo.
+  // Se borra al guardar (GestorCancha).
   function quitar(url: string) {
     cambiar({ fotos: datos.fotos.filter((f) => f !== url) });
-    const supabase = supabaseNavegador();
-    if (supabase) borrarFoto(supabase, url);
   }
 
   function portada(url: string) {
@@ -546,8 +545,8 @@ export function EditorPagos({ datos, cambiar }: EditorProps) {
     setSubiendo(true);
     setError(null);
     try {
+      // El QR anterior se borra recién al guardar (GestorCancha), no antes
       const url = await subirFoto(supabase, archivo);
-      if (p.qr) borrarFoto(supabase, p.qr);
       poner({ qr: url });
     } catch (e) {
       setError(traducirError(e instanceof Error ? e.message : ""));

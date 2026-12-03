@@ -87,7 +87,14 @@ export default async function Panel() {
     );
   }
 
-  const [{ data: canchas }, { data: reservas }, { data: datosSaldo }, { data: movimientos }, { count: totalReservas }] =
+  const [
+    { data: canchas },
+    { data: reservas },
+    { data: datosSaldo },
+    { data: regalos },
+    { count: otrosAFavor },
+    { count: totalReservas },
+  ] =
     await Promise.all([
       supabase
         .from("canchas")
@@ -103,8 +110,15 @@ export default async function Panel() {
         .order("inicio")
         .limit(30),
       supabase.rpc("mi_saldo"), // migración 021
-      // De dónde viene el saldo (para saber si todavía es el bono de bienvenida)
-      supabase.from("movimientos_saldo").select("tipo, monto").eq("dueno_id", user.id),
+      // De dónde viene el saldo (para saber si todavía es el bono de bienvenida), sin traer
+      // todos los movimientos: los regalos y si hay algún otro movimiento a favor
+      supabase.from("movimientos_saldo").select("tipo, monto").eq("dueno_id", user.id).eq("tipo", "regalo"),
+      supabase
+        .from("movimientos_saldo")
+        .select("tipo", { count: "exact", head: true })
+        .eq("dueno_id", user.id)
+        .not("tipo", "in", "(regalo,reserva)")
+        .gt("monto", 0),
       // ¿Ya recibió alguna reserva alguna vez? (para la guía de primeros pasos)
       supabase
         .from("reservas")
@@ -131,9 +145,8 @@ export default async function Panel() {
   const tieneCanchas = misCanchas.length > 0;
 
   // El saldo es solo el bono de bienvenida mientras no haya recargas ni ajustes a favor
-  const movs = (movimientos ?? []) as Movimiento[];
-  const bono = movs.filter((m) => m.tipo === "regalo").reduce((s, m) => s + Number(m.monto), 0);
-  const soloBono = bono > 0 && !movs.some((m) => m.tipo !== "regalo" && m.tipo !== "reserva" && Number(m.monto) > 0);
+  const bono = ((regalos ?? []) as Movimiento[]).reduce((s, m) => s + Number(m.monto), 0);
+  const soloBono = bono > 0 && (otrosAFavor ?? 0) === 0;
 
   // Guía de primeros pasos: se muestra hasta recibir la primera reserva
   const pasos: Paso[] = [
@@ -195,7 +208,8 @@ export default async function Panel() {
             <p className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm shadow-sm">
               <span className="rounded-full bg-[#DCF5EA] px-2 py-0.5 text-xs font-bold text-[#0F7A55]">✓ WhatsApp confirmado</span>
               <span className="text-[#5A5A5A]">
-                Contacto público: <strong className="text-[#1B1B1B]">+51 {perfil.celular_verificado}</strong>
+                Tus jugadores lo ven al confirmar su reserva:{" "}
+                <strong className="text-[#1B1B1B]">+51 {perfil.celular_verificado}</strong>
               </span>
             </p>
           ) : (

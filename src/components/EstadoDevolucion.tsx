@@ -21,9 +21,12 @@ export default function EstadoDevolucion({
   devueltaEn,
   reclamadaEn,
   enEfectivo,
+  titulo,
 }: {
   codigo: string;
   canceladaPor: "cancha" | "jugador";
+  /** Otro título (por ejemplo, un pago que llegó tarde: migración 038) */
+  titulo?: string;
   motivo: string | null;
   monto: number | null;
   venceEn: string | null;
@@ -58,7 +61,7 @@ export default function EstadoDevolucion({
   return (
     <section className="flex flex-col gap-2 rounded-2xl bg-red-50 p-4 text-sm text-red-900">
       <p className="font-bold">
-        {canceladaPor === "cancha" ? "La cancha canceló tu reserva." : "Tu reserva se canceló a tu pedido."}
+        {titulo ?? (canceladaPor === "cancha" ? "La cancha canceló tu reserva." : "Tu reserva se canceló a tu pedido.")}
         {motivo && <span className="font-normal"> Motivo: {motivo}.</span>}
       </p>
 
@@ -101,7 +104,11 @@ export default function EstadoDevolucion({
           </button>
         )
       )}
-      {error && <p className="text-xs">{error}</p>}
+      {error && (
+        <p className="text-xs" role="alert">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

@@ -8,3 +8,4 @@ export { Insignia, type TonoInsignia } from "./Insignia";
 export { Aviso, type TonoAviso } from "./Aviso";
 export { Esqueleto, EsqueletoLista, Vacio } from "./Estados";
 export { cx } from "./cx";
+export { ProveedorDialogo, useDialogo, useConfirmar, type DatoDialogo } from "./Dialogo";

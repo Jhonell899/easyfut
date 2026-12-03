@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 type Props = {
   codigo: string;
@@ -20,10 +21,14 @@ type Props = {
 /** 2026-11-15T00:00:00.000Z → 20261115T000000Z (formato de calendario) */
 const fechaCal = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
+/** Texto seguro para un archivo de calendario (.ics): \ ; , y saltos de línea se escapan */
+const textoIcs = (t: string) =>
+  t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+
 export default function AccionesReserva(p: Props) {
   const router = useRouter();
+  const { confirmar } = useDialogo();
   const [cancelando, setCancelando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
 
   const titulo = `Fútbol en ${p.canchaNombre}`;
@@ -43,9 +48,9 @@ export default function AccionesReserva(p: Props) {
       `DTSTAMP:${fechaCal(new Date().toISOString())}`,
       `DTSTART:${fechaCal(p.inicio)}`,
       `DTEND:${fechaCal(p.fin)}`,
-      `SUMMARY:${titulo}`,
-      `LOCATION:${lugar.replace(/,/g, "\\,")}`,
-      `DESCRIPTION:${detalle}`,
+      `SUMMARY:${textoIcs(titulo)}`,
+      `LOCATION:${textoIcs(lugar)}`,
+      `DESCRIPTION:${textoIcs(detalle)}`,
       "BEGIN:VALARM",
       "TRIGGER:-PT1H",
       "ACTION:DISPLAY",
@@ -59,7 +64,8 @@ export default function AccionesReserva(p: Props) {
     a.href = url;
     a.download = `easyfut-${p.codigo}.ics`;
     a.click();
-    URL.revokeObjectURL(url);
+    // Algunos navegadores (Safari) todavía leen el archivo justo después del clic
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
 
   async function compartir() {
@@ -85,22 +91,27 @@ export default function AccionesReserva(p: Props) {
   async function cancelar() {
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    if (!confirm("¿Cancelar esta reserva? El horario quedará libre para otros jugadores.")) return;
-    setCancelando(true);
-    setError(null);
-    const { error } = await supabase.rpc("cancelar_reserva", { p_codigo: p.codigo });
-    setCancelando(false);
-    if (error)
-      return setError(
-        /contacta_al_dueno/.test(error.message)
+    const ok = await confirmar({
+      titulo: "¿Cancelar esta reserva?",
+      mensaje: "El horario quedará libre para otros jugadores.",
+      peligro: true,
+      boton: "Cancelar reserva",
+      // El error se muestra dentro de la ventana
+      accion: async () => {
+        setCancelando(true);
+        const { error } = await supabase.rpc("cancelar_reserva", { p_codigo: p.codigo });
+        setCancelando(false);
+        if (!error) return null;
+        return /contacta_al_dueno/.test(error.message)
           ? "Esta reserva ya tiene un pago avisado o confirmado. Coordina la cancelación con el dueño."
           : /sin_permiso|permission denied/i.test(error.message)
             ? "Ingresa con la cuenta con la que hiciste esta reserva para cancelarla."
           : /cancelar_reserva|does not exist|schema cache/i.test(error.message)
-            ? "Falta ejecutar la migración 013 en Supabase."
-            : "No pudimos cancelar la reserva. Inténtalo de nuevo."
-      );
-    router.refresh();
+            ? "Esta opción todavía no está disponible. Inténtalo más tarde."
+            : "No pudimos cancelar la reserva. Inténtalo de nuevo.";
+      },
+    });
+    if (ok) router.refresh();
   }
 
   const boton = "flex flex-col items-center gap-1 rounded-xl bg-white p-3 text-center text-xs font-bold text-[#1B1B1B] shadow-sm hover:bg-[#FAFAFA]";
@@ -150,12 +161,6 @@ export default function AccionesReserva(p: Props) {
           </button>
         )}
       </div>
-
-      {error && (
-        <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
-          {error}
-        </p>
-      )}
     </section>
   );
 }

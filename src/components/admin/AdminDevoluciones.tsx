@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha, soles } from "@/lib/horario";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 type Alerta = {
   id: string;
@@ -13,7 +14,7 @@ type Alerta = {
   jugador_nombre: string | null;
   jugador_celular: string | null;
   monto: number;
-  motivo: "cierre" | "cancha" | "jugador";
+  motivo: "cierre" | "cancha" | "jugador" | "pago";
   vence_en: string;
   devuelta_en: string | null;
   operacion: string | null;
@@ -24,6 +25,7 @@ const MOTIVO: Record<string, string> = {
   cierre: "Cierre de la cancha",
   cancha: "La cancha canceló",
   jugador: "El jugador pidió cancelar",
+  pago: "Pago tardío, incompleto o confirmado por EasyFut",
 };
 
 const fecha = (iso: string) =>
@@ -44,6 +46,7 @@ export default function AdminDevoluciones() {
   const [lista, setLista] = useState<Alerta[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const { pedirTexto } = useDialogo();
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
@@ -59,15 +62,21 @@ export default function AdminDevoluciones() {
   }, [cargar]);
 
   async function resolver(a: Alerta) {
-    const nota = prompt("Nota (opcional): ¿cómo se resolvió?", "");
-    if (nota === null) return;
-    const supabase = supabaseNavegador();
-    if (!supabase) return;
     setOcupado(a.id);
-    const { error } = await supabase.rpc("admin_resolver_devolucion", { p_devolucion: a.id, p_nota: nota });
+    const nota = await pedirTexto({
+      titulo: "¿Cómo se resolvió?",
+      mensaje: `Devolución de ${soles(a.monto)} · reserva ${a.codigo}`,
+      campo: { etiqueta: "Nota (opcional)", multilinea: true, max: 300, placeholder: "Ej. El dueño mandó la captura del Yape." },
+      boton: "Dar por resuelta",
+      accion: async (texto) => {
+        const supabase = supabaseNavegador();
+        if (!supabase) return "Falta configurar la conexión con la base.";
+        const { error } = await supabase.rpc("admin_resolver_devolucion", { p_devolucion: a.id, p_nota: texto });
+        return error ? traducir(error.message) : null;
+      },
+    });
     setOcupado(null);
-    if (error) return setError(traducir(error.message));
-    cargar();
+    if (nota !== null) cargar();
   }
 
   if (lista === null && !error) return <p className="text-sm text-[#5A5A5A]">Cargando…</p>;

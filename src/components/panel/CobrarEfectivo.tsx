@@ -26,7 +26,7 @@ export default function CobrarEfectivo({ codigo, onPagada }: { codigo: string; o
         /no_aplica/.test(error.message)
           ? "Esta reserva ya no se puede marcar como pagada."
           : /marcar_pagada_efectivo|does not exist|schema cache/i.test(error.message)
-            ? "Falta ejecutar la migración 029 en Supabase."
+            ? "Esta opción todavía no está disponible. Inténtalo más tarde."
             : "No se pudo marcar. Inténtalo de nuevo."
       );
     }

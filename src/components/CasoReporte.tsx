@@ -34,7 +34,7 @@ const MOTIVOS: Record<Lado, [string, string][]> = {
 function traducir(msg: string) {
   if (/demasiados_mensajes/.test(msg)) return "Enviaste muchos mensajes hoy. Espera la respuesta de EasyFut.";
   if (/texto_invalido/.test(msg)) return "Escribe un mensaje (máximo 1000 caracteres).";
-  if (/enviar_reporte|does not exist|schema cache/i.test(msg)) return "Falta ejecutar la migración 031 en Supabase.";
+  if (/enviar_reporte|does not exist|schema cache/i.test(msg)) return "Esta opción todavía no está disponible. Inténtalo más tarde.";
   return "No se pudo enviar. Inténtalo de nuevo.";
 }
 

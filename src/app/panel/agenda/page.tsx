@@ -24,7 +24,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
   if (sesion.perfil?.es_admin && d) {
     return (
       <MarcoPanel subtitulo="Administrador" titulo="Agenda del día" volver={{ href: "/admin", texto: "Administración" }}>
-        <AgendaDia duenoId={d} puedeBloquearClientes={false} />
+        <AgendaDia duenoId={d} puedeBloquearClientes={false} soloLectura />
       </MarcoPanel>
     );
   }

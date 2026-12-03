@@ -52,6 +52,7 @@ export default function ListaCanchas({
 
   // Paginación y búsqueda remota
   const [cargandoMas, setCargandoMas] = useState(false);
+  const [errorMas, setErrorMas] = useState(false);
   const [hayMas, setHayMas] = useState(canchasIniciales.length >= 12);
   const [pagina, setPagina] = useState(1);
 
@@ -143,6 +144,14 @@ export default function ListaCanchas({
     };
   }, [buscar, distrito, buscarRemoto]);
 
+  // Otro distrito: la paginación vuelve a empezar (la primera página la trae buscarRemoto)
+  function cambiarDistrito(valor: string) {
+    setDistrito(valor);
+    setPagina(1);
+    setHayMas(true);
+    setErrorMas(false);
+  }
+
   async function cargarMas() {
     if (!supabase || cargandoMas || !hayMas) return;
     setCargandoMas(true);
@@ -160,7 +169,10 @@ export default function ListaCanchas({
 
     const { data, error } = await query;
     setCargandoMas(false);
-    if (error || !data || data.length === 0) {
+    // Si falla, se avisa y se puede reintentar (antes el botón desaparecía en silencio)
+    if (error) return setErrorMas(true);
+    setErrorMas(false);
+    if (!data || data.length === 0) {
       setHayMas(false);
       return;
     }
@@ -229,7 +241,7 @@ export default function ListaCanchas({
 
   function limpiarFiltros() {
     setBuscar("");
-    setDistrito("");
+    cambiarDistrito("");
     setActivo("todas");
     setHora("");
   }
@@ -267,14 +279,14 @@ export default function ListaCanchas({
               onChange={(e) => setBuscar(e.target.value)}
               placeholder="Buscar por club, cancha, distrito o calle..."
               aria-label="Buscar canchas"
-              className="min-w-0 flex-1 bg-transparent py-2.5 sm:py-3 px-2 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+              className="min-w-0 flex-1 bg-transparent py-2.5 sm:py-3 px-2 text-sm text-slate-800 outline-none placeholder:text-slate-500"
             />
             {buscar && (
               <button
                 type="button"
                 onClick={() => setBuscar("")}
                 aria-label="Limpiar búsqueda"
-                className="rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-800"
+                className="rounded-full p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-800"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M18 6L6 18M6 6l12 12" />
@@ -287,7 +299,7 @@ export default function ListaCanchas({
           <div className="lg:col-span-3 relative">
             <select
               value={distrito}
-              onChange={(e) => setDistrito(e.target.value)}
+              onChange={(e) => cambiarDistrito(e.target.value)}
               aria-label="Distrito"
               className="w-full appearance-none rounded-2xl border border-slate-200 bg-slate-50/70 py-2.5 sm:py-3 px-3.5 pr-8 text-xs sm:text-sm font-medium text-slate-800 outline-none focus:border-violet-500 focus:bg-white focus:ring-2 focus:ring-violet-500/20 transition-all"
             >
@@ -409,6 +421,18 @@ export default function ListaCanchas({
         )}
       </div>
 
+      {/* Búsqueda por hora: mientras consulta y si falla (antes no se veía nada) */}
+      {hora && (buscandoLibres || errorLibres) && (
+        <p
+          className={`rounded-xl px-3 py-2 text-sm ${errorLibres ? "bg-amber-50 font-bold text-amber-900" : "bg-violet-50 text-violet-800"}`}
+          role={errorLibres ? "alert" : "status"}
+        >
+          {errorLibres
+            ? "No pudimos ver qué canchas están libres a esa hora. Te mostramos todas; inténtalo de nuevo."
+            : "Buscando canchas libres a esa hora…"}
+        </p>
+      )}
+
       {/* Grid Responsive de Canchas: 1 col móvil, 2 cols tablet, 3 cols desktop */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         {visibles.map(({ c, km }) => (
@@ -430,6 +454,8 @@ export default function ListaCanchas({
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Cargando más canchas…
               </>
+            ) : errorMas ? (
+              "No se pudo cargar · Reintentar"
             ) : (
               "Explorar más canchas en Lima"
             )}

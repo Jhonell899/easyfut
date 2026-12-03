@@ -9,12 +9,15 @@ import WhatsappCliente from "@/components/panel/WhatsappCliente";
 import { aMinutos, diaSemana, fmtFecha, fmtMinutos, hoyLima, inicioDia, instante, soles, sumarDias } from "@/lib/horario";
 import { NuevaReserva, type Nuevo } from "@/components/panel/ReservasDia";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
+import AccionesPagoDueno from "@/components/panel/AccionesPagoDueno";
+import { useDialogo } from "@/components/ui/Dialogo";
 import { enlaceAvisoConfirmada } from "@/lib/avisos";
 import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
+import { etiquetaFase, fasePago, type ReservaPago, type TonoFase } from "@/lib/estadoPago";
 
 type Franja = { dia_semana: number; hora_inicio: string; hora_fin: string; precio_hora: number };
 type Cancha = { id: string; nombre: string; duracion_turno_min: number; activa: boolean; franjas: Franja[] };
-type Reserva = {
+type Reserva = ReservaPago & {
   id: string;
   codigo: string;
   cancha_id: string;
@@ -28,7 +31,6 @@ type Reserva = {
   expira_en: string | null;
   pago_avisado_en: string | null;
   cliente_id?: string | null;
-  medio_pago?: string | null;
   whatsapp_cliente?: string | null;
   pagado_en?: string | null; // migración 029: pagada en efectivo con el código del jugador
 };
@@ -41,9 +43,18 @@ const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit"
 
 /**
  * Agenda de un día con TODAS las canchas de un dueño: una columna por cancha.
- * La usan el dueño (puede bloquear clientes) y el administrador.
+ * La usan el dueño (puede bloquear clientes y responder pagos) y el administrador (solo mira).
  */
-export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId: string; puedeBloquearClientes: boolean }) {
+export default function AgendaDia({
+  duenoId,
+  puedeBloquearClientes,
+  soloLectura = false,
+}: {
+  duenoId: string;
+  puedeBloquearClientes: boolean;
+  /** El administrador mirando la agenda de un dueño: sin botones de pago */
+  soloLectura?: boolean;
+}) {
   const hoy = hoyLima();
   const [desde, setDesde] = useState(hoy);
   const [fecha, setFecha] = useState(hoy);
@@ -77,9 +88,17 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
   // Reservas del día de todas sus canchas
   const detalle = (reservas ?? []).find((x) => x.id === detalleId) ?? null;
   const pedido = useRef("");
+  const ultimoCierre = useRef(0);
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
+    // Lo que ya venció se cierra con su resultado (migración 038), como mucho cada 20 s
+    if (!soloLectura && Date.now() - ultimoCierre.current > 20_000) {
+      ultimoCierre.current = Date.now();
+      const { error: errorCierre } = await supabase.rpc("cerrar_vencidas");
+      if (errorCierre && !/does not exist|schema cache|Could not find/i.test(errorCierre.message))
+        console.warn("No se pudieron cerrar las reservas vencidas:", errorCierre.message);
+    }
     // Último día pedido: si el dueño cambia rápido de día, una respuesta vieja se ignora
     const clave = `${duenoId}|${fecha}`;
     pedido.current = clave;
@@ -96,7 +115,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
     if (error) return setError("No pudimos cargar las reservas. Revisa tu conexión y vuelve a intentar.");
     setError(null);
     setReservas((data ?? []) as unknown as Reserva[]);
-  }, [duenoId, fecha]);
+  }, [duenoId, fecha, soloLectura]);
 
   useEffect(() => {
     setReservas(null);
@@ -107,7 +126,8 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
   useEffect(() => {
     const supabase = supabaseNavegador();
     const canal = supabase
-      ?.channel(`agenda-${duenoId}`)
+      // Nombre único: si la agenda se vuelve a montar rápido, no reutiliza un canal que se está cerrando
+      ?.channel(`agenda-${duenoId}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "reservas" }, () => cargar())
       .subscribe();
     return () => {
@@ -192,7 +212,11 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
 
       <Leyenda />
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && (
+        <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
+          {error}
+        </p>
+      )}
 
       {canchas === null || reservas === null ? (
         <div className="h-72 animate-pulse rounded-2xl bg-white" />
@@ -274,7 +298,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
                     {suyas.map((r) => {
                       const ini = minutos(r.inicio);
                       const fin = minutos(r.fin);
-                      const estilo = estiloReserva(r);
+                      const estilo = estiloReserva(r, ahora ?? Date.now());
                       return (
                         <button
                           key={r.id}
@@ -319,6 +343,7 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
           cancha={canchas?.find((c) => c.id === detalle.cancha_id)?.nombre ?? ""}
           historial={historial}
           puedeBloquearClientes={puedeBloquearClientes}
+          soloLectura={soloLectura}
           onCerrar={() => setDetalleId(null)}
           onCambio={() => {
             setDetalleId(null);
@@ -330,18 +355,33 @@ export default function AgendaDia({ duenoId, puedeBloquearClientes }: { duenoId:
   );
 }
 
-function estiloReserva(r: Reserva): { texto: string; clase: string } {
-  if (r.estado === "bloqueo") return { texto: "Bloqueado", clase: "bg-[#E8E8E8] text-[#5A5A5A]" };
-  if (r.estado === "confirmada") return { texto: `Pagada · ${soles(r.monto)}`, clase: "bg-[#0F7A55] text-white" };
-  if (r.pago_avisado_en) return { texto: "Dice que pagó", clase: "bg-[#18A058] text-white ring-2 ring-[#C4B5FD]" };
-  return { texto: "Esperando pago", clase: "bg-amber-100 text-amber-900" };
+// Color del bloque en la agenda según lo que pasa con el pago (migración 038)
+const BLOQUE: Record<TonoFase, string> = {
+  amarillo: "bg-amber-100 text-amber-900",
+  morado: "bg-[#18A058] text-white ring-2 ring-[#C4B5FD]",
+  rojo: "bg-red-600 text-white",
+  verde: "bg-[#0F7A55] text-white",
+  gris: "bg-[#E8E8E8] text-[#5A5A5A]",
+};
+
+function estiloReserva(r: Reserva, ahora: number): { texto: string; clase: string } {
+  if (r.estado === "bloqueo") return { texto: "Bloqueado", clase: BLOQUE.gris };
+  if (r.estado === "confirmada") {
+    // En efectivo se cobra en la cancha: no está pagada hasta que el dueño escribe el código
+    if (r.medio_pago === "efectivo" && !r.pagado_en)
+      return { texto: `Efectivo · cobra ${soles(r.monto)}`, clase: "bg-[#0F7A55]/80 text-white" };
+    return { texto: `Pagada · ${soles(r.monto)}`, clase: BLOQUE.verde };
+  }
+  const e = etiquetaFase(fasePago(r, ahora), "dueno");
+  return { texto: e.texto, clase: BLOQUE[e.tono] };
 }
 
 function Leyenda() {
   const items = [
     { texto: "Libre", clase: "border border-dashed border-[#CFDCD5] bg-white" },
     { texto: "Esperando pago", clase: "bg-amber-100" },
-    { texto: "Dice que pagó", clase: "bg-[#18A058]" },
+    { texto: "Por confirmar", clase: "bg-[#18A058]" },
+    { texto: "Responde ya", clase: "bg-red-600" },
     { texto: "Pagada", clase: "bg-[#0F7A55]" },
     { texto: "Bloqueado", clase: "bg-[#E8E8E8]" },
   ];
@@ -349,7 +389,7 @@ function Leyenda() {
     <div className="flex flex-wrap gap-x-3 gap-y-1 px-1 text-[11px] text-[#5A5A5A]">
       {items.map((i) => (
         <span key={i.texto} className="flex items-center gap-1">
-          <span className={`h-3 w-3 rounded ${i.clase}`} />
+          <span className={`h-3 w-3 rounded ${i.clase}`} aria-hidden="true" />
           {i.texto}
         </span>
       ))}
@@ -374,6 +414,7 @@ function DetalleReserva({
   cancha,
   historial,
   puedeBloquearClientes,
+  soloLectura,
   onCerrar,
   onCambio,
 }: {
@@ -381,34 +422,51 @@ function DetalleReserva({
   cancha: string;
   historial: ReturnType<typeof useHistorial>;
   puedeBloquearClientes: boolean;
+  soloLectura: boolean;
   onCerrar: () => void;
   onCambio: () => void;
 }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { confirmar } = useDialogo();
+  // Reloj propio: los plazos del pago corren en minutos y segundos
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
   const h = historial.mapa[r.id];
   // El celular solo llega de la base cuando corresponde (migración 034)
   const celular = h?.celular ?? null;
 
-  async function actualizar(estado: "confirmada" | "cancelada") {
-    if (estado === "cancelada" && !confirm(r.pago_avisado_en && r.estado === "pendiente"
-      ? r.medio_pago === "efectivo"
-        ? `¿Rechazar la reserva en efectivo de ${r.nombre_cliente}? El horario quedará libre.`
-        : `¿No te llegó el pago de ${r.nombre_cliente}? La reserva se cancelará y contará como pago falso.`
-      : `¿Cancelar la reserva de ${r.nombre_cliente}? El horario quedará libre.`)) return;
+  // Solo reservas que anotó el dueño (las de jugadores van por AccionesPagoDueno o CancelarConfirmada)
+  async function cancelarPropia() {
+    if (
+      !(await confirmar({
+        titulo: `¿Cancelar la reserva de ${r.nombre_cliente ?? "este horario"}?`,
+        mensaje: "El horario quedará libre.",
+        peligro: true,
+        boton: "Cancelar reserva",
+      }))
+    )
+      return;
     const supabase = supabaseNavegador();
-    if (!supabase) return;
+    if (!supabase) return setError("Falta configurar la conexión con la base.");
+    setError(null);
     setOcupado(true);
-    const { data, error } = await supabase.from("reservas").update({ estado, expira_en: null }).eq("id", r.id).select("id");
+    const { data, error } = await supabase.from("reservas").update({ estado: "cancelada", expira_en: null }).eq("id", r.id).select("id");
     setOcupado(false);
-    if (error) return setError(/reserva_vencida/.test(error.message) ? "Esa reserva ya venció." : "No se pudo actualizar.");
+    if (error) return setError("No se pudo cancelar la reserva.");
     if (!data?.length) return setError("No se aplicó el cambio: tu sesión puede haber vencido o la reserva cambió. Recarga la página.");
     onCambio();
   }
 
   async function quitarBloqueo() {
+    const supabase = supabaseNavegador();
+    if (!supabase) return setError("Falta configurar la conexión con la base.");
+    setError(null);
     setOcupado(true);
-    const { data, error } = await supabaseNavegador()!.from("reservas").delete().eq("id", r.id).select("id");
+    const { data, error } = await supabase.from("reservas").delete().eq("id", r.id).select("id");
     setOcupado(false);
     if (error) return setError("No se pudo quitar el bloqueo.");
     if (!data?.length) return setError("No se aplicó el cambio: tu sesión puede haber vencido o la reserva cambió. Recarga la página.");
@@ -416,7 +474,7 @@ function DetalleReserva({
   }
 
   useCerrarConEscape(onCerrar);
-  const estilo = estiloReserva(r);
+  const estilo = estiloReserva(r, ahora);
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40 sm:items-center" onClick={onCerrar}>
       <div
@@ -476,32 +534,25 @@ function DetalleReserva({
           </div>
         )}
         {r.nota && <p className="text-sm text-[#5A5A5A]">{r.nota}</p>}
-        {r.estado === "pendiente" && r.pago_avisado_en && (
-          <p className="rounded-xl bg-[#F5F3FF] px-3 py-2 text-sm text-[#4C1D95]">
-            Busca en tu Yape o Plin un pago de <strong>{soles(r.monto)}</strong> con el mensaje{" "}
-            <strong className="font-mono">{r.codigo}</strong>.
+        {/* Pago de un jugador: confirmar, "No me llegó", otro monto, deshacer… (migración 038) */}
+        {r.estado === "pendiente" && (
+          <AccionesPagoDueno r={r} ahora={ahora} tamano="lg" soloLectura={soloLectura} onHecho={onCambio} />
+        )}
+
+        {error && (
+          <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
+            {error}
           </p>
         )}
 
-        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-
+        {!soloLectura && (
         <div className="flex flex-wrap gap-2">
-          {r.estado === "pendiente" && (
-            <>
-              <button type="button" disabled={ocupado} onClick={() => actualizar("cancelada")} className="flex-1 rounded-xl border border-[#E3E3E3] py-3 font-bold disabled:opacity-50">
-                {r.pago_avisado_en ? (r.medio_pago === "efectivo" ? "Rechazar" : "No me llegó") : "Cancelar"}
-              </button>
-              <button type="button" disabled={ocupado} onClick={() => actualizar("confirmada")} className="flex-[2] rounded-xl bg-[#6D28D9] py-3 font-bold text-white disabled:opacity-50">
-                Confirmar pago
-              </button>
-            </>
-          )}
           {r.estado === "confirmada" && (
             <>
               {r.cliente_id ? (
                 <CancelarConfirmada codigo={r.codigo} nombre={r.nombre_cliente} onHecho={onCambio} grande />
               ) : (
-                <button type="button" disabled={ocupado} onClick={() => actualizar("cancelada")} className="flex-1 rounded-xl border border-[#E3E3E3] py-3 font-bold disabled:opacity-50">
+                <button type="button" disabled={ocupado} onClick={cancelarPropia} className="flex-1 rounded-xl border border-[#E3E3E3] py-3 font-bold disabled:opacity-50">
                   Cancelar reserva
                 </button>
               )}
@@ -523,6 +574,7 @@ function DetalleReserva({
             </button>
           )}
         </div>
+        )}
         {puedeBloquearClientes && r.estado !== "bloqueo" && (
           <div className="flex justify-end">
             <BotonBloquear

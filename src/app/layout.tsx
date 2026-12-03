@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import BarraInferior from "@/components/BarraInferior";
 import RedirigirEnlace from "@/components/RedirigirEnlace";
+import { ProveedorDialogo } from "@/components/ui/Dialogo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,9 +25,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es">
       <body className="antialiased">
-        {children}
-        <BarraInferior />
-        <RedirigirEnlace />
+        <ProveedorDialogo>
+          {children}
+          <BarraInferior />
+          <RedirigirEnlace />
+        </ProveedorDialogo>
       </body>
     </html>
   );

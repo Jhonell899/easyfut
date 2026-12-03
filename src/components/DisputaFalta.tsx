@@ -32,7 +32,7 @@ export default function DisputaFalta({ codigo, estado }: { codigo: string; estad
           : /no_aplica/.test(error.message)
             ? "Esta falta ya fue revisada por EasyFut o ya la disputaste."
             : /disputar_falta|does not exist|schema cache/i.test(error.message)
-              ? "Falta ejecutar la migración 035 en Supabase."
+              ? "Esta opción todavía no está disponible. Inténtalo más tarde."
               : "No pudimos enviar tu aviso. Inténtalo de nuevo."
       );
     }

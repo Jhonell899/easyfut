@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 type Detalle = {
   id: string;
@@ -47,6 +48,7 @@ export default function AdminFaltas() {
   const [lista, setLista] = useState<Jugador[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const { confirmar } = useDialogo();
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
@@ -63,32 +65,51 @@ export default function AdminFaltas() {
   }, [cargar]);
 
   async function suspender(j: Jugador, suspender: boolean) {
-    const texto = suspender
-      ? `¿Suspender la cuenta de ${j.nombre ?? "este jugador"}? Ya no podrá reservar.`
-      : `¿Reactivar la cuenta de ${j.nombre ?? "este jugador"}?`;
-    if (!confirm(texto)) return;
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    setOcupado(j.usuario_id);
-    const { error } = await supabase.rpc("admin_suspender_cuenta", { p_usuario: j.usuario_id, p_suspender: suspender });
-    setOcupado(null);
-    if (error) return setError(traducir(error.message));
-    cargar();
+    const quien = j.nombre ?? "este jugador";
+    const ok = await confirmar({
+      titulo: suspender ? `¿Suspender la cuenta de ${quien}?` : `¿Reactivar la cuenta de ${quien}?`,
+      mensaje: suspender ? "Ya no podrá reservar." : undefined,
+      datos: [{ etiqueta: "Faltas", valor: j.faltas }],
+      peligro: suspender,
+      boton: suspender ? "Suspender cuenta" : "Reactivar cuenta",
+      accion: async () => {
+        setOcupado(j.usuario_id);
+        const { error } = await supabase.rpc("admin_suspender_cuenta", { p_usuario: j.usuario_id, p_suspender: suspender });
+        setOcupado(null);
+        return error ? traducir(error.message) : null;
+      },
+    });
+    if (ok) cargar();
   }
 
   // vale = la falta se confirma; si no, el jugador sí fue: se anula y se le vuelve a cobrar al dueño
   async function resolver(j: Jugador, d: Detalle, vale: boolean) {
-    const texto = vale
-      ? `¿Confirmar la falta de la reserva ${d.codigo ?? ""}?${d.devolucion_pendiente ? " Se le devuelve el crédito al dueño." : ""}`
-      : `¿El jugador sí fue a la reserva ${d.codigo ?? ""}? Se anula la falta${d.devolucion_pendiente ? "" : " y se le vuelve a cobrar el crédito al dueño"}.`;
-    if (!confirm(texto)) return;
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    setOcupado(j.usuario_id);
-    const { error } = await supabase.rpc("admin_resolver_falta", { p_falta: d.id, p_vale: vale });
-    setOcupado(null);
-    if (error) return setError(traducir(error.message));
-    cargar();
+    const reserva = d.codigo ? `la reserva ${d.codigo}` : "la reserva";
+    const ok = await confirmar({
+      titulo: vale ? `¿Confirmar la falta de ${reserva}?` : `¿El jugador sí fue a ${reserva}?`,
+      mensaje: vale
+        ? d.devolucion_pendiente
+          ? "Se le devuelve el crédito al dueño."
+          : undefined
+        : `Se anula la falta${d.devolucion_pendiente ? "" : " y se le vuelve a cobrar el crédito al dueño"}.`,
+      datos: [
+        { etiqueta: "Jugador", valor: j.nombre ?? "Sin nombre" },
+        { etiqueta: "Cancha", valor: d.cancha ?? "Cancha" },
+      ],
+      peligro: vale,
+      boton: vale ? "La falta vale" : d.en_disputa ? "Sí fue: anular" : "Anular",
+      accion: async () => {
+        setOcupado(j.usuario_id);
+        const { error } = await supabase.rpc("admin_resolver_falta", { p_falta: d.id, p_vale: vale });
+        setOcupado(null);
+        return error ? traducir(error.message) : null;
+      },
+    });
+    if (ok) cargar();
   }
 
   if (lista === null && !error) return <p className="text-sm text-[#5A5A5A]">Cargando…</p>;

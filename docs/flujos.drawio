@@ -327,67 +327,88 @@
         <mxCell id="pago-1" value="03 · Pagar por Yape, Plin o banco" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="900" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="pago-2" value="El dinero va directo al dueño. EasyFut le cobra 1 crédito al dueño cuando confirma." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+        <mxCell id="pago-2" value="El dinero va directo al dueño. EasyFut le cobra 1 crédito al dueño cuando confirma. Si no se ponen de acuerdo, decide EasyFut." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
           <mxGeometry x="40" y="60" width="900" height="40" as="geometry" />
         </mxCell>
         <mxCell id="pago-3" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="110" width="1640" height="274" as="geometry" />
+          <mxGeometry x="40" y="110" width="1640" height="338" as="geometry" />
         </mxCell>
         <mxCell id="pago-4" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="384" width="1640" height="274" as="geometry" />
+          <mxGeometry x="40" y="448" width="1640" height="338" as="geometry" />
         </mxCell>
-        <mxCell id="pago-5" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="658" width="1640" height="150" as="geometry" />
+        <mxCell id="pago-5" value="Admin" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="786" width="1640" height="166" as="geometry" />
         </mxCell>
-        <mxCell id="pago-6" value="&lt;b&gt;1.&lt;/b&gt; Elige el medio y ve el número del dueño y el monto&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-3">
-          <mxGeometry x="140" y="30" width="200" height="90" as="geometry" />
+        <mxCell id="pago-6" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=110;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="952" width="1640" height="338" as="geometry" />
         </mxCell>
-        <mxCell id="pago-7" value="&lt;b&gt;2.&lt;/b&gt; Paga desde su app y toca “Ya pagué”: la reserva deja de vencer&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-3">
-          <mxGeometry x="390" y="30" width="200" height="90" as="geometry" />
+        <mxCell id="pago-7" value="&lt;b&gt;1.&lt;/b&gt; Elige el medio y ve el número del dueño y el monto&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-3">
+          <mxGeometry x="140" y="30" width="200" height="106" as="geometry" />
         </mxCell>
-        <mxCell id="pago-8" value="&lt;b&gt;3.&lt;/b&gt; Avisa al dueño (aviso push si lo activó)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/api/avisos/reserva&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-5">
-          <mxGeometry x="640" y="30" width="200" height="90" as="geometry" />
+        <mxCell id="pago-8" value="&lt;b&gt;2.&lt;/b&gt; &lt;b&gt;&lt;font color=&quot;#b42318&quot;&gt;NUEVO&lt;/font&gt;&lt;/b&gt; · Paga y toca “Ya pagué” con el número de operación (opcional): ya no vence&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;strokeWidth=3;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-3">
+          <mxGeometry x="390" y="30" width="200" height="106" as="geometry" />
         </mxCell>
-        <mxCell id="pago-9" value="&lt;b&gt;4.&lt;/b&gt; La ve en “Pendientes en vivo” y revisa su Yape o banco&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-4">
-          <mxGeometry x="890" y="30" width="200" height="90" as="geometry" />
+        <mxCell id="pago-9" value="&lt;b&gt;3.&lt;/b&gt; &lt;b&gt;&lt;font color=&quot;#b42318&quot;&gt;NUEVO&lt;/font&gt;&lt;/b&gt; · Avisa al dueño y le da 2 h para responder (hasta 1 h antes del partido)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/api/avisos/reserva&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;strokeWidth=3;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-6">
+          <mxGeometry x="640" y="30" width="200" height="106" as="geometry" />
         </mxCell>
-        <mxCell id="pago-10" value="&lt;b&gt;5.&lt;/b&gt; Confirma el pago: reserva confirmada, −1 crédito&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-4">
-          <mxGeometry x="1140" y="30" width="200" height="90" as="geometry" />
+        <mxCell id="pago-10" value="&lt;b&gt;4.&lt;/b&gt; La ve en “Pendientes en vivo” y revisa su Yape o banco&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-4">
+          <mxGeometry x="890" y="30" width="200" height="106" as="geometry" />
         </mxCell>
-        <mxCell id="pago-11" value="&lt;b&gt;6.&lt;/b&gt; Abre el chat y cada uno ve el celular del otro&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/chat/[id]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-5">
-          <mxGeometry x="1390" y="30" width="200" height="90" as="geometry" />
+        <mxCell id="pago-11" value="&lt;b&gt;5.&lt;/b&gt; “Sí me llegó”: reserva confirmada, −1 crédito, aviso al jugador&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-4">
+          <mxGeometry x="1140" y="30" width="200" height="106" as="geometry" />
         </mxCell>
-        <mxCell id="pago-12" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-6" target="pago-7">
+        <mxCell id="pago-12" value="&lt;b&gt;6.&lt;/b&gt; Abre el chat y cada uno ve el celular del otro&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;/chat/[id]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-6">
+          <mxGeometry x="1390" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-13" value="&lt;b&gt;7.&lt;/b&gt; &lt;b&gt;&lt;font color=&quot;#b42318&quot;&gt;NUEVO&lt;/font&gt;&lt;/b&gt; · Pagos en disputa: decide si pagó (se confirma) o no (pago falso)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;strokeWidth=3;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="pago-5">
+          <mxGeometry x="1140" y="30" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-7" target="pago-8">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="pago-13" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-7" target="pago-8">
+        <mxCell id="pago-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-8" target="pago-9">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="pago-14" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-8" target="pago-9">
+        <mxCell id="pago-16" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-9" target="pago-10">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="pago-15" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-9" target="pago-10">
+        <mxCell id="pago-17" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-10" target="pago-11">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="pago-16" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-10" target="pago-11">
+        <mxCell id="pago-18" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-11" target="pago-12">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="pago-17" value="Pasan 10 min sin “Ya pagué”: vence y el horario se libera" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="pago-3">
-          <mxGeometry x="140" y="170" width="200" height="74" as="geometry" />
+        <mxCell id="pago-19" value="si el jugador insiste" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pago-10" target="pago-13">
+          <mxGeometry relative="1" as="geometry" x="-0.7" />
         </mxCell>
-        <mxCell id="pago-18" value="si no paga" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="pago-6" target="pago-17">
+        <mxCell id="pago-20" value="&lt;b&gt;&lt;font color=&quot;#b42318&quot;&gt;NUEVO&lt;/font&gt;&lt;/b&gt; · 10 min sin “Ya pagué”: vence. Si avisa tarde con n.° de operación y el horario sigue libre, se rescata; si no, el dueño devuelve el pago tardío" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;strokeWidth=3;" vertex="1" parent="pago-3">
+          <mxGeometry x="140" y="186" width="200" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-21" value="si no avisa a tiempo" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="pago-7" target="pago-20">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="pago-19" value="“No me llegó”: se cancela y cuenta como pago falso del jugador" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="pago-4">
-          <mxGeometry x="890" y="170" width="200" height="74" as="geometry" />
+        <mxCell id="pago-22" value="&lt;b&gt;&lt;font color=&quot;#b42318&quot;&gt;NUEVO&lt;/font&gt;&lt;/b&gt; · El dueño no responde en 2 h: recordatorio; si sigue sin responder, pasa a EasyFut" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;strokeWidth=3;" vertex="1" parent="pago-6">
+          <mxGeometry x="640" y="186" width="200" height="122" as="geometry" />
         </mxCell>
-        <mxCell id="pago-20" value="si no le llegó" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="pago-9" target="pago-19">
+        <mxCell id="pago-23" value="si el dueño no responde" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="pago-9" target="pago-22">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="pago-21" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Antes de confirmar, el dueño ve el historial del jugador (pagadas, vencidas, pagos falsos), pero no su celular." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
-          <mxGeometry x="40" y="838" width="900" height="70" as="geometry" />
+        <mxCell id="pago-24" value="&lt;b&gt;&lt;font color=&quot;#b42318&quot;&gt;NUEVO&lt;/font&gt;&lt;/b&gt; · “No me llegó”: 30 min en revisión, sin marca. El jugador responde “Sí pagué” o “Tienes razón” (pago falso)" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;strokeWidth=3;" vertex="1" parent="pago-4">
+          <mxGeometry x="890" y="186" width="200" height="122" as="geometry" />
         </mxCell>
-        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="pago-22">
+        <mxCell id="pago-25" value="si no le llegó" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="pago-10" target="pago-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-26" value="&lt;b&gt;&lt;font color=&quot;#b42318&quot;&gt;NUEVO&lt;/font&gt;&lt;/b&gt; · “Llegó otro monto”: el jugador completa en 15 min, pide que le devuelvan o dice que pagó todo (EasyFut)" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;strokeWidth=3;" vertex="1" parent="pago-4">
+          <mxGeometry x="1140" y="186" width="200" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-27" value="si llegó menos" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="pago-11" target="pago-26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-28" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Antes de confirmar, el dueño ve el historial del jugador (pagadas, vencidas, pagos falsos), pero no su celular.&lt;br&gt;• El dueño ya no cancela a mano un pago avisado: usa “No me llegó” y puede “Deshacer” una vez.&lt;br&gt;• Si el jugador no responde a “No me llegó” en 30 min, se cancela y cuenta como pago falso.&lt;br&gt;• EasyFut: si pagó y el partido ya pasó, el dueño devuelve el 100 %. También corrige marcas de pago falso.&lt;br&gt;• Lo vencido se cierra con su resultado al abrir la reserva o el panel. Propuesta completa: docs/propuesta-pago.drawio." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1320" width="900" height="150" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="pago-29">
           <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
             <mxGeometry x="1510" y="24" width="170" height="32" as="geometry" />
           </mxCell>
@@ -963,37 +984,40 @@
         <mxCell id="admin-5" value="&lt;b&gt;Registro de dinero&lt;/b&gt;&lt;br&gt;Todo cambio de recargas y créditos, sin poder borrarse" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="640" y="120" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-6" value="&lt;b&gt;Devoluciones&lt;/b&gt;&lt;br&gt;Dueños que no devolvieron a tiempo o que el jugador reclamó" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-6" value="&lt;b&gt;Pagos en disputa&lt;/b&gt;&lt;br&gt;“No me llegó” discutidos, dueños que no responden y pagos tardíos; métricas por dueño" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="220" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-7" value="&lt;b&gt;Cambios de pago&lt;/b&gt;&lt;br&gt;Quién cambió el Yape o la cuenta de una cancha" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-7" value="&lt;b&gt;Devoluciones&lt;/b&gt;&lt;br&gt;Dueños que no devolvieron a tiempo o que el jugador reclamó" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="340" y="220" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-8" value="&lt;b&gt;Canchas&lt;/b&gt;&lt;br&gt;Publica, pausa y revisa todas las canchas" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-8" value="&lt;b&gt;Cambios de pago&lt;/b&gt;&lt;br&gt;Quién cambió el Yape o la cuenta de una cancha" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="640" y="220" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-9" value="&lt;b&gt;Dueños&lt;/b&gt;&lt;br&gt;Confirma su WhatsApp para que puedan publicar" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-9" value="&lt;b&gt;Canchas&lt;/b&gt;&lt;br&gt;Publica, pausa y revisa todas las canchas" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="320" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-10" value="&lt;b&gt;Jugadores&lt;/b&gt;&lt;br&gt;Historial de reservas y bloqueos" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-10" value="&lt;b&gt;Dueños&lt;/b&gt;&lt;br&gt;Confirma su WhatsApp para que puedan publicar" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="340" y="320" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-11" value="&lt;b&gt;Reportes&lt;/b&gt;&lt;br&gt;Casos de dueños y jugadores, cada uno en su conversación" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-11" value="&lt;b&gt;Jugadores&lt;/b&gt;&lt;br&gt;Historial de reservas y bloqueos" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="640" y="320" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-12" value="&lt;b&gt;Faltas&lt;/b&gt;&lt;br&gt;Jugadores que no se presentaron y suspensión de cuentas" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-12" value="&lt;b&gt;Reportes&lt;/b&gt;&lt;br&gt;Casos de dueños y jugadores, cada uno en su conversación" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="420" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-13" value="&lt;b&gt;Reseñas&lt;/b&gt;&lt;br&gt;Oculta las reseñas falsas o denunciadas" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-13" value="&lt;b&gt;Faltas&lt;/b&gt;&lt;br&gt;Jugadores que no se presentaron y suspensión de cuentas" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="340" y="420" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-14" value="&lt;b&gt;Chats reportados&lt;/b&gt;&lt;br&gt;Revisa los chats que alguien reportó" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-14" value="&lt;b&gt;Reseñas&lt;/b&gt;&lt;br&gt;Oculta las reseñas falsas o denunciadas" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="640" y="420" width="280" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="admin-15" value="&lt;b&gt;Accesos&lt;/b&gt;&lt;br&gt;Dispositivos, IPs y actividad rara" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="admin-15" value="&lt;b&gt;Chats reportados&lt;/b&gt;&lt;br&gt;Revisa los chats que alguien reportó" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="520" width="280" height="80" as="geometry" />
         </mxCell>
-        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="admin-16">
+        <mxCell id="admin-16" value="&lt;b&gt;Accesos&lt;/b&gt;&lt;br&gt;Dispositivos, IPs y actividad rara" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="340" y="520" width="280" height="80" as="geometry" />
+        </mxCell>
+        <UserObject label="← Volver al resumen" link="data:page/id,resumen" id="admin-17">
           <mxCell style="fontFamily=Helvetica;rounded=1;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#6d28d9;fontColor=#6d28d9;" vertex="1" parent="1">
             <mxGeometry x="960" y="24" width="170" height="32" as="geometry" />
           </mxCell>

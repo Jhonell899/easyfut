@@ -13,9 +13,9 @@ const COMPROBADO = "easyfut:whatsapp-comprobado";
 
 function traducir(msg: string, code?: string): string {
   if (/whatsapp_no_configurado|hook/i.test(msg))
-    return "El envío por WhatsApp aún no está configurado (credenciales de Meta en el Vault y Send SMS Hook).";
+    return "La verificación por WhatsApp todavía no está disponible. Inténtalo más tarde.";
   if (/provider|sms|twilio|messagebird|vonage|textlocal/i.test(msg) || code === "phone_provider_disabled")
-    return "Falta activar el proveedor Phone en Supabase (Authentication → Sign In / Providers → Phone).";
+    return "La verificación del celular todavía no está disponible. Inténtalo más tarde.";
   if (/already|exists|registered/i.test(msg) || code === "phone_exists")
     return "Ese número ya está verificado en otra cuenta.";
   if (/rate limit|too many|security purposes/i.test(msg)) return "Espera un momento antes de pedir otro código.";

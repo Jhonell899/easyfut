@@ -1,5 +1,6 @@
 // Avisos push (migración 033): el dueño los activa en su celular; el jugador los dispara
-// al avisar un pago o reservar en efectivo.
+// al avisar un pago o reservar en efectivo. Desde la 038 también hay avisos para el jugador
+// (y para EasyFut) en cada paso del pago: avisarPaso().
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Pide al servidor que avise al dueño de esta reserva. Nunca falla para el jugador. */
@@ -14,6 +15,32 @@ export function avisarAlDueno(codigo: string) {
       if (!r.ok) console.warn("Aviso al dueño no enviado:", r.status);
     })
     .catch((e) => console.warn("Aviso al dueño no enviado:", e));
+}
+
+/** Pasos del pago que avisan a la otra parte (la base decide si de verdad pasó y a quién va). */
+export type PasoAviso =
+  | "confirmada" // al jugador: el dueño confirmó
+  | "rechazo" // al jugador: el dueño dice que no le llegó
+  | "monto" // al jugador: llegó otro monto
+  | "reclamo" // al dueño: el jugador dice que sí pagó
+  | "diferencia" // al dueño: el jugador pagó la diferencia
+  | "recordatorio" // al dueño: pasó su plazo para responder
+  | "alerta" // a EasyFut: el dueño sigue sin responder
+  | "tardio" // al dueño: pago que llegó tarde
+  | "disputa"; // a EasyFut: el dueño mantuvo el "No me llegó"
+
+/** Pide al servidor el aviso push de un paso del pago (038). Nunca falla para quien lo llama. */
+export function avisarPaso(codigo: string, tipo: PasoAviso) {
+  fetch("/api/avisos/reserva", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ codigo, tipo }),
+    keepalive: true,
+  })
+    .then((r) => {
+      if (!r.ok) console.warn(`Aviso "${tipo}" no enviado:`, r.status);
+    })
+    .catch((e) => console.warn(`Aviso "${tipo}" no enviado:`, e));
 }
 
 export function pushDisponible() {

@@ -6,7 +6,8 @@ import { useEffect } from "react";
 export function useCerrarConEscape(onCerrar: () => void) {
   useEffect(() => {
     const alApretar = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCerrar();
+      // Si una ventana encima ya usó el Escape, esta no se cierra
+      if (e.key === "Escape" && !e.defaultPrevented) onCerrar();
     };
     window.addEventListener("keydown", alApretar);
     return () => window.removeEventListener("keydown", alApretar);

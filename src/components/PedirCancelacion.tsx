@@ -69,7 +69,7 @@ export default function PedirCancelacion({
             ? <>Si cancelas ahora te corresponde una <strong>devolución de {soles(devolucion)}</strong> ({pct} %).</>
             : <>Ya pasó el plazo de devolución de esta cancha. Si el dueño cancela o la cancha no se puede usar, igual recibes la devolución completa.</>}
       </p>
-      {celular && (
+      {celular ? (
         <a
           href={`https://wa.me/51${celular}?text=${encodeURIComponent(mensaje)}`}
           target="_blank"
@@ -78,6 +78,15 @@ export default function PedirCancelacion({
         >
           Pedir cancelación al dueño
         </a>
+      ) : (
+        // Sin celular todavía: el contacto del dueño aparece cuando confirma la reserva
+        <p className="rounded-xl bg-[#F5F3FF] p-3 text-xs text-[#4C1D95]">
+          Cuando el dueño confirme tu reserva verás su contacto aquí para pedirle la cancelación. Si es urgente,{" "}
+          <a href="#reporte" className="font-bold underline">
+            escríbenos a EasyFut
+          </a>
+          .
+        </p>
       )}
       <a href="/terminos" className="text-xs text-[#6B7280] underline">
         Cómo funcionan las cancelaciones

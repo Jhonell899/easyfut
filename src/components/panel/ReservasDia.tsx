@@ -7,6 +7,9 @@ import WhatsappCliente from "@/components/panel/WhatsappCliente";
 import CobrarEfectivo from "@/components/panel/CobrarEfectivo";
 import CancelarConfirmada from "@/components/panel/CancelarConfirmada";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
+import AccionesPagoDueno from "@/components/panel/AccionesPagoDueno";
+import { useDialogo } from "@/components/ui/Dialogo";
+import { CLASE_TONO, etiquetaFase, fasePago, type ReservaPago } from "@/lib/estadoPago";
 import { enlaceAvisoConfirmada } from "@/lib/avisos";
 import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
 import {
@@ -23,7 +26,7 @@ import {
 } from "@/lib/horario";
 
 type Franja = { dia_semana: number; hora_inicio: string; hora_fin: string; precio_hora: number };
-type Reserva = {
+type Reserva = ReservaPago & {
   id: string;
   codigo: string;
   estado: "pendiente" | "confirmada" | "cancelada" | "expirada" | "bloqueo" | "no_asistio";
@@ -50,7 +53,8 @@ const MEDIOS: Record<string, string> = { efectivo: "💵 Efectivo", yape: "📱 
 /** El celular del jugador se ve cuando la reserva está confirmada (o si la anotó el propio dueño). */
 const celularVisible = (r: Reserva) => r.estado === "confirmada" || r.estado === "no_asistio" || !r.cliente_id;
 
-const ACTIVOS = ["pendiente", "confirmada", "bloqueo"];
+const ACTIVOS = ["pendiente", "confirmada", "bloqueo", "no_asistio"];
+const INACTIVO: Record<string, string> = { cancelada: "Cancelada", expirada: "Vencida" };
 const DIA = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 /** Minutos desde la medianoche de Lima de un instante. */
@@ -81,6 +85,7 @@ export default function ReservasDia({
   const [recarga, setRecarga] = useState(0);
   const [nuevo, setNuevo] = useState<Nuevo | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const { confirmar } = useDialogo();
 
   // Último día pedido: si el dueño cambia rápido de día, una respuesta vieja se ignora
   const pedido = useRef("");
@@ -112,7 +117,7 @@ export default function ReservasDia({
   useEffect(() => {
     const supabase = supabaseNavegador();
     const canal = supabase
-      ?.channel(`reservas-${canchaId}`)
+      ?.channel(`reservas-${canchaId}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "reservas", filter: `cancha_id=eq.${canchaId}` }, () => cargar())
       .subscribe();
     return () => {
@@ -135,7 +140,8 @@ export default function ReservasDia({
   // La hora avanza sola: "vencida", "Pasó" y "Libre" se actualizan con el panel abierto
   const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setAhora(Date.now()), 30000);
+    // Cada segundo: los plazos de pago (revisión, diferencia) corren en minutos y segundos
+    const t = setInterval(() => setAhora(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
 
@@ -162,8 +168,18 @@ export default function ReservasDia({
   const confirmado = activas.filter((r) => r.estado === "confirmada").reduce((s, r) => s + Number(r.monto), 0);
   const porCobrar = activas.filter((r) => r.estado === "pendiente").reduce((s, r) => s + Number(r.monto), 0);
 
+  // Solo reservas que anotó el dueño (las de jugadores van por AccionesPagoDueno o CancelarConfirmada)
   async function cambiarEstado(r: Reserva, estado: "confirmada" | "cancelada") {
-    if (estado === "cancelada" && !confirm(`¿Cancelar la reserva de ${r.nombre_cliente ?? "este horario"}? El horario quedará libre.`)) return;
+    if (
+      estado === "cancelada" &&
+      !(await confirmar({
+        titulo: `¿Cancelar la reserva de ${r.nombre_cliente ?? "este horario"}?`,
+        mensaje: "El horario quedará libre.",
+        peligro: true,
+        boton: "Cancelar reserva",
+      }))
+    )
+      return;
     setError(null);
     const supabase = supabaseNavegador();
     if (!supabase) return;
@@ -189,7 +205,7 @@ export default function ReservasDia({
         ? `¿Marcar que ${quien} no se presentó? Recibe una falta en su cuenta y se te devuelve el S/ 1 de esta reserva.`
         : `¿Marcar que ${quien} no se presentó?`;
     // (Si el jugador dice que sí fue, EasyFut lo revisa: migración 035)
-    if (!confirm(texto)) return;
+    if (!(await confirmar({ titulo: "¿No se presentó?", mensaje: texto, peligro: true, boton: "No se presentó" }))) return;
     setError(null);
     const supabase = supabaseNavegador();
     if (!supabase) return;
@@ -205,7 +221,7 @@ export default function ReservasDia({
           : /ya_pagada/.test(error.message)
             ? "Esta reserva ya está pagada: el jugador sí vino."
           : /marcar_no_asistio|does not exist|schema cache/i.test(error.message)
-            ? "Falta ejecutar la migración 026 en Supabase."
+            ? "Esta opción todavía no está disponible. Inténtalo más tarde."
             : "No se pudo marcar."
       );
     setRecarga((n) => n + 1);
@@ -298,9 +314,8 @@ export default function ReservasDia({
               );
             }
             const r = f.r;
-            const avisoPago = r.estado === "pendiente" && !!r.pago_avisado_en;
-            // Vence: sin aviso a los 10 min; en efectivo, si el dueño no confirma a tiempo (034)
-            const vencida = r.estado === "pendiente" && r.expira_en && new Date(r.expira_en).getTime() < ahora;
+            // Qué pasa con el pago (sin aviso, avisado, en revisión, reclamo…; migración 038)
+            const etiqueta = etiquetaFase(fasePago(r, ahora), "dueno");
             // El celular solo llega de la base cuando corresponde (migración 034)
             const celular = historial[r.id]?.celular ?? null;
             return (
@@ -340,8 +355,33 @@ export default function ReservasDia({
                       </>
                     )}
                   </div>
-                  <Estado estado={r.estado} vencida={!!vencida} avisoPago={avisoPago} />
+                  {r.estado === "bloqueo" ? (
+                    <span className="shrink-0 rounded-full bg-[#F4F4F4] px-2 py-0.5 text-[11px] font-bold text-[#5A5A5A]">Bloqueo</span>
+                  ) : (
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${CLASE_TONO[etiqueta.tono]}`}>
+                      {etiqueta.texto}
+                    </span>
+                  )}
                 </div>
+                {r.estado === "pendiente" ? (
+                  <AccionesPagoDueno
+                    r={r}
+                    ahora={ahora}
+                    tamano="sm"
+                    onHecho={() => setRecarga((n) => n + 1)}
+                    izquierda={
+                      <span className="mr-auto">
+                        <BotonBloquear
+                          reservaId={r.id}
+                          hayDatos={!!historial[r.id]}
+                          nombre={r.nombre_cliente}
+                          bloqueado={!!historial[r.id]?.bloqueado_por_mi}
+                          onCambio={recargarHistorial}
+                        />
+                      </span>
+                    }
+                  />
+                ) : (
                 <div className="flex flex-wrap justify-end gap-2">
                   {r.estado !== "bloqueo" && (
                     <span className="mr-auto">
@@ -353,21 +393,6 @@ export default function ReservasDia({
                         onCambio={recargarHistorial}
                       />
                     </span>
-                  )}
-                  {r.estado === "pendiente" && vencida && (
-                    <Accion onClick={() => cambiarEstado(r, "cancelada")} disabled={ocupado === r.id}>
-                      Liberar horario
-                    </Accion>
-                  )}
-                  {r.estado === "pendiente" && !vencida && (
-                    <>
-                      <Accion onClick={() => cambiarEstado(r, "cancelada")} disabled={ocupado === r.id}>
-                        {avisoPago ? (r.medio_pago === "efectivo" ? "Rechazar" : "No me llegó") : "Cancelar"}
-                      </Accion>
-                      <Accion principal onClick={() => cambiarEstado(r, "confirmada")} disabled={ocupado === r.id}>
-                        {r.medio_pago === "efectivo" ? "Confirmar reserva" : "Confirmar pago"}
-                      </Accion>
-                    </>
                   )}
                   {r.estado === "confirmada" && (
                     <>
@@ -419,6 +444,7 @@ export default function ReservasDia({
                     </Accion>
                   )}
                 </div>
+                )}
               </li>
             );
           })}
@@ -434,7 +460,7 @@ export default function ReservasDia({
                 <span>
                   {hora(r.inicio)}–{hora(r.fin)} · {r.nombre_cliente}
                 </span>
-                <span className="capitalize">{r.estado}</span>
+                <span>{r.pago_tardio || r.pago_rechazado_en ? etiquetaFase(fasePago(r, ahora), "dueno").texto : (INACTIVO[r.estado] ?? r.estado)}</span>
               </li>
             ))}
           </ul>
@@ -465,21 +491,6 @@ function Dato({ valor, etiqueta, resaltar }: { valor: string; etiqueta: string; 
       <p className="text-xs text-[#5A5A5A]">{etiqueta}</p>
     </div>
   );
-}
-
-function Estado({ estado, vencida, avisoPago }: { estado: string; vencida: boolean; avisoPago: boolean }) {
-  const [texto, clase] = vencida
-    ? ["Vencida", "bg-[#F4F4F4] text-[#5A5A5A]"]
-    : avisoPago
-      ? ["Dice que pagó", "bg-[#18A058] text-white"]
-      : estado === "pendiente"
-      ? ["Esperando pago", "bg-amber-50 text-amber-800"]
-      : estado === "confirmada"
-        ? ["Pagada", "bg-[#DCF5EA] text-[#0F7A55]"]
-        : estado === "no_asistio"
-          ? ["No se presentó", "bg-[#F4F4F4] text-[#5A5A5A]"]
-          : ["Bloqueo", "bg-[#F4F4F4] text-[#5A5A5A]"];
-  return <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${clase}`}>{texto}</span>;
 }
 
 function Accion({

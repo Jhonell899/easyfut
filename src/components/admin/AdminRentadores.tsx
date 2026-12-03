@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 type Rentador = {
   id: string;
@@ -30,6 +31,7 @@ export default function AdminRentadores() {
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [editando, setEditando] = useState<Record<string, string>>({});
+  const { confirmar } = useDialogo();
 
   const cargar = useCallback(async () => {
     const supabase = supabaseNavegador();
@@ -56,14 +58,22 @@ export default function AdminRentadores() {
   }
 
   async function quitar(r: Rentador) {
-    if (!confirm(`¿Quitar el WhatsApp confirmado de ${r.nombre ?? r.correo}? No podrá publicar canchas nuevas.`)) return;
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    setOcupado(r.id);
-    const { error } = await supabase.rpc("admin_quitar_verificacion", { p_id: r.id });
-    setOcupado(null);
-    if (error) return setError(traducir(error.message));
-    cargar();
+    const ok = await confirmar({
+      titulo: `¿Quitar el WhatsApp confirmado de ${r.nombre ?? r.correo}?`,
+      mensaje: "No podrá publicar canchas nuevas.",
+      datos: r.celular_verificado ? [{ etiqueta: "WhatsApp", valor: `+51 ${r.celular_verificado}` }] : undefined,
+      peligro: true,
+      boton: "Quitar confirmación",
+      accion: async () => {
+        setOcupado(r.id);
+        const { error } = await supabase.rpc("admin_quitar_verificacion", { p_id: r.id });
+        setOcupado(null);
+        return error ? traducir(error.message) : null;
+      },
+    });
+    if (ok) cargar();
   }
 
   const q = buscar.trim().toLowerCase();

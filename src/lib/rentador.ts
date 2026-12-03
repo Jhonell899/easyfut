@@ -256,9 +256,9 @@ export function traducirError(msg: string): string {
   if (/sin_permiso|row-level security|permission denied/i.test(msg))
     return "No tienes permiso para esto. Para publicar o editar una cancha publicada debes confirmar tu WhatsApp.";
   if (/guardar_franjas|function .* does not exist|schema cache/i.test(msg))
-    return "Falta ejecutar la migración 004 en Supabase.";
-  if (/column .*pagos|pagos.* does not exist/i.test(msg)) return "Falta ejecutar la migración 006 en Supabase.";
-  if (/bucket not found/i.test(msg)) return "Falta ejecutar la migración 004 (bucket de fotos).";
+    return "Esta opción todavía no está disponible. Escríbele a EasyFut.";
+  if (/column .*pagos|pagos.* does not exist/i.test(msg)) return "Esta opción todavía no está disponible. Escríbele a EasyFut.";
+  if (/bucket not found/i.test(msg)) return "No se pudieron subir las fotos. Escríbele a EasyFut.";
   return "No se pudo guardar. Inténtalo de nuevo.";
 }
 

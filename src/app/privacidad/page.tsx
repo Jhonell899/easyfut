@@ -28,9 +28,10 @@ const SECCIONES: Seccion[] = [
   {
     titulo: "Quién puede verlos",
     parrafos: [
-      "El rentador de la cancha que reservas ve tu nombre, tu celular y el historial de tus reservas en EasyFut (cuántas pagaste, dejaste vencer o fueron rechazadas).",
+      "El rentador de la cancha que reservas ve tu nombre y el historial de tus reservas en EasyFut (cuántas pagaste, dejaste vencer o no se pagaron). Tu celular lo ve recién cuando confirma tu reserva.",
       "Cuando el rentador confirma tu pago en la app se abre un chat entre tú y ese rentador (uno solo para todas tus reservas con él). Solo lo ven ustedes dos; se puede escribir hasta 2 días después de su último partido. Si uno de los dos reporta el chat, el equipo de EasyFut puede leer los mensajes de ese chat para revisarlo y cerrarlo. No compartas contraseñas ni códigos por ahí.",
-      "El número de WhatsApp de cada rentador y los medios de pago de su cancha son públicos, porque los jugadores los necesitan para pagar y coordinar.",
+      "Los medios de pago de una cancha los ve quien tiene una reserva en ella, porque los necesita para pagar. El WhatsApp del rentador lo ven sus jugadores cuando confirma la reserva.",
+      "Si avisas un pago con su número de operación, el rentador lo ve para encontrarlo en su cuenta; si hay un desacuerdo sobre un pago, el equipo de EasyFut ve ese número y lo que escribieron los dos para resolverlo.",
       "Usamos Supabase como proveedor de base de datos y de cuentas, y OpenStreetMap para mostrar mapas.",
     ],
   },
@@ -53,7 +54,7 @@ export default function Privacidad() {
   return (
     <PaginaLegal
       titulo="Política de privacidad"
-      actualizado="noviembre de 2026"
+      actualizado="diciembre de 2026"
       intro="Te contamos de forma clara qué datos guarda EasyFut, para qué y quién puede verlos."
       secciones={SECCIONES}
       otro={{ href: "/terminos", texto: "Términos y condiciones" }}

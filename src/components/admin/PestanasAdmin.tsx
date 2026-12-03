@@ -17,8 +17,10 @@ import AdminPagosSinConfirmar from "@/components/admin/AdminPagosSinConfirmar";
 import AdminFaltas from "@/components/admin/AdminFaltas";
 import AdminDevoluciones from "@/components/admin/AdminDevoluciones";
 import AdminReportes from "@/components/admin/AdminReportes";
+import AdminPagosDisputa from "@/components/admin/AdminPagosDisputa";
 
 type Clave =
+  | "disputas"
   | "recargas"
   | "cuadre"
   | "registro"
@@ -34,6 +36,7 @@ type Clave =
   | "accesos";
 
 const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string; grupo: string }[] = [
+  { clave: "disputas", icono: "⚖️", titulo: "Pagos en disputa", detalle: "«No me llegó» discutidos, dueños que no responden y cómo responde cada uno", grupo: "Dinero" },
   { clave: "recargas", icono: "💰", titulo: "Recargas", detalle: "Aprueba los pagos (Yape o BCP) y mira el saldo de cada dueño", grupo: "Dinero" },
   { clave: "cuadre", icono: "🧮", titulo: "Cuadre diario", detalle: "Compara las recargas del día con tu Yape y tu BCP", grupo: "Dinero" },
   { clave: "registro", icono: "📜", titulo: "Registro de dinero", detalle: "Todo cambio de recargas y créditos, sin poder borrarse", grupo: "Dinero" },
@@ -55,6 +58,11 @@ type Pendientes = Partial<Record<Clave, number>>;
 
 /** Qué hay que revisar en cada sección, en palabras simples. */
 const AVISOS: { clave: Clave; texto: (n: number) => string; ayuda: string }[] = [
+  {
+    clave: "disputas",
+    texto: (n) => `${n} pago${n === 1 ? "" : "s"} por decidir`,
+    ayuda: "El dueño dice que no le llegó y el jugador que sí, o el dueño no responde a tiempo.",
+  },
   {
     clave: "recargas",
     texto: (n) => `${n} recarga${n === 1 ? "" : "s"} por aprobar o verificar`,
@@ -102,6 +110,8 @@ function leerSeccion(): Clave | null {
 export default function PestanasAdmin() {
   const [seccion, setSeccion] = useState<Clave | null>(null);
   const [pendientes, setPendientes] = useState<Pendientes | null>(null);
+  // Secciones cuya cuenta falló: no se puede decir "todo al día" sin saberlo
+  const [fallidas, setFallidas] = useState<string[]>([]);
 
   useEffect(() => {
     setSeccion(leerSeccion());
@@ -119,7 +129,7 @@ export default function PestanasAdmin() {
   const contar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const [rec, ren, res, can, cha, dev, cas] = await Promise.all([
+    const [rec, ren, res, can, cha, dev, cas, dis] = await Promise.all([
       supabase.rpc("admin_recargas"),
       supabase.rpc("admin_rentadores"),
       supabase.rpc("admin_resenas"),
@@ -127,10 +137,16 @@ export default function PestanasAdmin() {
       supabase.rpc("admin_reportes_chat"),
       supabase.rpc("admin_devoluciones"),
       supabase.rpc("admin_casos"),
+      supabase.rpc("admin_pagos_en_disputa"),
     ]);
     type Fila = Record<string, unknown>;
     const filas = (r: { data: unknown }) => (Array.isArray(r.data) ? (r.data as Fila[]) : []);
+    const nombres = ["Recargas", "Dueños", "Reseñas", "Canchas", "Chats", "Devoluciones", "Reportes", "Pagos en disputa"];
+    setFallidas(
+      [rec, ren, res, can, cha, dev, cas, dis].flatMap((r, i) => (r.error ? [nombres[i]] : []))
+    );
     setPendientes({
+      disputas: filas(dis).length,
       recargas: filas(rec).filter((r) => r.estado === "pendiente" || r.verificacion === "por_verificar").length,
       rentadores: filas(ren).filter((r) => !r.celular_verificado).length,
       resenas: filas(res).filter((r) => Number(r.reportes) > 0 && !r.oculta).length,
@@ -169,7 +185,9 @@ export default function PestanasAdmin() {
             <p className="text-sm text-[#5A5A5A]">{actual.detalle}</p>
           </div>
         </div>
-        {actual.clave === "recargas" ? (
+        {actual.clave === "disputas" ? (
+          <AdminPagosDisputa />
+        ) : actual.clave === "recargas" ? (
           <div className="flex flex-col gap-4">
             <AdminPaquetes />
             <AdminRecargas />
@@ -210,9 +228,14 @@ export default function PestanasAdmin() {
       {/* Lo que hay que revisar */}
       <section className="flex flex-col gap-2">
         <h2 className="font-bold">Para revisar</h2>
+        {fallidas.length > 0 && (
+          <p className="rounded-2xl bg-amber-50 p-3 text-sm font-bold text-amber-900" role="alert">
+            No pudimos revisar: {fallidas.join(", ")}. Recarga la página para intentarlo de nuevo.
+          </p>
+        )}
         {pendientes === null ? (
           <div className="h-20 animate-pulse rounded-2xl bg-white" />
-        ) : avisos.length === 0 ? (
+        ) : avisos.length === 0 && fallidas.length === 0 ? (
           <p className="flex items-center gap-3 rounded-2xl bg-[#DCF5EA] p-4 text-sm font-bold text-[#0F7A55]">
             <span className="text-2xl" aria-hidden="true">
               ✓
@@ -248,7 +271,7 @@ export default function PestanasAdmin() {
         )}
       </section>
 
-      {/* Jugadores que avisaron el pago hace más de 2 h sin respuesta del dueño */}
+      {/* Reservas en efectivo que el dueño no confirma hace más de 2 h (las digitales van en «Pagos en disputa») */}
       <AdminPagosSinConfirmar />
 
       {/* Todas las secciones, agrupadas */}

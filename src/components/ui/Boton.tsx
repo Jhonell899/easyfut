@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./cx";
 
-export type VarianteBoton = "principal" | "secundario" | "suave" | "fantasma" | "peligro" | "exito";
+export type VarianteBoton = "principal" | "secundario" | "suave" | "fantasma" | "peligro" | "peligroFuerte" | "exito";
 export type TamanoBoton = "sm" | "md" | "lg";
 
 const VARIANTES: Record<VarianteBoton, string> = {
@@ -11,6 +11,7 @@ const VARIANTES: Record<VarianteBoton, string> = {
   suave: "bg-marca-tinte text-marca hover:bg-marca-claro/50",
   fantasma: "text-tinta-suave hover:bg-superficie-suave",
   peligro: "border border-red-200 bg-superficie text-red-700 hover:bg-red-50",
+  peligroFuerte: "bg-red-600 text-white shadow-sm hover:bg-red-700",
   exito: "bg-exito text-white shadow-sm hover:brightness-110",
 };
 

@@ -1,10 +1,10 @@
 # Cada vez que se sube código o se abre un pull request, GitHub comprueba
-# que la app no tenga errores de tipos y que compile.
+# que la app no tenga errores de tipos, que pasen las pruebas y que compile.
 name: Revisar
 
 on:
   push:
-    branches: [main]
+    branches: [main, jhonell]
   pull_request:
 
 jobs:
@@ -19,6 +19,8 @@ jobs:
       - run: npm ci
       - name: Errores de tipos
         run: npm run revisar
+      - name: Pruebas
+        run: npm test
       - name: Compilar
         run: npm run build
         env:

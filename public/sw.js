@@ -2,6 +2,11 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
+// Solo rutas de EasyFut ("/r/ABC", "/panel"): nunca otra página
+function rutaSegura(url) {
+  return typeof url === "string" && url.startsWith("/") && !url.startsWith("//") ? url : "/";
+}
+
 self.addEventListener("push", (e) => {
   let d = {};
   try {
@@ -12,18 +17,19 @@ self.addEventListener("push", (e) => {
   e.waitUntil(
     self.registration.showNotification(d.titulo || "EasyFut", {
       body: d.cuerpo || "",
-      icon: "/icon.svg",
-      badge: "/icon.svg",
+      // PNG: Chrome en Android no muestra íconos SVG en los avisos
+      icon: "/iconos/192",
+      badge: "/iconos/192",
       tag: d.tag || undefined,
       renotify: !!d.tag,
-      data: { url: d.url || "/panel" },
+      data: { url: rutaSegura(d.url) },
     })
   );
 });
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "/panel";
+  const url = rutaSegura(e.notification.data && e.notification.data.url);
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
       for (const v of ventanas) {

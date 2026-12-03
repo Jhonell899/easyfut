@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { supabase } from "@/lib/supabase";
 import { DEPORTES, ordenarModalidades } from "@/components/TarjetaCancha";
 import AvisoConfig from "@/components/AvisoConfig";
@@ -15,6 +16,28 @@ import { aMinutos, fmtFecha, fmtMinutos, hoyLima, soles } from "@/lib/horario";
 import { mediosDisponibles, pagosDe } from "@/lib/rentador";
 
 export const revalidate = 60;
+
+// Título y descripción de la cancha para buscadores y al compartir el enlace
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  if (!supabase) return { title: "Cancha" };
+  const { data } = await supabase
+    .from("canchas")
+    .select("nombre, distrito, descripcion, fotos")
+    .eq("slug", slug)
+    .eq("activa", true)
+    .maybeSingle();
+  if (!data) return { title: "Cancha no encontrada" };
+  const c = data as { nombre: string; distrito: string | null; descripcion: string | null; fotos: string[] | null };
+  const titulo = c.distrito ? `${c.nombre} · ${c.distrito}` : c.nombre;
+  const descripcion =
+    c.descripcion?.trim().slice(0, 160) || `Reserva ${c.nombre}${c.distrito ? ` en ${c.distrito}` : ""} en EasyFut: horarios libres y precios.`;
+  return {
+    title: titulo,
+    description: descripcion,
+    openGraph: { title: titulo, description: descripcion, images: c.fotos?.[0] ? [c.fotos[0]] : undefined },
+  };
+}
 
 type Franja = {
   id?: string;
@@ -314,7 +337,7 @@ export default async function DetalleCancha({
                     <li key={`${r.dias}-${r.horas}`} className="flex justify-between items-center py-2.5">
                       <div>
                         <span className="font-semibold text-slate-800">{r.dias}</span>
-                        <span className="text-slate-400 ml-2">({r.horas})</span>
+                        <span className="text-slate-500 ml-2">({r.horas})</span>
                       </div>
                       <span className="font-black text-violet-700">{soles(r.precio)}/h</span>
                     </li>
@@ -349,7 +372,7 @@ export default async function DetalleCancha({
           <div className="lg:col-span-5 xl:col-span-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:pb-40 lg:-mx-2">
             <div className="rounded-3xl bg-white p-5 sm:p-7 sombra-fuerte border border-slate-100 flex flex-col gap-5">
               <div className="border-b border-slate-100 pb-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Tarifa por turno</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Tarifa por turno</span>
                 <div className="mt-1 text-3xl font-black text-slate-900">
                   {desde !== null ? soles(desde) : "Consultar"}
                   <span className="text-xs font-medium text-slate-500"> /hora</span>

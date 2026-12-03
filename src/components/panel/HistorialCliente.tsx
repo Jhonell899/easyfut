@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
+import { useDialogo } from "@/components/ui/Dialogo";
 
 /**
  * Datos del jugador de una reserva (migración 034): su celular SOLO si la reserva está
@@ -97,28 +98,44 @@ export function BotonBloquear({
   onCambio: () => void;
 }) {
   const [ocupado, setOcupado] = useState(false);
+  const { confirmar, pedirTexto } = useDialogo();
   if (!hayDatos) return null;
 
   async function alternar() {
     const supabase = supabaseNavegador();
     if (!supabase) return;
+    const quien = nombre ?? "este cliente";
+    let hecho: boolean;
     if (!bloqueado) {
-      const motivo = prompt(
-        `¿Bloquear a ${nombre ?? "este cliente"}? Ya no podrá reservar en tus canchas.\n\nMotivo (opcional):`
-      );
-      if (motivo === null) return;
-      setOcupado(true);
-      const { error } = await supabase.rpc("bloquear_cliente_de_reserva", { p_reserva: reservaId, p_motivo: motivo });
-      setOcupado(false);
-      if (error) return alert(/does not exist|schema cache/i.test(error.message) ? "Falta ejecutar la migración 034." : "No se pudo bloquear.");
+      const motivo = await pedirTexto({
+        titulo: `¿Bloquear a ${quien}?`,
+        mensaje: "Ya no podrá reservar en tus canchas.",
+        campo: { etiqueta: "Motivo (opcional)", multilinea: true, max: 300 },
+        peligro: true,
+        boton: "Bloquear",
+        accion: async (texto) => {
+          setOcupado(true);
+          const { error } = await supabase.rpc("bloquear_cliente_de_reserva", { p_reserva: reservaId, p_motivo: texto });
+          setOcupado(false);
+          if (!error) return null;
+          return /does not exist|schema cache/i.test(error.message) ? "Esta opción todavía no está disponible. Inténtalo más tarde." : "No se pudo bloquear.";
+        },
+      });
+      hecho = motivo !== null;
     } else {
-      if (!confirm(`¿Desbloquear a ${nombre ?? "este cliente"}? Podrá volver a reservar en tus canchas.`)) return;
-      setOcupado(true);
-      const { error } = await supabase.rpc("desbloquear_cliente_de_reserva", { p_reserva: reservaId });
-      setOcupado(false);
-      if (error) return alert("No se pudo desbloquear. Inténtalo de nuevo.");
+      hecho = await confirmar({
+        titulo: `¿Desbloquear a ${quien}?`,
+        mensaje: "Podrá volver a reservar en tus canchas.",
+        boton: "Desbloquear",
+        accion: async () => {
+          setOcupado(true);
+          const { error } = await supabase.rpc("desbloquear_cliente_de_reserva", { p_reserva: reservaId });
+          setOcupado(false);
+          return error ? "No se pudo desbloquear. Inténtalo de nuevo." : null;
+        },
+      });
     }
-    onCambio();
+    if (hecho) onCambio();
   }
 
   return (
