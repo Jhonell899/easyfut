@@ -75,6 +75,12 @@ declare
   v_q1 text; v_q2 text; v_q3 text; v_q4 text; v_q5 text; v_q6 text; v_q7 text; v_q8 text;
   u record;
 begin
+  -- Sin la 038 la prueba no puede correr: se avisa claro en vez de fallar a la mitad
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'reservas' and column_name = 'operacion_pago') then
+    raise exception 'FALTA LA MIGRACIÓN 038: ejecuta supabase/migraciones/038_pago_completo.sql y vuelve a correr esta prueba.';
+  end if;
+
   ---------------------------------------------------------------------------
   -- 0. Preparación: cuentas, cancha, horarios y Yape de EasyFut
   ---------------------------------------------------------------------------
