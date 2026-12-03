@@ -1014,12 +1014,15 @@ begin
   begin
     perform public._t_como(v_d);
     v_res := rechazar_pago(v_q1);
-    perform public._t_ok('9.15 Si sigue sin llegarle, se abre un caso para EasyFut', v_res = 'caso'
-                         and exists (select 1 from casos where reserva_id = (select id from reservas where codigo = v_q1)
-                                       and motivo = 'pago' and estado = 'abierto'), v_res);
+    perform public._t_ok('9.15 Si sigue sin llegarle, se abre un caso para EasyFut', v_res = 'caso', v_res);
   exception when others then perform public._t_ok('9.15 Caso para EasyFut', false, sqlerrm);
   end;
   perform public._t_sistema();
+  -- (los casos solo los lee la base y el admin: se revisan como sistema)
+  perform public._t_ok('9.15b …con el caso abierto y lo que dijo cada uno',
+                       exists (select 1 from casos k where k.reserva_id = (select id from reservas where codigo = v_q1)
+                                 and k.motivo = 'pago' and k.estado = 'abierto'
+                                 and (select count(*) from mensajes_caso m where m.caso_id = k.id) = 2));
 
   begin
     perform public._t_como(v_d);
