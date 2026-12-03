@@ -1058,7 +1058,7 @@ begin
         and r.medio_pago is distinct from 'efectivo' and r.rechazo_mantenido_en is null
         and (r.rechazo_en is null or r.reclamo_en is not null)
         and (r.monto_recibido is null or r.diferencia_avisada_en is not null)
-        and r.responder_antes < now() - case when p_tipo = 'alerta' then interval '30 minutes' else interval '0' end
+        and r.responder_antes < now() - (case when p_tipo = 'alerta' then interval '30 minutes' else interval '0' end)
         and r.inicio > now() - interval '2 hours' then
     v_marca := r.responder_antes;
     if p_tipo = 'recordatorio' then
