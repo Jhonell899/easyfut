@@ -259,6 +259,9 @@ export function traducirError(msg: string): string {
     return "Esta opción todavía no está disponible. Escríbele a EasyFut.";
   if (/column .*pagos|pagos.* does not exist/i.test(msg)) return "Esta opción todavía no está disponible. Escríbele a EasyFut.";
   if (/bucket not found/i.test(msg)) return "No se pudieron subir las fotos. Escríbele a EasyFut.";
+  // 039: la base solo acepta fotos y QR subidos a EasyFut, y medios de pago con datos válidos
+  if (/fotos_invalidas/.test(msg)) return "Una de las fotos no se subió bien. Quítala y vuelve a subirla.";
+  if (/pagos_invalidos/.test(msg)) return "Revisa los medios de pago: hay un dato demasiado largo o el QR no se subió bien.";
   return "No se pudo guardar. Inténtalo de nuevo.";
 }
 

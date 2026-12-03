@@ -10,10 +10,10 @@ Marca con `[x]` lo que vayas terminando. Para trabajar una tarea, créala como *
 - [x] Prueba de seguridad y arreglos: cabeceras, contraseña de 8, hueco de "Ya pagué"
 - [ ] Publicar en internet (Vercel) con `https`
 - [x] App instalable en el celular (PWA): ícono, nombre, pantalla completa
-- [ ] **Correo propio (SMTP)**: obligatorio antes de lanzar. Sin él, Supabase solo envía correos a los miembros del equipo del proyecto y no deja editar las plantillas
+- [ ] **Correo propio (SMTP)**: obligatorio antes de lanzar. Sin él, Supabase solo envía correos a los miembros del equipo del proyecto y no deja editar las plantillas. Pasos con Gmail (sin dominio): `docs/correo.md`
 - [ ] Borrar las canchas de ejemplo y cargar las reales
 - [ ] Términos y privacidad: borrador listo en /terminos y /privacidad; falta completar los [COMPLETAR] y revisarlo con un abogado
-- [ ] Actualizar dependencias (Next.js y avisos de `npm audit`)
+- [x] Actualizar dependencias: `npm audit` sin avisos (postcss forzado a 8.5 dentro de Next). Falta decidir Next 16, TypeScript 7 y web-push 4 (cambios grandes)
 
 ## 2. Para los jugadores
 - [x] Cancelar su propia reserva mientras no haya avisado el pago

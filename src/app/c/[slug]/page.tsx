@@ -14,6 +14,7 @@ import ConfianzaCancha, { type DatosConfianza } from "@/components/ConfianzaCanc
 import Logo from "@/components/Logo";
 import { aMinutos, fmtFecha, fmtMinutos, hoyLima, soles } from "@/lib/horario";
 import { mediosDisponibles, pagosDe } from "@/lib/rentador";
+import { COLUMNAS_CANCHA, faltaMigracion, pagosSinNumeros } from "@/lib/columnasCancha";
 
 export const revalidate = 60;
 
@@ -63,7 +64,8 @@ type CanchaDetalle = {
   longitud?: number | null;
   modalidades?: number[] | null;
   politica_cancelacion?: string | null;
-  medios_pago?: unknown;
+  medios_pago?: unknown; // antes de la 039
+  medios_activos?: string[] | null; // 039: solo qué formas de pago tiene, sin números
   franjas: Franja[];
 };
 
@@ -118,12 +120,16 @@ export default async function DetalleCancha({
     );
   }
 
-  const { data, error } = await supabase
-    .from("canchas")
-    .select("*, franjas:tarifas_horarias(*)")
-    .eq("slug", slug)
-    .eq("activa", true)
-    .maybeSingle();
+  const leer = (columnas: string) =>
+    supabase!
+      .from("canchas")
+      .select(`${COLUMNAS_CANCHA}, ${columnas}, franjas:tarifas_horarias(*)`)
+      .eq("slug", slug)
+      .eq("activa", true)
+      .maybeSingle();
+  let { data, error } = await leer("medios_activos");
+  // Base sin la migración 039: todavía no existe medios_activos
+  if (faltaMigracion(error)) ({ data, error } = await leer("medios_pago"));
 
   if (error) {
     return (
@@ -136,7 +142,7 @@ export default async function DetalleCancha({
   }
   if (!data) notFound();
 
-  const cancha = data as CanchaDetalle;
+  const cancha = data as unknown as CanchaDetalle;
   const { data: contactos } = await supabase.rpc("contacto_cancha", { p_cancha_id: cancha.id });
   // Desde la 026 solo trae nombre y si está verificado (el celular ya no es público);
   // con la base antigua trae el celular, que aquí tampoco se muestra.
@@ -178,7 +184,7 @@ export default async function DetalleCancha({
   const hayResenas = datosResenas !== null;
   const desde = franjas.length ? Math.min(...franjas.map((f) => Number(f.precio_hora))) : null;
   // Formas de pago que activó el dueño (efectivo, Yape, Plin, banco): el jugador elige una al reservar
-  const medios = mediosDisponibles(pagosDe(cancha.medios_pago));
+  const medios = mediosDisponibles(pagosDe(cancha.medios_activos ? pagosSinNumeros(cancha.medios_activos) : cancha.medios_pago));
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-40">

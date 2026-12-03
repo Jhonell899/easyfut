@@ -5,15 +5,16 @@
 -- la app (con su sesión verificada) y recorre todos los flujos: reservas, pagos,
 -- efectivo con código, no se presentó, faltas y suspensión, cancelaciones y
 -- devoluciones, cierres, reportes, recargas y créditos, registro de dinero, las
--- reglas de seguridad de la 034 y el pago completo de la 038 (número de operación,
--- "No me llegó" con revisión, reclamo, EasyFut, otro monto, rescate y pago tardío).
+-- reglas de seguridad de la 034, el pago completo de la 038 (número de operación,
+-- "No me llegó" con revisión, reclamo, EasyFut, otro monto, rescate y pago tardío) y
+-- la seguridad de la 039 (números de pago privados, sin borrados, fotos de EasyFut).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 038. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 039. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -79,6 +80,10 @@ begin
   if not exists (select 1 from information_schema.columns
                   where table_schema = 'public' and table_name = 'reservas' and column_name = 'operacion_pago') then
     raise exception 'FALTA LA MIGRACIÓN 038: ejecuta supabase/migraciones/038_pago_completo.sql y vuelve a correr esta prueba.';
+  end if;
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'canchas' and column_name = 'medios_activos') then
+    raise exception 'FALTA LA MIGRACIÓN 039: ejecuta supabase/migraciones/039_seguridad_datos_pago.sql y vuelve a correr esta prueba.';
   end if;
 
   ---------------------------------------------------------------------------
@@ -1297,6 +1302,139 @@ begin
     perform public._t_ok('9.43 Solo EasyFut ve las métricas', false, 'lo dejó');
   exception when others then
     perform public._t_ok('9.43 Solo EasyFut ve las métricas', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  ---------------------------------------------------------------------------
+  -- 10. Seguridad 039: números de pago privados, sin borrados, fotos y QR de EasyFut
+  ---------------------------------------------------------------------------
+  -- Un visitante sin cuenta
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    select count(*) into v_n from canchas c where c.id = v_c and c.medios_pago is not null;
+    perform public._t_ok('10.1 Un visitante no lee los números de pago', false, 'los leyó');
+  exception when others then
+    perform public._t_ok('10.1 Un visitante no lee los números de pago', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    select array_to_string(c.medios_activos, ',') into v_txt from canchas c where c.id = v_c;
+    perform public._t_ok('10.2 Un visitante ve qué formas de pago hay (sin números)', v_txt = 'efectivo,yape', v_txt);
+  exception when others then perform public._t_ok('10.2 Formas de pago públicas', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_j);
+    select count(*) into v_n from canchas c where c.id = v_c and c.medios_pago is not null;
+    perform public._t_ok('10.3 Un jugador no lee los números de la tabla', false, 'los leyó');
+  exception when others then
+    perform public._t_ok('10.3 Un jugador no lee los números de la tabla', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_j);
+    v_json := medios_pago_de(v_c);
+    perform public._t_ok('10.4 medios_pago_de no le da los números a otro', v_json is null, coalesce(v_json::text, 'null'));
+  exception when others then perform public._t_ok('10.4 medios_pago_de a otro', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    v_json := medios_pago_de(v_c);
+    perform public._t_ok('10.5 El dueño ve sus números en el panel', v_json ->> 'yape' = '911111111', coalesce(v_json::text, 'null'));
+    select c.nombre into v_txt from canchas c where c.id = v_c;
+    perform public._t_ok('10.5b El dueño sigue leyendo los demás datos de su cancha', v_txt = 'Cancha de Prueba', v_txt);
+  exception when others then perform public._t_ok('10.5 Números para el dueño', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    v_json := medios_pago_de(v_c);
+    perform public._t_ok('10.6 EasyFut también los ve', v_json ->> 'yape' = '911111111', coalesce(v_json::text, 'null'));
+  exception when others then perform public._t_ok('10.6 Números para EasyFut', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Sin borrados en cascada
+  begin
+    perform public._t_como(v_j);
+    delete from usuarios where id = v_j;
+    get diagnostics v_n = row_count;
+    perform public._t_ok('10.7 Nadie borra su cuenta desde la app', v_n = 0, v_n || ' borradas');
+  exception when others then perform public._t_ok('10.7 Nadie borra su cuenta desde la app', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('10.7b La cuenta sigue ahí', exists (select 1 from usuarios where id = v_j));
+
+  begin
+    perform public._t_como(v_d);
+    delete from canchas where id = v_c3;
+    get diagnostics v_n = row_count;
+    perform public._t_ok('10.8 El dueño no borra su cancha (ni sin reservas)', v_n = 0, v_n || ' borradas');
+  exception when others then perform public._t_ok('10.8 El dueño no borra su cancha (ni sin reservas)', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Fotos y QR solo de EasyFut
+  begin
+    perform public._t_como(v_d);
+    update canchas set fotos = array['https://sitio-malo.com/foto.jpg'] where id = v_c;
+    perform public._t_ok('10.9 No se acepta una foto de otro sitio', false, 'la aceptó');
+  exception when others then
+    perform public._t_ok('10.9 No se acepta una foto de otro sitio', sqlerrm like '%fotos_invalidas%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    update canchas set fotos = array['https://prueba.supabase.co/storage/v1/object/public/canchas/'
+                                     || v_d || '/' || gen_random_uuid() || '.jpg']
+     where id = v_c;
+    get diagnostics v_n = row_count;
+    perform public._t_ok('10.10 Se acepta una foto subida a EasyFut', v_n = 1, v_n || ' filas');
+  exception when others then perform public._t_ok('10.10 Se acepta una foto subida a EasyFut', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    update canchas set medios_pago = medios_pago || '{"qr": "https://sitio-malo.com/qr.png"}'::jsonb where id = v_c;
+    perform public._t_ok('10.11 No se acepta un QR de otro sitio', false, 'lo aceptó');
+  exception when others then
+    perform public._t_ok('10.11 No se acepta un QR de otro sitio', sqlerrm like '%pagos_invalidos%', sqlerrm);
+  end;
+
+  begin
+    update canchas set medios_pago = medios_pago || '{"otro": "x"}'::jsonb where id = v_c;
+    perform public._t_ok('10.12 No se aceptan campos raros en los medios de pago', false, 'lo aceptó');
+  exception when others then
+    perform public._t_ok('10.12 No se aceptan campos raros en los medios de pago', sqlerrm like '%pagos_invalidos%', sqlerrm);
+  end;
+
+  begin
+    update canchas set medios_pago = medios_pago || '{"plin": "922222222"}'::jsonb where id = v_c;
+    select array_to_string(medios_activos, ',') into v_txt from canchas where id = v_c;
+    perform public._t_ok('10.13 Al agregar Plin, las formas de pago públicas se actualizan solas',
+                         v_txt = 'efectivo,plin,yape', v_txt);
+  exception when others then perform public._t_ok('10.13 Formas de pago se actualizan', false, sqlerrm);
+  end;
+
+  begin
+    perform public._t_como(v_d);
+    insert into canchas (dueno_id, nombre, slug, deporte, direccion, distrito, duracion_turno_min, activa,
+                         medios_pago, politica_cancelacion)
+    values (v_d, 'Cancha 039', 'prueba039-' || substr(md5(random()::text), 1, 8), 'futbol', 'Av. Prueba 039',
+            'Lima', 60, false, '{"efectivo": "si"}'::jsonb, 'moderada')
+    returning id into v_uuid;
+    perform public._t_ok('10.14 El dueño sigue creando canchas (y recibe su id)', v_uuid is not null);
+  exception when others then perform public._t_ok('10.14 El dueño sigue creando canchas', false, sqlerrm);
   end;
   perform public._t_sistema();
 

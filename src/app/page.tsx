@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MenuUsuario from "@/components/MenuUsuario";
 import { supabase } from "@/lib/supabase";
+import { COLUMNAS_CANCHA } from "@/lib/columnasCancha";
 import { type Cancha, type Confianza } from "@/components/TarjetaCancha";
 import ListaCanchas from "@/components/ListaCanchas";
 import AvisoConfig from "@/components/AvisoConfig";
@@ -13,7 +14,7 @@ export default async function Inicio() {
   const { data, error } = supabase
     ? await supabase
         .from("canchas")
-        .select("*, franjas:tarifas_horarias(precio_hora)")
+        .select(`${COLUMNAS_CANCHA}, franjas:tarifas_horarias(precio_hora)`)
         .eq("activa", true)
         .order("created_at", { ascending: false })
         .limit(18)

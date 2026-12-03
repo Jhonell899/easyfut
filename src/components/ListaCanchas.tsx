@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { COLUMNAS_CANCHA } from "@/lib/columnasCancha";
 import { fmtFecha, hoyLima, sumarDias } from "@/lib/horario";
 import TarjetaCancha, { DEPORTES, type Cancha, type Confianza } from "@/components/TarjetaCancha";
 import { distanciaKm, puntoDe, useMiUbicacion } from "@/lib/ubicacion";
@@ -96,7 +97,7 @@ export default function ListaCanchas({
     try {
       let query = supabase
         .from("canchas")
-        .select("*, franjas:tarifas_horarias(precio_hora)")
+        .select(`${COLUMNAS_CANCHA}, franjas:tarifas_horarias(precio_hora)`)
         .eq("activa", true);
 
       if (dist) query = query.eq("distrito", dist);
@@ -160,7 +161,7 @@ export default function ListaCanchas({
 
     let query = supabase
       .from("canchas")
-      .select("*, franjas:tarifas_horarias(precio_hora)")
+      .select(`${COLUMNAS_CANCHA}, franjas:tarifas_horarias(precio_hora)`)
       .eq("activa", true)
       .order("created_at", { ascending: false })
       .range(desde, hasta);

@@ -44,8 +44,9 @@ function traducir(msg: string): string {
   if (/api key|apikey|jwt/i.test(msg)) return "La app no está bien conectada a la base de datos (clave incorrecta).";
   if (/signups? not allowed|signup is disabled/i.test(msg)) return "El registro está desactivado por ahora.";
   if (/fetch|network|load failed/i.test(msg)) return "Sin conexión. Revisa tu internet e inténtalo de nuevo.";
-  // Motivo desconocido: se muestra tal cual para poder diagnosticarlo
-  return `No pudimos crear la cuenta. Detalle: ${msg || "sin respuesta del servidor"}`;
+  // Motivo desconocido: el texto técnico queda en la consola (para diagnosticarlo), no en pantalla
+  console.error("Registro:", msg);
+  return "No pudimos crear la cuenta. Inténtalo de nuevo en unos minutos o escríbenos.";
 }
 
 export default function FormularioRegistro({

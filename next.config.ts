@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "**.supabase.co",
+        // Solo archivos públicos de Storage (fotos de canchas), no cualquier dirección del dominio
+        pathname: "/storage/v1/object/public/**",
       },
       {
         protocol: "https",
