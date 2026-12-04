@@ -9,15 +9,16 @@
 -- "No me llegó" con revisión, reclamo, EasyFut, otro monto, rescate y pago tardío),
 -- la seguridad de la 039 (números de pago privados, sin borrados, fotos de EasyFut) y
 -- el celular con código SMS de la 040 (interruptor, verificación, un número por cuenta)
--- las cuentas de la 041 (vista solo para el dashboard y búsqueda solo para admin) y la
--- actividad de la 042 (todo lo que pasa, solo para admin).
+-- las cuentas de la 041 (vista solo para el dashboard y búsqueda solo para admin), la
+-- actividad de la 042 (todo lo que pasa, solo para admin) y «Falta un jugador» de la 043
+-- (el dueño busca jugadores; chat privado entre jugadores, cierre, cupos y reportes).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 042. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 043. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -80,6 +81,10 @@ declare
   -- 040: dos jugadores y un dueño sin celular verificado
   v_p5 uuid := gen_random_uuid(); v_p6 uuid := gen_random_uuid(); v_d3 uuid := gen_random_uuid();
   v_q9 text; v_q10 text;
+  -- 043: cuatro jugadores para «Falta un jugador»
+  v_x1 uuid := gen_random_uuid(); v_x2 uuid := gen_random_uuid();
+  v_x3 uuid := gen_random_uuid(); v_x4 uuid := gen_random_uuid();
+  v_r43 uuid; v_r43b uuid; v_c43 text; v_al uuid; v_ch2 uuid; v_ch3 uuid; v_ch4 uuid; v_rep uuid;
   u record;
 begin
   -- Sin la 038 la prueba no puede correr: se avisa claro en vez de fallar a la mitad
@@ -100,6 +105,9 @@ begin
   end if;
   if to_regproc('public.admin_actividad') is null then
     raise exception 'FALTA LA MIGRACIÓN 042: ejecuta supabase/migraciones/042_actividad_admin.sql y vuelve a correr esta prueba.';
+  end if;
+  if to_regclass('public.alertas_jugador') is null then
+    raise exception 'FALTA LA MIGRACIÓN 043: ejecuta supabase/migraciones/043_buscan_jugador.sql y vuelve a correr esta prueba.';
   end if;
 
   ---------------------------------------------------------------------------
@@ -1757,6 +1765,426 @@ begin
     perform public._t_ok('13.8 Una categoría que no existe da error', false, 'lo dejó');
   exception when others then
     perform public._t_ok('13.8 Una categoría que no existe da error', sqlerrm like '%categoria_invalida%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  ---------------------------------------------------------------------------
+  -- 14. «Falta un jugador» (043): el dueño busca jugadores, chat entre jugadores
+  ---------------------------------------------------------------------------
+  insert into movimientos_saldo (dueno_id, tipo, monto, detalle) values (v_d, 'ajuste', 5, 'Prueba 043: créditos');
+  for u in select * from (values
+      (v_x1, 'Mateo Prueba Uno',  '977700001'),
+      (v_x2, 'Lucía Prueba Dos',  '977700002'),
+      (v_x3, 'Diego Prueba Tres', '977700003'),
+      (v_x4, 'Rosa Prueba Cuatro', '977700004')
+    ) as t(id, nombre, celular)
+  loop
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                            raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                            confirmation_token, recovery_token, email_change_token_new, email_change)
+    values ('00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated',
+            'prueba-' || u.id || '@easyfut.test', '', now(),
+            '{"provider": "email", "providers": ["email"]}'::jsonb,
+            jsonb_build_object('nombre', u.nombre, 'celular', u.celular, 'rol', 'cliente'),
+            now(), now(), '', '', '', '');
+    update usuarios set nombre = u.nombre, celular = u.celular, rol = 'cliente', celular_verificado = null
+     where id = u.id;
+  end loop;
+
+  -- La reserva del jugador 1 (confirmada, en 4 días) y otra que sigue pendiente
+  perform set_config('request.jwt.claim.sub', v_x1::text, true);
+  insert into reservas (cancha_id, cliente_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado, medio_pago)
+  values (v_c3, v_x1, (v_dia2 + 2 + time '21:00') at time zone 'America/Lima', (v_dia2 + 2 + time '22:00') at time zone 'America/Lima',
+          'Mateo Prueba Uno', '977700001', 50, 'pendiente', 'efectivo')
+  returning id, codigo into v_r43, v_c43;
+  insert into reservas (cancha_id, cliente_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado, medio_pago)
+  values (v_c3, v_x1, (v_dia2 + 2 + time '19:00') at time zone 'America/Lima', (v_dia2 + 2 + time '20:00') at time zone 'America/Lima',
+          'Mateo Prueba Uno', '977700001', 50, 'pendiente', 'efectivo')
+  returning id into v_r43b;
+  perform set_config('request.jwt.claim.sub', v_d::text, true);
+  update reservas set estado = 'confirmada' where id = v_r43;
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform public._t_ok('14.0 La reserva de prueba del jugador 1 está confirmada',
+                       exists (select 1 from reservas where id = v_r43 and estado = 'confirmada' and cliente_id = v_x1));
+
+  -- Solo el dueño de la cancha pone la alerta
+  begin
+    perform public._t_como(v_d2);
+    perform poner_alerta_jugador(v_r43, 2, null);
+    perform public._t_ok('14.1 Otro dueño no puede poner la alerta', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.1 Otro dueño no puede poner la alerta', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x1);
+    perform poner_alerta_jugador(v_r43, 2, null);
+    perform public._t_ok('14.2 El jugador no puede ponerla (solo el rentador)', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.2 El jugador no puede ponerla (solo el rentador)', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    v_al := poner_alerta_jugador(v_r43, 2, 'Falta' || chr(8203) || ' arquero' || chr(7));
+    perform public._t_ok('14.3 El dueño pone «Faltan 2 jugadores»', v_al is not null);
+  exception when others then perform public._t_ok('14.3 El dueño pone «Faltan 2 jugadores»', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  select nota into v_txt from alertas_jugador where id = v_al;
+  perform public._t_ok('14.4 La nota se guarda limpia (sin caracteres invisibles ni de control)', v_txt = 'Falta arquero', v_txt);
+
+  begin
+    perform public._t_como(v_d);
+    perform poner_alerta_jugador(v_r43b, 1, null);
+    perform public._t_ok('14.5 No se puede en una reserva sin confirmar', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.5 No se puede en una reserva sin confirmar', sqlerrm like '%reserva_no_confirmada%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform poner_alerta_jugador(v_r43, 11, null);
+    perform public._t_ok('14.6 Como mucho 10 jugadores', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.6 Como mucho 10 jugadores', sqlerrm like '%cupos_invalidos%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- La lista: cualquiera la ve, solo con datos de la cancha
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    select exists (select 1 from partidos_buscan_jugador(-12.1, -77.03, 'Lima') p
+                    where p.alerta_id = v_al and p.faltan = 2 and p.cancha = 'Cancha de Prueba Dos'
+                      and not p.mio and not p.apuntado)
+      into v_bool;
+    perform public._t_ok('14.7 Un visitante ve el partido en la lista (faltan 2)', v_bool);
+  exception when others then perform public._t_ok('14.7 Un visitante ve el partido en la lista', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    perform apuntarme_partido(v_al);
+    perform public._t_ok('14.8 Sin cuenta no se puede apuntar', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.8 Sin cuenta no se puede apuntar', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x1);
+    perform apuntarme_partido(v_al);
+    perform public._t_ok('14.9 El jugador 1 no se apunta a su propio partido', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.9 El jugador 1 no se apunta a su propio partido', sqlerrm like '%es_tu_partido%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d2);
+    perform apuntarme_partido(v_al);
+    perform public._t_ok('14.10 Una cuenta de dueño no se apunta (solo jugadores)', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.10 Una cuenta de dueño no se apunta (solo jugadores)', sqlerrm like '%solo_jugadores%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- El jugador 2 se apunta: se abre su chat con el jugador 1
+  begin
+    perform public._t_como(v_x2);
+    v_ch2 := apuntarme_partido(v_al);
+    perform public._t_ok('14.11 Un jugador se apunta y se abre su chat', v_ch2 is not null);
+  exception when others then perform public._t_ok('14.11 Un jugador se apunta y se abre su chat', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('14.12 El chat es entre el jugador 1 y el 2, con un aviso de EasyFut',
+                       exists (select 1 from chats_partido where id = v_ch2 and jugador1_id = v_x1 and jugador2_id = v_x2)
+                       and exists (select 1 from mensajes_partido where chat_id = v_ch2 and lado = 'sistema'
+                                     and texto like 'Lucía se apuntó%' and texto not like '%Prueba%'));
+
+  begin
+    perform public._t_como(v_x2);
+    perform apuntarme_partido(v_al);
+    perform public._t_ok('14.13 No se apunta dos veces', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.13 No se apunta dos veces', sqlerrm like '%ya_apuntado%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x2);
+    perform enviar_mensaje_partido(v_ch2, 'Hola' || chr(8203) || ', llego 9:50' || chr(1));
+  exception when others then perform public._t_ok('14.14 El jugador 2 escribe', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('14.14 El mensaje se guarda limpio y sin el id de quien escribe (solo "j2")',
+                       exists (select 1 from mensajes_partido where chat_id = v_ch2 and lado = 'j2' and texto = 'Hola, llego 9:50'));
+
+  begin
+    perform public._t_como(v_x1);
+    select count(*) into v_n from mensajes_partido where chat_id = v_ch2;
+    select d.soy = 'j1' and d.otro_nombre = 'Lucía' and d.abierto into v_bool from datos_chat_partido(v_ch2) d;
+    perform public._t_ok('14.15 El jugador 1 lee el chat y ve solo el primer nombre del otro', v_n = 2 and v_bool,
+                         v_n || ' mensajes');
+    select m.no_leidos = 2 and m.soy = 'j1' into v_bool from mis_chats_partido() m where m.chat_id = v_ch2;
+    perform public._t_ok('14.16 En sus chats de partidos sale con 2 sin leer', v_bool);
+  exception when others then perform public._t_ok('14.15 El jugador 1 lee el chat', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Nadie más lee el chat: ni otro jugador ni el dueño
+  begin
+    perform public._t_como(v_x3);
+    select count(*) into v_n from mensajes_partido where chat_id = v_ch2;
+    perform public._t_ok('14.17 Otro jugador no lee los mensajes ni los datos del chat',
+                         v_n = 0 and not exists (select 1 from datos_chat_partido(v_ch2)), v_n || ' mensajes');
+  exception when others then perform public._t_ok('14.17 Otro jugador no lee los mensajes', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    select count(*) into v_n from mensajes_partido where chat_id = v_ch2;
+    perform public._t_ok('14.18 El dueño de la cancha NO lee el chat',
+                         v_n = 0 and not exists (select 1 from datos_chat_partido(v_ch2)), v_n || ' mensajes');
+  exception when others then perform public._t_ok('14.18 El dueño de la cancha NO lee el chat', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x3);
+    perform enviar_mensaje_partido(v_ch2, 'hola');
+    perform public._t_ok('14.19 Otro jugador no puede escribir en el chat', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.19 Otro jugador no puede escribir en el chat', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x2);
+    insert into mensajes_partido (chat_id, lado, texto) values (v_ch2, 'j1', 'me hago pasar por el otro');
+    perform public._t_ok('14.20 No se escribe directo en la tabla (ni haciéndose pasar por el otro)', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.20 No se escribe directo en la tabla (ni haciéndose pasar por el otro)', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x2);
+    select count(*) into v_n from chats_partido;
+    perform public._t_ok('14.21 La tabla de chats no se lee directo', false, 'la leyó');
+  exception when others then
+    perform public._t_ok('14.21 La tabla de chats no se lee directo', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Se completa: el jugador 3 toma el último cupo y el 4 ya no entra
+  begin
+    perform public._t_como(v_x3);
+    v_ch3 := apuntarme_partido(v_al);
+    perform public._t_ok('14.22 El jugador 3 toma el último cupo', v_ch3 is not null);
+  exception when others then perform public._t_ok('14.22 El jugador 3 toma el último cupo', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x4);
+    perform apuntarme_partido(v_al);
+    perform public._t_ok('14.23 Con los cupos llenos nadie más entra', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.23 Con los cupos llenos nadie más entra', sqlerrm like '%alerta_completa%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x3);
+    for v_n in 1..15 loop
+      perform enviar_mensaje_partido(v_ch3, 'mensaje ' || v_n);
+    end loop;
+    perform enviar_mensaje_partido(v_ch3, 'uno más');
+    perform public._t_ok('14.24 Como mucho 15 mensajes por minuto', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.24 Como mucho 15 mensajes por minuto', sqlerrm like '%muy_rapido%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x3);
+    perform enviar_mensaje_partido(v_ch3, chr(8203) || chr(8206) || '  ');
+    perform public._t_ok('14.25 Un mensaje vacío o solo invisible no se envía', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.25 Un mensaje vacío o solo invisible no se envía', sqlerrm like '%texto_invalido%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x3);
+    perform enviar_mensaje_partido(v_ch3, repeat('a', 501));
+    perform public._t_ok('14.26 Un mensaje de más de 500 caracteres no se envía', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.26 Un mensaje de más de 500 caracteres no se envía', sqlerrm like '%texto_invalido%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Si va mal: primero se cierra el chat y después se pone el cupo disponible
+  begin
+    perform public._t_como(v_d);
+    perform liberar_cupo_partido(v_ch3);
+    perform public._t_ok('14.27 No se libera un cupo con el chat abierto', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.27 No se libera un cupo con el chat abierto', sqlerrm like '%chat_abierto%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d2);
+    perform cerrar_chat_partido(v_ch2);
+    perform public._t_ok('14.28 Otro dueño no cierra el chat', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.28 Otro dueño no cierra el chat', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform public._t_ok('14.29 El dueño cierra el chat', cerrar_chat_partido(v_ch2));
+  exception when others then perform public._t_ok('14.29 El dueño cierra el chat', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x2);
+    perform enviar_mensaje_partido(v_ch2, '¿sigue en pie?');
+    perform public._t_ok('14.30 Con el chat cerrado ya no se escribe', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.30 Con el chat cerrado ya no se escribe', sqlerrm like '%chat_cerrado%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform public._t_ok('14.31 Después el dueño pone el cupo disponible otra vez', liberar_cupo_partido(v_ch2));
+  exception when others then perform public._t_ok('14.31 El dueño pone el cupo disponible', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x4);
+    select p.faltan into v_n from partidos_buscan_jugador() p where p.alerta_id = v_al;
+    v_ch4 := apuntarme_partido(v_al);
+    perform public._t_ok('14.32 La alerta se abre de nuevo y otro jugador entra', v_n = 1 and v_ch4 is not null, 'faltaban ' || v_n);
+  exception when others then perform public._t_ok('14.32 La alerta se abre de nuevo y otro jugador entra', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    select a.ocupados = 2 and a.cupos = 2 and jsonb_array_length(a.chats) = 3
+           and a.chats @> '[{"jugador": "Lucía", "estado": "cerrado", "cupo_libre": true}]'::jsonb
+           and a.chats::text not like '%Prueba%' and a.chats::text not like '%9777%'
+      into v_bool from alerta_de_reserva(v_r43) a;
+    perform public._t_ok('14.33 El dueño ve los cupos y el estado de cada chat (solo primeros nombres)', v_bool);
+  exception when others then perform public._t_ok('14.33 El dueño ve los cupos', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Reportes: llegan al admin, que solo lee chats reportados
+  begin
+    perform public._t_como(v_x2);
+    v_rep := reportar_chat_partido(v_ch2, 'acoso', 'Me insultó' || chr(8238));
+    perform public._t_ok('14.34 El jugador reporta el chat', v_rep is not null);
+  exception when others then perform public._t_ok('14.34 El jugador reporta el chat', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x4);
+    perform reportar_chat_partido(v_ch2, 'spam', null);
+    perform public._t_ok('14.35 Solo los dos jugadores del chat pueden reportarlo', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.35 Solo los dos jugadores del chat pueden reportarlo', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x2);
+    perform reportar_chat_partido(v_ch2, 'acoso', null);
+    perform public._t_ok('14.36 No se reporta dos veces lo mismo', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.36 No se reporta dos veces lo mismo', sqlerrm like '%ya_reportado%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    select exists (select 1 from admin_reportes_partido() r
+                    where r.id = v_rep and r.detalle = 'Me insultó' and r.j1_nombre = 'Mateo Prueba Uno'
+                      and r.chat_cerrado and r.cerrado_por = 'dueno')
+      into v_bool;
+    select count(*) into v_n from admin_mensajes_partido(v_ch2);
+    perform public._t_ok('14.37 El admin ve el reporte (texto limpio) y lee ese chat', v_bool and v_n >= 3, v_n || ' mensajes');
+  exception when others then perform public._t_ok('14.37 El admin ve el reporte', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_mensajes_partido(v_ch4);
+    perform public._t_ok('14.38 El admin NO lee un chat que nadie reportó', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.38 El admin NO lee un chat que nadie reportó', sqlerrm like '%sin_reporte%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x1);
+    perform admin_reportes_partido();
+    perform public._t_ok('14.39 Un jugador no ve los reportes', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('14.39 Un jugador no ve los reportes', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_revisar_reporte_partido(v_rep, 'Revisado en la prueba', false);
+  exception when others then perform public._t_ok('14.40 El admin revisa el reporte', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('14.40 El admin revisa el reporte; no reabre un chat que cerró el dueño',
+                       exists (select 1 from reportes_partido where id = v_rep and estado = 'revisado')
+                       and exists (select 1 from chats_partido where id = v_ch2 and estado = 'cerrado' and cerrado_por = 'dueno'));
+
+  begin
+    perform public._t_como(v_a);
+    select exists (select 1 from admin_actividad('reservas', null, v_c43) a where a.evento = 'alerta_jugador' and a.actor = 'dueno')
+       and exists (select 1 from admin_actividad(null, v_x2) a where a.evento = 'jugador_apuntado' and a.otro_id = v_x1)
+       and exists (select 1 from admin_actividad(null, v_x2) a where a.evento = 'chat_partido_cerrado' and a.actor = 'dueno')
+       and exists (select 1 from admin_actividad('reportes', v_x2) a where a.evento = 'chat_partido_reportado')
+      into v_bool;
+    perform public._t_ok('14.41 La actividad del admin muestra la alerta, quién se apuntó, el cierre y el reporte', v_bool);
+  exception when others then perform public._t_ok('14.41 La actividad del admin', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform public._t_ok('14.42 El dueño deja de buscar', dejar_de_buscar_jugador(v_al));
+  exception when others then perform public._t_ok('14.42 El dueño deja de buscar', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    perform public._t_ok('14.43 Y el partido sale de la lista',
+                         not exists (select 1 from partidos_buscan_jugador() p where p.alerta_id = v_al));
+  exception when others then perform public._t_ok('14.43 El partido sale de la lista', false, sqlerrm);
   end;
   perform public._t_sistema();
 

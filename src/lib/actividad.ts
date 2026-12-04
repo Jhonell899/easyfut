@@ -44,6 +44,10 @@ export const EVENTOS: Record<string, { icono: string; texto: string; alerta?: bo
   reserva_expirada: { icono: "⌛", texto: "Reserva vencida (no pagó a tiempo)" },
   reserva_no_asistio: { icono: "🚷", texto: "No se presentó", alerta: true },
   reserva_pendiente: { icono: "↩️", texto: "La reserva volvió a pendiente" },
+  // «Falta un jugador» (043)
+  alerta_jugador: { icono: "🙋", texto: "El dueño busca jugadores para el partido" },
+  jugador_apuntado: { icono: "🤝", texto: "Un jugador se apuntó al partido" },
+  chat_partido_cerrado: { icono: "🔒", texto: "Se cerró un chat entre jugadores", alerta: true },
   // Pagos
   reserva_pagada: { icono: "💵", texto: "Pago recibido" },
   pago_aviso: { icono: "📲", texto: "El jugador avisó «Ya pagué»" },
@@ -79,6 +83,7 @@ export const EVENTOS: Record<string, { icono: string; texto: string; alerta?: bo
   reporte_abierto: { icono: "📨", texto: "Reporte abierto", alerta: true },
   reporte_cerrado: { icono: "✅", texto: "Reporte cerrado" },
   chat_reportado: { icono: "💬", texto: "Chat reportado", alerta: true },
+  chat_partido_reportado: { icono: "💬", texto: "Chat entre jugadores reportado", alerta: true },
   resena_reportada: { icono: "⭐", texto: "Reseña denunciada", alerta: true },
   falta: { icono: "🚩", texto: "Falta: no se presentó", alerta: true },
   // Accesos

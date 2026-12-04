@@ -7,6 +7,7 @@ import { COLUMNAS_CANCHA } from "@/lib/columnasCancha";
 import { fmtFecha, hoyLima, sumarDias } from "@/lib/horario";
 import TarjetaCancha, { DEPORTES, type Cancha, type Confianza } from "@/components/TarjetaCancha";
 import { distanciaKm, puntoDe, useMiUbicacion } from "@/lib/ubicacion";
+import BuscanJugador from "@/components/BuscanJugador";
 
 type Filtro = { clave: string; texto: string; cumple: (c: Cancha) => boolean };
 
@@ -421,6 +422,9 @@ export default function ListaCanchas({
           </div>
         )}
       </div>
+
+      {/* «Buscan jugador» (043): partidos donde falta gente, los cercanos primero */}
+      <BuscanJugador punto={punto} distrito={distrito} />
 
       {/* Búsqueda por hora: mientras consulta y si falla (antes no se veía nada) */}
       {hora && (buscandoLibres || errorLibres) && (

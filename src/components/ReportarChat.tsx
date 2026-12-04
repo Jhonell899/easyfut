@@ -15,10 +15,20 @@ const ERRORES: Record<string, string> = {
   demasiados_reportes: "Enviaste muchos reportes hoy. Inténtalo mañana o escríbenos a easyfutinquiries@gmail.com.",
   sin_permiso: "No participas en este chat.",
   motivo_invalido: "Elige un motivo.",
+  detalle_largo: "El detalle puede tener hasta 500 caracteres.",
 };
 
-/** Botón y formulario para reportar un chat al equipo de EasyFut. */
-export default function ReportarChat({ chatId }: { chatId: string }) {
+/**
+ * Botón y formulario para reportar un chat al equipo de EasyFut: el del dueño con el
+ * jugador (reportar_chat) o el de dos jugadores de un partido (reportar_chat_partido, 043).
+ */
+export default function ReportarChat({
+  chatId,
+  funcion = "reportar_chat",
+}: {
+  chatId: string;
+  funcion?: "reportar_chat" | "reportar_chat_partido";
+}) {
   const [abierto, setAbierto] = useState(false);
   const [motivo, setMotivo] = useState<string>("");
   const [detalle, setDetalle] = useState("");
@@ -30,7 +40,7 @@ export default function ReportarChat({ chatId }: { chatId: string }) {
     const supabase = supabaseNavegador();
     if (!supabase || !motivo) return;
     setEnviando(true);
-    const { error } = await supabase.rpc("reportar_chat", {
+    const { error } = await supabase.rpc(funcion, {
       p_chat: chatId,
       p_motivo: motivo,
       p_detalle: detalle.trim() || null,

@@ -217,6 +217,9 @@ function Ventana({ pedido, alTerminar }: { pedido: Pedido; alTerminar: () => voi
 
   // Abrir: se recuerda dónde estaba el foco para devolverlo al cerrar
   useLayoutEffect(() => {
+    // En desarrollo React monta, desmonta y vuelve a montar: sin esto la ventana creía
+    // estar cerrada y, si la acción fallaba, se cerraba sin mostrar el error
+    montada.current = true;
     const d = dialogo.current;
     const previo = document.activeElement as HTMLElement | null;
     const scrollAntes = document.documentElement.style.overflow;

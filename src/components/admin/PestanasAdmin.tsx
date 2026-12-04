@@ -8,6 +8,7 @@ import AdminCuentas from "@/components/admin/AdminCuentas";
 import AdminActividad from "@/components/admin/AdminActividad";
 import ResumenAdmin from "@/components/admin/ResumenAdmin";
 import type { Categoria } from "@/lib/actividad";
+import { falta043 } from "@/lib/partidos";
 import AdminCanchas from "@/components/admin/AdminCanchas";
 import AdminCambiosPagos from "@/components/admin/AdminCambiosPagos";
 import AdminResenas from "@/components/admin/AdminResenas";
@@ -140,7 +141,7 @@ export default function PestanasAdmin() {
   const contar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const [rec, ren, res, can, cha, dev, cas, dis] = await Promise.all([
+    const [rec, ren, res, can, cha, dev, cas, dis, par] = await Promise.all([
       supabase.rpc("admin_recargas"),
       supabase.rpc("admin_rentadores"),
       supabase.rpc("admin_resenas"),
@@ -149,19 +150,21 @@ export default function PestanasAdmin() {
       supabase.rpc("admin_devoluciones"),
       supabase.rpc("admin_casos"),
       supabase.rpc("admin_pagos_en_disputa"),
+      supabase.rpc("admin_reportes_partido"),
     ]);
     type Fila = Record<string, unknown>;
     const filas = (r: { data: unknown }) => (Array.isArray(r.data) ? (r.data as Fila[]) : []);
-    const nombres = ["Recargas", "Dueños", "Reseñas", "Canchas", "Chats", "Devoluciones", "Reportes", "Pagos en disputa"];
+    const nombres = ["Recargas", "Dueños", "Reseñas", "Canchas", "Chats", "Devoluciones", "Reportes", "Pagos en disputa", "Chats de partidos"];
     setFallidas(
-      [rec, ren, res, can, cha, dev, cas, dis].flatMap((r, i) => (r.error ? [nombres[i]] : []))
+      // Sin la 043 todavía no hay chats de partidos: eso no es una falla
+      [rec, ren, res, can, cha, dev, cas, dis, par].flatMap((r, i) => (r.error && !(i === 8 && falta043(r.error.message)) ? [nombres[i]] : []))
     );
     setPendientes({
       disputas: filas(dis).length,
       recargas: filas(rec).filter((r) => r.estado === "pendiente" || r.verificacion === "por_verificar").length,
       rentadores: filas(ren).filter((r) => !r.celular_verificado).length,
       resenas: filas(res).filter((r) => Number(r.reportes) > 0 && !r.oculta).length,
-      chats: filas(cha).filter((r) => r.estado === "pendiente").length,
+      chats: [...filas(cha), ...filas(par)].filter((r) => r.estado === "pendiente").length,
       devoluciones: filas(dev).length,
       reportes: filas(cas).filter((c) => c.estado === "abierto" && (c.espera_dueno || c.espera_cliente)).length,
       canchas: filas(can).filter(

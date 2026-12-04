@@ -8,13 +8,26 @@ import { EVENTOS, desdePeriodo, textoActor, textoEvento, textoMonto } from "../s
 
 const sql042 = readFileSync(new URL("../supabase/migraciones/042_actividad_admin.sql", import.meta.url), "utf8");
 const sql038 = readFileSync(new URL("../supabase/migraciones/038_pago_completo.sql", import.meta.url), "utf8");
+// De la 043 solo la nueva admin_actividad (el resto tiene errores con nombres parecidos)
+const sql043 = readFileSync(new URL("../supabase/migraciones/043_buscan_jugador.sql", import.meta.url), "utf8");
+const actividad043 = sql043.slice(sql043.indexOf("create or replace function public.admin_actividad("));
+
+const EVENTO_LITERAL = /'((?:cuenta|reserva|devolucion|recarga|reporte|chat|resena|alerta|jugador)_[a-z_]+|falta)'/g;
 
 test("cada evento escrito en la 042 tiene su texto", () => {
-  const literales = new Set(
-    [...sql042.matchAll(/'((?:cuenta|reserva|devolucion|recarga|reporte|chat|resena)_[a-z_]+|falta)'/g)].map((m) => m[1])
-  );
+  const literales = new Set([...sql042.matchAll(EVENTO_LITERAL)].map((m) => m[1]));
   assert.ok(literales.size > 10, "se leyeron los eventos de la 042");
   for (const e of literales) assert.ok(EVENTOS[e], `falta el texto de ${e}`);
+});
+
+test("la admin_actividad de la 043 tiene texto para todos sus eventos (también los nuevos)", () => {
+  assert.ok(actividad043.length > 1000, "se encontró la admin_actividad de la 043");
+  const literales = new Set([...actividad043.matchAll(EVENTO_LITERAL)].map((m) => m[1]));
+  for (const nuevo of ["alerta_jugador", "jugador_apuntado", "chat_partido_cerrado", "chat_partido_reportado"])
+    assert.ok(literales.has(nuevo), `la 043 escribe ${nuevo}`);
+  for (const e of literales) assert.ok(EVENTOS[e], `falta el texto de ${e}`);
+  // La 043 no pierde ningún evento de la 042
+  for (const m of sql042.matchAll(EVENTO_LITERAL)) assert.ok(literales.has(m[1]), `la 043 perdió ${m[1]}`);
 });
 
 test("cada evento armado con || tiene su texto", () => {

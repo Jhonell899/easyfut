@@ -1,7 +1,7 @@
 # Publicar en producción: el paso a paso
 
 Qué sube: **30 cambios de la rama `jhonell`** (pago completo, código por correo, seguridad,
-avisos push, celular con código SMS…), las **migraciones 025 a la 042** en la base de producción
+avisos push, celular con código SMS…), las **migraciones 025 a la 043** en la base de producción
 y la **configuración** de Supabase, Gmail y Vercel.
 
 Diagrama editable: [`publicar.drawio`](publicar.drawio) (ábrelo con draw.io). Aquí abajo, el
@@ -13,7 +13,7 @@ flowchart TD
 
     subgraph F0["0 · Todo verde en la base de prueba (testfut)"]
       direction TB
-      A1["Ejecutar la 040, 041 y 042 en testfut"] --> A2["Prueba completa:<br/>N de N bien ✅"]
+      A1["Ejecutar la 043 en testfut"] --> A2["Prueba completa:<br/>N de N bien ✅"]
       A2 --> A3["SMTP de Gmail + plantillas en testfut<br/>y probar los 3 códigos"]
     end
 
@@ -35,10 +35,10 @@ flowchart TD
     F2 --> F3
     subgraph F3["3 · Base de producción (en orden)"]
       direction TB
-      D1["Ejecutar la siguiente migración<br/>025 → 026 → … → 042"] --> D2{"¿Dice Success?"}
+      D1["Ejecutar la siguiente migración<br/>025 → 026 → … → 043"] --> D2{"¿Dice Success?"}
       D2 -- "No" --> D3["No cambió nada (va en una transacción):<br/>leer el error y avisar"]
       D3 --> D1
-      D2 -- "Sí" --> D4{"¿Era la 042?"}
+      D2 -- "Sí" --> D4{"¿Era la 043?"}
       D4 -- "No" --> D1
       D4 -- "Sí" --> D5["revisar_produccion.sql:<br/>todas ✅"]
     end
@@ -96,8 +96,10 @@ flowchart TD
 - [x] Ejecutar `supabase/migraciones/039_seguridad_datos_pago.sql` en testfut.
 - [x] Correr `supabase/pruebas/flujo_completo.sql` en testfut: debe decir **RESULTADO: N de N
       pruebas bien ✅** (sale en rojo a propósito). Dio **185 de 185** el 3-dic-2026.
-- [ ] Ejecutar `040_celular_con_sms.sql`, `041_vista_cuentas.sql` y `042_actividad_admin.sql` en
-      testfut y volver a correr la prueba completa (ahora con las secciones 11, 12 y 13).
+- [x] Ejecutar `040_celular_con_sms.sql`, `041_vista_cuentas.sql` y `042_actividad_admin.sql` en
+      testfut y volver a correr la prueba completa: **218 de 218** el 3-dic-2026.
+- [ ] Ejecutar `043_buscan_jugador.sql` en testfut y volver a correr la prueba completa (ahora
+      con la sección 14: «Falta un jugador»).
 - [ ] Crear la cuenta admin de prueba (`supabase/privado/crear_admin_prueba.sql`, **solo testfut**) y
       revisar en localhost `/admin`: el **Resumen**, **Actividad** y **Cuentas**.
 - [ ] (Opcional) Probar el código SMS gratis con números de prueba (`docs/sms.md`).
@@ -132,7 +134,7 @@ Esto lo hago yo cuando me lo pidas (en `jhonell`, sin tocar la rama `Alonso`):
 ## Paso 3 · Base de producción
 
 - [ ] En Supabase de **producción** → SQL Editor, una por una y **en orden**:
-      025, 026, 027, 028, 029, 030, 031, 032, 033, 034, 035, 036, 037, 038, 039, 040, 041, 042
+      025, 026, 027, 028, 029, 030, 031, 032, 033, 034, 035, 036, 037, 038, 039, 040, 041, 042, 043
       (no la 007, que está en pausa, ni la 022, que ya se deshizo).
 - [ ] Cada una debe decir **Success**. Si una falla: no cambió nada; copia el error y me avisas.
 - [ ] Al final, `revisar_produccion.sql`: **todas ✅**.

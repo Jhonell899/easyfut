@@ -6,6 +6,7 @@ import { supabaseNavegador } from "@/lib/sesionNavegador";
 import CobrarEfectivo from "@/components/panel/CobrarEfectivo";
 import CancelarConfirmada from "@/components/panel/CancelarConfirmada";
 import WhatsappCliente from "@/components/panel/WhatsappCliente";
+import BuscarJugadorDueno from "@/components/panel/BuscarJugadorDueno";
 import { aMinutos, diaSemana, fmtFecha, fmtMinutos, hoyLima, inicioDia, instante, soles, sumarDias } from "@/lib/horario";
 import { NuevaReserva, type Nuevo } from "@/components/panel/ReservasDia";
 import { BotonBloquear, InsigniaHistorial, useHistorial } from "@/components/panel/HistorialCliente";
@@ -482,7 +483,7 @@ function DetalleReserva({
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-detalle-reserva"
-        className="flex w-full max-w-md flex-col gap-4 rounded-t-3xl bg-white p-5 sm:rounded-3xl"
+        className="flex max-h-[92dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -534,6 +535,10 @@ function DetalleReserva({
           </div>
         )}
         {r.nota && <p className="text-sm text-[#5A5A5A]">{r.nota}</p>}
+        {/* «Falta un jugador» (043): solo en reservas confirmadas de un jugador con cuenta */}
+        {!soloLectura && r.estado === "confirmada" && r.cliente_id && (
+          <BuscarJugadorDueno reservaId={r.id} inicio={r.inicio} jugador={r.nombre_cliente} />
+        )}
         {/* Pago de un jugador: confirmar, "No me llegó", otro monto, deshacer… (migración 038) */}
         {r.estado === "pendiente" && (
           <AccionesPagoDueno r={r} ahora={ahora} tamano="lg" soloLectura={soloLectura} onHecho={onCambio} />
