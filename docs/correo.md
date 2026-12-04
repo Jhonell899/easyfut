@@ -44,11 +44,19 @@ y usa Resend o Brevo, que permiten miles al día y llegan mejor a la bandeja de 
 
 ## 4. Pegar las plantillas
 
-Con SMTP propio ya se pueden editar los correos (**Authentication → Emails → Templates**):
+Con SMTP propio ya se pueden editar los correos (**Authentication → Emails → Templates**).
+En cada una: elige la plantilla, copia el **asunto** en *Subject*, abre el archivo, copia **todo**
+su contenido en *Message body* (también el comentario de arriba: no se ve en el correo) y guarda.
 
-- **Confirm signup**: `supabase/plantillas/confirmar_registro.html` (asunto en el comentario del archivo)
-- **Magic Link**: `supabase/plantillas/codigo_ingreso.html`
-- **Reset password**: puede quedar la de Supabase o adaptar una de las anteriores.
+| Plantilla en Supabase | Archivo | Subject (asunto) | Qué lleva |
+|---|---|---|---|
+| **Confirm signup** | `supabase/plantillas/confirmar_registro.html` | `Tu código de EasyFut: {{ .Token }}` | Código para crear la cuenta y botón |
+| **Magic Link** | `supabase/plantillas/codigo_ingreso.html` | `Código para entrar a EasyFut: {{ .Token }}` | Código para entrar desde un dispositivo nuevo y botón |
+| **Reset Password** | `supabase/plantillas/recuperar_contrasena.html` | `Crea tu contraseña nueva de EasyFut` | Solo botón (la app recupera la cuenta con el enlace, no con código) |
+
+No cambies `{{ .Token }}` ni `{{ .ConfirmationURL }}`: Supabase los reemplaza por el código y el
+enlace de cada persona. Las otras plantillas (Invite user, Change Email Address, Reauthentication)
+la app no las usa: pueden quedar como están.
 
 ## 5. Probar
 

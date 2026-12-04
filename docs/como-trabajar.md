@@ -85,5 +85,20 @@ En tu repositorio → **Projects → New project → Board**. Tendrás columnas
 
 ## Nunca subas
 
-- `.env.local` (tus claves) — ya está excluido en `.gitignore`.
+- Ningún archivo `.env` (`.env`, `.env.local`, `.env.development.local`, `.env.production`…):
+  `.gitignore` los excluye todos menos `.env.example`, que va **sin valores**.
 - Tokens o contraseñas dentro del código o de las migraciones.
+
+### Qué clave va en cada lado
+
+- `NEXT_PUBLIC_…` llega al navegador de todos: aquí solo van la dirección de Supabase, la clave
+  **publicable** (`sb_publishable_…`) y la clave pública VAPID.
+- Sin `NEXT_PUBLIC_` (`VAPID_PRIVATE_KEY`, `PUSH_CLAVE`) solo las lee el servidor. Nunca les pongas
+  ese prefijo.
+- La clave **secreta** de Supabase (`sb_secret_…` o `service_role`) **no va en ningún `.env`** de
+  la app: se salta todas las reglas de seguridad de la base.
+- `.env.development.local` apunta a la base de prueba (testfut) y es la que usa `npm run dev`.
+  `.env.local` apunta a producción y la usan `npm run build` y `npm start` en tu computadora.
+- En Vercel las claves se ponen en Settings → Environment Variables, nunca en el repositorio.
+- Si una clave se sube por error: cámbiala en Supabase o Vercel (rota la clave) aunque borres el
+  archivo, porque queda en el historial de GitHub.
