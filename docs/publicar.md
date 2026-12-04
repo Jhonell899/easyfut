@@ -98,8 +98,9 @@ flowchart TD
       pruebas bien ✅** (sale en rojo a propósito). Dio **185 de 185** el 3-dic-2026.
 - [x] Ejecutar `040_celular_con_sms.sql`, `041_vista_cuentas.sql` y `042_actividad_admin.sql` en
       testfut y volver a correr la prueba completa: **218 de 218** el 3-dic-2026.
-- [ ] Ejecutar `043_buscan_jugador.sql` en testfut y volver a correr la prueba completa (ahora
-      con la sección 14: «Falta un jugador»).
+- [x] Ejecutar `043_buscan_jugador.sql` en testfut (3-dic-2026).
+- [ ] Volver a correr la prueba completa con la sección 14 («Falta un jugador»): debe dar
+      **262 de 262**.
 - [ ] Crear la cuenta admin de prueba (`supabase/privado/crear_admin_prueba.sql`, **solo testfut**) y
       revisar en localhost `/admin`: el **Resumen**, **Actividad** y **Cuentas**.
 - [ ] (Opcional) Probar el código SMS gratis con números de prueba (`docs/sms.md`).
