@@ -2,7 +2,7 @@
 -- ¿QUÉ MIGRACIONES TIENE ESTA BASE? (solo lee: se puede correr en PRODUCCIÓN)
 --
 -- No crea, no cambia y no borra nada. Busca una pieza que crea cada migración
--- (de la 025 a la 040) y dice si está o no.
+-- (de la 025 a la 041) y dice si está o no.
 --
 -- Pégalo en Supabase → SQL Editor → Run. Sale una tabla:
 --   ✅ = ya está     ⏳ = falta ejecutarla
@@ -45,6 +45,7 @@ select m.numero as migracion,
                 where table_schema = 'public' and table_name = 'canchas' and column_name = 'medios_activos')),
     ('040', '040_celular_con_sms.sql',                 'columna ajustes_easyfut.sms_activo',
        exists (select 1 from information_schema.columns
-                where table_schema = 'public' and table_name = 'ajustes_easyfut' and column_name = 'sms_activo'))
+                where table_schema = 'public' and table_name = 'ajustes_easyfut' and column_name = 'sms_activo')),
+    ('041', '041_vista_cuentas.sql',                   'vista vistas.cuentas',            to_regclass('vistas.cuentas') is not null)
   ) as m(numero, archivo, pieza, existe)
  order by m.numero;

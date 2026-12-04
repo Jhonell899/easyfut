@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { desactivarAvisos } from "@/lib/avisosPush";
+import SaldoArriba from "@/components/SaldoArriba";
 
 type PerfilMenu = { nombre: string | null; rol: "cliente" | "dueno"; es_admin?: boolean };
 
@@ -104,75 +105,79 @@ export default function MenuUsuario({ claro = false }: { claro?: boolean }) {
   const modoJugador = esDueno && typeof document !== "undefined" && /(?:^|; )ef_modo=jugador/.test(document.cookie);
 
   return (
-    <div ref={ref} className="relative">
-      <button
-        ref={boton}
-        type="button"
-        onClick={() => setAbierto((v) => !v)}
-        aria-expanded={abierto}
-        aria-haspopup="menu"
-        className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-medium ${pastilla}`}
-      >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 text-xs font-black text-violet-800">
-          {nombre.charAt(0).toUpperCase()}
-        </span>
-        <span className="max-w-24 truncate">{nombre.split(" ")[0]}</span>
-      </button>
-
-      {abierto && (
-        <div
-          role="menu"
-          className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm text-slate-800 shadow-xl"
+    <div className="flex items-center gap-2">
+      {/* Los créditos del dueño, siempre a la vista arriba */}
+      {esDueno && <SaldoArriba claro={claro} />}
+      <div ref={ref} className="relative">
+        <button
+          ref={boton}
+          type="button"
+          onClick={() => setAbierto((v) => !v)}
+          aria-expanded={abierto}
+          aria-haspopup="menu"
+          className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-medium ${pastilla}`}
         >
-          <div className="border-b border-slate-100 p-3 bg-slate-50">
-            <p className="truncate font-bold text-slate-900">{nombre}</p>
-            <p className="truncate text-xs text-slate-500">{correo}</p>
-            <span
-              className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                esDueno ? "bg-[#0A2E1F] text-violet-300" : "bg-violet-100 text-violet-800"
-              }`}
-            >
-              {esDueno ? (modoJugador ? "Dueño · modo jugador" : "Dueño") : "Jugador"}
-            </span>
-          </div>
-          {esDueno ? (
-            modoJugador ? (
-              <a href="/modo?m=dueno" role="menuitem" className="block px-3 py-2.5 font-bold text-[#6D28D9] hover:bg-[#F4F4F4]">
-                ⇄ Volver a modo dueño
-              </a>
-            ) : (
-              <>
-                <Link href="/panel" role="menuitem" className="block px-3 py-2.5 hover:bg-[#F4F4F4]">
-                  Mi panel
-                </Link>
-                <a href="/modo?m=jugador" role="menuitem" className="block px-3 py-2.5 hover:bg-[#F4F4F4]">
-                  ⇄ Cambiar a modo jugador
-                </a>
-              </>
-            )
-          ) : (
-            <Link href="/publicar" role="menuitem" className="block px-3 py-2.5 hover:bg-[#F4F4F4]">
-              ⇄ Tengo una cancha: ser dueño
-            </Link>
-          )}
-          <Link href="/reservas" role="menuitem" className="block px-3 py-2.5 hover:bg-[#F4F4F4]">
-            Mis reservas
-          </Link>
-          {perfil?.es_admin && (
-            <Link href="/admin" role="menuitem" className="block px-3 py-2.5 font-bold text-[#6D28D9] hover:bg-[#F4F4F4]">
-              Administración
-            </Link>
-          )}
-          <button
-            type="button"
-            role="menuitem"
-            onClick={salir}
-            className="block w-full px-3 py-2.5 text-left text-red-700 hover:bg-[#F4F4F4]"
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 text-xs font-black text-violet-800">
+            {nombre.charAt(0).toUpperCase()}
+          </span>
+          <span className="max-w-24 truncate">{nombre.split(" ")[0]}</span>
+        </button>
+
+        {abierto && (
+          <div
+            role="menu"
+            className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm text-slate-800 shadow-xl"
           >
-            Cerrar sesión
-          </button>
-        </div>
-      )}
+            <div className="border-b border-slate-100 p-3 bg-slate-50">
+              <p className="truncate font-bold text-slate-900">{nombre}</p>
+              <p className="truncate text-xs text-slate-500">{correo}</p>
+              <span
+                className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  esDueno ? "bg-[#0A2E1F] text-violet-300" : "bg-violet-100 text-violet-800"
+                }`}
+              >
+                {esDueno ? (modoJugador ? "Dueño · modo jugador" : "Dueño") : "Jugador"}
+              </span>
+            </div>
+            {esDueno ? (
+              modoJugador ? (
+                <a href="/modo?m=dueno" role="menuitem" className="block px-3 py-2.5 font-bold text-[#6D28D9] hover:bg-[#F4F4F4]">
+                  ⇄ Volver a modo dueño
+                </a>
+              ) : (
+                <>
+                  <Link href="/panel" role="menuitem" className="block px-3 py-2.5 hover:bg-[#F4F4F4]">
+                    Mi panel
+                  </Link>
+                  <a href="/modo?m=jugador" role="menuitem" className="block px-3 py-2.5 hover:bg-[#F4F4F4]">
+                    ⇄ Cambiar a modo jugador
+                  </a>
+                </>
+              )
+            ) : (
+              <Link href="/publicar" role="menuitem" className="block px-3 py-2.5 hover:bg-[#F4F4F4]">
+                ⇄ Tengo una cancha: ser dueño
+              </Link>
+            )}
+            <Link href="/reservas" role="menuitem" className="block px-3 py-2.5 hover:bg-[#F4F4F4]">
+              Mis reservas
+            </Link>
+            {perfil?.es_admin && (
+              <Link href="/admin" role="menuitem" className="block px-3 py-2.5 font-bold text-[#6D28D9] hover:bg-[#F4F4F4]">
+                Administración
+              </Link>
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={salir}
+              className="block w-full px-3 py-2.5 text-left text-red-700 hover:bg-[#F4F4F4]"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

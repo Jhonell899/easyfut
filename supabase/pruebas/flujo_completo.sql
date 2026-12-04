@@ -8,14 +8,15 @@
 -- reglas de seguridad de la 034, el pago completo de la 038 (número de operación,
 -- "No me llegó" con revisión, reclamo, EasyFut, otro monto, rescate y pago tardío),
 -- la seguridad de la 039 (números de pago privados, sin borrados, fotos de EasyFut) y
--- el celular con código SMS de la 040 (interruptor, verificación, un número por cuenta).
+-- el celular con código SMS de la 040 (interruptor, verificación, un número por cuenta)
+-- y la vista de cuentas de la 041 (solo para el dashboard).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 040. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 041. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -92,6 +93,9 @@ begin
   if not exists (select 1 from information_schema.columns
                   where table_schema = 'public' and table_name = 'ajustes_easyfut' and column_name = 'sms_activo') then
     raise exception 'FALTA LA MIGRACIÓN 040: ejecuta supabase/migraciones/040_celular_con_sms.sql y vuelve a correr esta prueba.';
+  end if;
+  if to_regclass('vistas.cuentas') is null then
+    raise exception 'FALTA LA MIGRACIÓN 041: ejecuta supabase/migraciones/041_vista_cuentas.sql y vuelve a correr esta prueba.';
   end if;
 
   ---------------------------------------------------------------------------
@@ -1608,6 +1612,35 @@ begin
   end;
   perform public._t_sistema();
   perform public._t_ok('11.15 Con el SMS apagado se reserva como antes (sin código)', v_q10 is not null and not sms_activo());
+
+  ---------------------------------------------------------------------------
+  -- 12. Vista de cuentas (041): correo + tipo, solo para el dashboard
+  ---------------------------------------------------------------------------
+  perform public._t_ok('12.1 La vista muestra el tipo de cada cuenta y los créditos del dueño',
+                       (select c.tipo from vistas.cuentas c where c.id = v_a) = 'Admin · Jugador'
+                       and (select c.tipo from vistas.cuentas c where c.id = v_d) = 'Dueño'
+                       and (select c.tipo from vistas.cuentas c where c.id = v_j) = 'Jugador'
+                       and (select c.creditos from vistas.cuentas c where c.id = v_d) = saldo_de(v_d)
+                       and (select c.correo from vistas.cuentas c where c.id = v_j) = 'prueba-' || v_j || '@easyfut.test');
+
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    select count(*) into v_n from vistas.cuentas;
+    perform public._t_ok('12.2 Un visitante no puede leer la vista de cuentas', false, 'la leyó');
+  exception when others then
+    perform public._t_ok('12.2 Un visitante no puede leer la vista de cuentas', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    select count(*) into v_n from vistas.cuentas;
+    perform public._t_ok('12.3 Desde la app nadie la lee (ni un admin): tiene correos de todos', false, 'la leyó');
+  exception when others then
+    perform public._t_ok('12.3 Desde la app nadie la lee (ni un admin): tiene correos de todos', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
 
   ---------------------------------------------------------------------------
   -- Resultado (y se deshace todo)
