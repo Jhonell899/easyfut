@@ -11,6 +11,7 @@ Marca con `[x]` lo que vayas terminando. Para trabajar una tarea, créala como *
 - [ ] Publicar en internet (Vercel) con `https`
 - [x] App instalable en el celular (PWA): ícono, nombre, pantalla completa
 - [ ] **Correo propio (SMTP)**: obligatorio antes de lanzar. Sin él, Supabase solo envía correos a los miembros del equipo del proyecto y no deja editar las plantillas. Pasos con Gmail (sin dominio): `docs/correo.md`
+- [ ] **Celular verificado por SMS** (migración 040, `docs/sms.md`): listo con el interruptor apagado. Para encenderlo falta el proveedor de SMS (Twilio, ~US$ 0,25 por SMS)
 - [ ] Borrar las canchas de ejemplo y cargar las reales
 - [ ] Términos y privacidad: borrador listo en /terminos y /privacidad; falta completar los [COMPLETAR] y revisarlo con un abogado
 - [x] Actualizar dependencias: `npm audit` sin avisos (postcss forzado a 8.5 dentro de Next). Falta decidir Next 16, TypeScript 7 y web-push 4 (cambios grandes)

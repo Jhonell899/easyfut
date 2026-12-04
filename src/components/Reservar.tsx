@@ -6,6 +6,8 @@ import Link from "next/link";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { avisarAlDueno } from "@/lib/avisosPush";
 import { guardarCodigo } from "@/lib/misReservas";
+import { leerSmsActivo } from "@/lib/sms";
+import CodigoSms from "@/components/CodigoSms";
 import type { IdMedio } from "@/lib/rentador";
 import {
   aMinutos,
@@ -55,6 +57,7 @@ const ERRORES: Record<string, string> = {
   horario_ocupado: "Alguien acaba de reservar ese horario. Elige otro.",
   requiere_cuenta: "Para reservar necesitas ingresar a tu cuenta.",
   sin_celular: "Vincula un celular a tu cuenta para poder reservar.",
+  celular_sin_verificar: "Verifica tu celular con el código SMS para poder reservar.",
   cancha_sin_saldo: "Esta cancha no está recibiendo reservas por ahora. Prueba con otra cancha o escríbele al dueño.",
   // Protección contra reservas falsas (migración 009)
   cliente_bloqueado: "Este número no puede hacer reservas aquí. Si crees que es un error, comunícate con la cancha.",
@@ -124,8 +127,11 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
   const [recarga, setRecarga] = useState(0);
 
   const [nombre, setNombre] = useState("");
-  // Celular vinculado a la cuenta: la reserva siempre usa este número
+  // Celular vinculado a la cuenta: la reserva siempre usa este número.
+  // Con la verificación por SMS encendida (040), solo cuenta el número verificado.
   const [celularCuenta, setCelularCuenta] = useState<string | null>(null);
+  const [celularContacto, setCelularContacto] = useState<string | null>(null);
+  const [sms, setSms] = useState(false);
   const [usuarioId, setUsuarioId] = useState<string | null>(null);
   const [editandoCelular, setEditandoCelular] = useState(false);
   const [celular, setCelular] = useState("");
@@ -149,14 +155,19 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
       if (!data.user) return setConCuenta(false);
       setConCuenta(true);
       setUsuarioId(data.user.id);
-      const { data: p } = await supabase
-        .from("usuarios")
-        .select("nombre, celular, celular_verificado")
-        .eq("id", data.user.id)
-        .maybeSingle();
+      const [{ data: p }, smsActivo] = await Promise.all([
+        supabase.from("usuarios").select("nombre, celular, celular_verificado").eq("id", data.user.id).maybeSingle(),
+        leerSmsActivo(supabase),
+      ]);
       if (p?.nombre) setNombre((n) => n || p.nombre);
-      const vinculado = (p?.celular_verificado ?? p?.celular ?? "").replace(/\D/g, "");
-      setCelularCuenta(/^9\d{8}$/.test(vinculado) ? vinculado : null);
+      const limpiar = (v?: string | null) => {
+        const d = (v ?? "").replace(/\D/g, "");
+        return /^9\d{8}$/.test(d) ? d : null;
+      };
+      const verificado = limpiar(p?.celular_verificado);
+      setSms(smsActivo);
+      setCelularContacto(limpiar(p?.celular));
+      setCelularCuenta(smsActivo ? verificado : (verificado ?? limpiar(p?.celular)));
     })();
   }, [supabase]);
 
@@ -309,6 +320,11 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
       setEnviando(false);
       setError(mensajeError(error?.message ?? ""));
       if (error?.message.includes("horario_ocupado")) setRecarga((n) => n + 1);
+      // El admin encendió el SMS mientras la página estaba abierta: se pide el código
+      if (error?.message.includes("celular_sin_verificar")) {
+        setSms(true);
+        setCelularCuenta(null);
+      }
       return;
     }
 
@@ -567,7 +583,48 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
                   className="w-full rounded-xl border border-[#E3E3E3] px-3 py-3 text-base outline-none focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/20"
                 />
               </Campo>
-              {celularCuenta && !editandoCelular ? (
+              {sms ? (
+                // Verificación por SMS encendida (040): se reserva solo con el número verificado
+                celularCuenta && !editandoCelular ? (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E3E3E3] bg-[#F7F8F7] px-3 py-3">
+                    <div className="min-w-0">
+                      <p className="text-xs text-[#5A5A5A]">Celular verificado de tu cuenta</p>
+                      <p className="font-bold text-[#1B1B1B]">
+                        <span className="text-[#0F7A55]" aria-hidden="true">
+                          ✓{" "}
+                        </span>
+                        {celularCuenta.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3")}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setEditandoCelular(true)}
+                      className="shrink-0 text-sm font-bold text-[#6D28D9]"
+                    >
+                      Cambiar
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-2 rounded-xl border border-[#E3E3E3] p-3">
+                    <p className="text-sm font-bold text-[#1B1B1B]">
+                      {celularCuenta ? "Cambia tu celular" : "Verifica tu celular para reservar"}
+                    </p>
+                    <p className="text-xs text-[#5A5A5A]">
+                      Te enviamos un código por SMS, solo esta vez. Usa el número donde tienes WhatsApp: por ahí coordinas con
+                      el dueño.
+                    </p>
+                    <CodigoSms
+                      celularInicial={celularCuenta ?? celularContacto}
+                      onVerificado={(c) => {
+                        setCelularCuenta(c);
+                        setEditandoCelular(false);
+                        setError(null);
+                      }}
+                      onCancelar={celularCuenta ? () => setEditandoCelular(false) : undefined}
+                    />
+                  </div>
+                )
+              ) : celularCuenta && !editandoCelular ? (
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E3E3E3] bg-[#F7F8F7] px-3 py-3">
                   <div className="min-w-0">
                     <p className="text-xs text-[#5A5A5A]">Celular vinculado a tu cuenta</p>

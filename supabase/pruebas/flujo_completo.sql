@@ -6,15 +6,16 @@
 -- efectivo con código, no se presentó, faltas y suspensión, cancelaciones y
 -- devoluciones, cierres, reportes, recargas y créditos, registro de dinero, las
 -- reglas de seguridad de la 034, el pago completo de la 038 (número de operación,
--- "No me llegó" con revisión, reclamo, EasyFut, otro monto, rescate y pago tardío) y
--- la seguridad de la 039 (números de pago privados, sin borrados, fotos de EasyFut).
+-- "No me llegó" con revisión, reclamo, EasyFut, otro monto, rescate y pago tardío),
+-- la seguridad de la 039 (números de pago privados, sin borrados, fotos de EasyFut) y
+-- el celular con código SMS de la 040 (interruptor, verificación, un número por cuenta).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 039. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 040. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -74,6 +75,9 @@ declare
   v_p3 uuid := gen_random_uuid(); v_p4 uuid := gen_random_uuid();
   v_c9 uuid;
   v_q1 text; v_q2 text; v_q3 text; v_q4 text; v_q5 text; v_q6 text; v_q7 text; v_q8 text;
+  -- 040: dos jugadores y un dueño sin celular verificado
+  v_p5 uuid := gen_random_uuid(); v_p6 uuid := gen_random_uuid(); v_d3 uuid := gen_random_uuid();
+  v_q9 text; v_q10 text;
   u record;
 begin
   -- Sin la 038 la prueba no puede correr: se avisa claro en vez de fallar a la mitad
@@ -84,6 +88,10 @@ begin
   if not exists (select 1 from information_schema.columns
                   where table_schema = 'public' and table_name = 'canchas' and column_name = 'medios_activos') then
     raise exception 'FALTA LA MIGRACIÓN 039: ejecuta supabase/migraciones/039_seguridad_datos_pago.sql y vuelve a correr esta prueba.';
+  end if;
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'ajustes_easyfut' and column_name = 'sms_activo') then
+    raise exception 'FALTA LA MIGRACIÓN 040: ejecuta supabase/migraciones/040_celular_con_sms.sql y vuelve a correr esta prueba.';
   end if;
 
   ---------------------------------------------------------------------------
@@ -113,7 +121,8 @@ begin
   update ajustes_easyfut set yape_numero = coalesce(yape_numero, '987654321'),
                              yape_titular = coalesce(yape_titular, 'EasyFut Prueba'),
                              auto_hasta = 20, auto_por_dia = 50,
-                             bono_porcentaje = 0   -- sin promoción: los montos esperados son exactos
+                             bono_porcentaje = 0,  -- sin promoción: los montos esperados son exactos
+                             sms_activo = false    -- la sección 11 la enciende y la apaga
    where id = 1;
 
   insert into canchas (dueno_id, nombre, slug, deporte, direccion, distrito, duracion_turno_min, activa,
@@ -1437,6 +1446,168 @@ begin
   exception when others then perform public._t_ok('10.14 El dueño sigue creando canchas', false, sqlerrm);
   end;
   perform public._t_sistema();
+
+  ---------------------------------------------------------------------------
+  -- 11. Celular con código SMS (040): interruptor, verificación y un número por cuenta
+  ---------------------------------------------------------------------------
+  insert into movimientos_saldo (dueno_id, tipo, monto, detalle) values (v_d, 'ajuste', 5, 'Prueba 040: créditos');
+  for u in select * from (values
+      (v_p5, 'Jugador Siete', '966666665', 'cliente'),
+      (v_p6, 'Jugador Ocho',  '966666666', 'cliente'),
+      (v_d3, 'Dueño Tres',    '955555556', 'dueno')
+    ) as t(id, nombre, celular, rol)
+  loop
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                            raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                            confirmation_token, recovery_token, email_change_token_new, email_change)
+    values ('00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated',
+            'prueba-' || u.id || '@easyfut.test', '', now(),
+            '{"provider": "email", "providers": ["email"]}'::jsonb,
+            jsonb_build_object('nombre', u.nombre, 'celular', u.celular, 'rol', u.rol),
+            now(), now(), '', '', '', '');
+    update usuarios set nombre = u.nombre, celular = u.celular, rol = u.rol, celular_verificado = null
+     where id = u.id;
+  end loop;
+
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    v_bool := sms_activo();
+    perform public._t_ok('11.1 Cualquiera puede saber si la verificación por SMS está encendida', v_bool is not null);
+  exception when others then
+    perform public._t_ok('11.1 Cualquiera puede saber si la verificación por SMS está encendida', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform admin_activar_sms(true);
+    perform public._t_ok('11.2 Solo el admin enciende la verificación por SMS', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('11.2 Solo el admin enciende la verificación por SMS', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_activar_sms(true);
+  exception when others then perform public._t_ok('11.3 El admin la enciende', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('11.3 El admin la enciende', sms_activo());
+
+  begin
+    perform public._t_como(v_p5);
+    perform crear_reserva(v_c9, (v_dia2 + time '06:00') at time zone 'America/Lima',
+                          (v_dia2 + time '07:00') at time zone 'America/Lima', 'Jugador Siete', null);
+    perform public._t_ok('11.4 Con SMS, un jugador sin celular verificado no puede reservar', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('11.4 Con SMS, un jugador sin celular verificado no puede reservar',
+                         sqlerrm like '%celular_sin_verificar%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_p5);
+    update usuarios set celular_verificado = '966666665' where id = v_p5;
+    get diagnostics v_n = row_count;
+    perform public._t_ok('11.5 El jugador no puede marcar su celular como verificado', v_n = 0, v_n || ' cambiadas');
+  exception when others then
+    perform public._t_ok('11.5 El jugador no puede marcar su celular como verificado', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Así queda cuando Supabase confirma el código SMS
+  update auth.users set phone = '51966666665', phone_confirmed_at = now() where id = v_p5;
+  perform public._t_ok('11.6 Al confirmar el código SMS, el número pasa a su cuenta',
+                       exists (select 1 from usuarios where id = v_p5 and celular_verificado = '966666665'
+                                 and celular = '966666665'));
+
+  begin
+    perform public._t_como(v_p5);
+    select r_codigo into v_q9 from crear_reserva(v_c9, (v_dia2 + time '06:00') at time zone 'America/Lima',
+                                                  (v_dia2 + time '07:00') at time zone 'America/Lima', 'Jugador Siete',
+                                                  '999999999');
+  exception when others then perform public._t_ok('11.7 Ya verificado, el jugador reserva', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('11.7 Ya verificado, reserva con su número verificado (no con uno escrito a mano)',
+                       exists (select 1 from reservas where codigo = v_q9 and celular_cliente = '966666665'));
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_verificar_telefono(v_p6, '966666665');
+    perform public._t_ok('11.8 Un número verificado no se puede aprobar en otra cuenta', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('11.8 Un número verificado no se puede aprobar en otra cuenta', sqlerrm like '%celular_en_uso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    update usuarios set celular_verificado = '966666665' where id = v_p6;
+    perform public._t_ok('11.9 La base no deja dos cuentas con el mismo celular verificado', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('11.9 La base no deja dos cuentas con el mismo celular verificado', sqlstate = '23505', sqlerrm);
+  end;
+
+  begin
+    update auth.users set phone = '51911111111', phone_confirmed_at = now() where id = v_p6;
+    perform public._t_ok('11.10 El código SMS no sirve para un número verificado en otra cuenta', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('11.10 El código SMS no sirve para un número verificado en otra cuenta',
+                         sqlerrm like '%celular_en_uso%', sqlerrm);
+  end;
+
+  begin
+    update auth.users set phone = '14155550199', phone_confirmed_at = now() where id = v_p6;
+    perform public._t_ok('11.11 Solo se aceptan celulares de Perú', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('11.11 Solo se aceptan celulares de Perú', sqlerrm like '%celular_invalido%', sqlerrm);
+  end;
+
+  begin
+    update auth.users set phone = phone, phone_confirmed_at = phone_confirmed_at, updated_at = now() where id = v_p5;
+    perform public._t_ok('11.12 Volver a ingresar (Auth reescribe la fila) no traba a nadie', true);
+  exception when others then
+    perform public._t_ok('11.12 Volver a ingresar (Auth reescribe la fila) no traba a nadie', false, sqlerrm);
+  end;
+
+  begin
+    perform public._t_como(v_d3);
+    insert into canchas (dueno_id, nombre, slug, deporte, direccion, distrito, duracion_turno_min, activa,
+                         medios_pago, politica_cancelacion)
+    values (v_d3, 'Cancha 040', 'prueba040-' || substr(md5(random()::text), 1, 8), 'futbol', 'Av. Prueba 040',
+            'Lima', 60, false, '{"efectivo": "si"}'::jsonb, 'moderada');
+    perform public._t_ok('11.13 Un dueño sin celular verificado no puede publicar', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('11.13 Un dueño sin celular verificado no puede publicar', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  update auth.users set phone = '51955555556', phone_confirmed_at = now() where id = v_d3;
+  v_uuid := null;
+  begin
+    perform public._t_como(v_d3);
+    insert into canchas (dueno_id, nombre, slug, deporte, direccion, distrito, duracion_turno_min, activa,
+                         medios_pago, politica_cancelacion)
+    values (v_d3, 'Cancha 040', 'prueba040-' || substr(md5(random()::text), 1, 8), 'futbol', 'Av. Prueba 040',
+            'Lima', 60, false, '{"efectivo": "si"}'::jsonb, 'moderada')
+    returning id into v_uuid;
+  exception when others then perform public._t_ok('11.14 Con el código SMS el dueño ya puede publicar', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('11.14 Con el código SMS el dueño ya puede publicar (sin esperar a EasyFut)', v_uuid is not null);
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_activar_sms(false);
+    perform public._t_como(v_p6);
+    select r_codigo into v_q10 from crear_reserva(v_c9, (v_dia2 + time '08:00') at time zone 'America/Lima',
+                                                   (v_dia2 + time '09:00') at time zone 'America/Lima', 'Jugador Ocho', null);
+  exception when others then perform public._t_ok('11.15 Con el SMS apagado se reserva como antes', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('11.15 Con el SMS apagado se reserva como antes (sin código)', v_q10 is not null and not sms_activo());
 
   ---------------------------------------------------------------------------
   -- Resultado (y se deshace todo)
