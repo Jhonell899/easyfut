@@ -1,4 +1,4 @@
-import Link from "next/link";
+import CabeceraSimple from "@/components/CabeceraSimple";
 import { notFound, redirect } from "next/navigation";
 import { usuarioActual } from "@/lib/sesionServidor";
 import ChatPartido from "@/components/ChatPartido";
@@ -17,9 +17,7 @@ export default async function PaginaChatPartido({ params }: { params: Promise<{ 
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-4 p-5 pb-0">
-      <Link href="/reservas" className="text-sm font-medium text-[#6D28D9]">
-        ← Mis reservas
-      </Link>
+      <CabeceraSimple volver={{ href: "/reservas", texto: "Mis reservas" }} />
       <h1 className="text-2xl font-bold text-[#1B1B1B]">Chat del partido</h1>
       <ChatPartido chatId={id.toLowerCase()} />
     </main>

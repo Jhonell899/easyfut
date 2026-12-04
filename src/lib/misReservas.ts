@@ -1,21 +1,12 @@
-// Códigos de reserva recordados en este navegador (comodidad para el cliente,
-// que no inicia sesión). Si el almacenamiento falla, simplemente no se recuerdan.
+// Antes se recordaban en el navegador los códigos de las reservas hechas aquí. Eso hacía
+// que se vieran sin sesión (o con otra cuenta) en "Mis reservas". Ahora cada reserva es
+// de una cuenta y se ve solo con esa cuenta: esto borra la lista vieja del navegador.
 const CLAVE = "mis-reservas";
 
-export function leerCodigos(): string[] {
+export function olvidarCodigos() {
   try {
-    const v = JSON.parse(localStorage.getItem(CLAVE) ?? "[]");
-    return Array.isArray(v) ? v.filter((c) => typeof c === "string") : [];
+    localStorage.removeItem(CLAVE);
   } catch {
-    return [];
-  }
-}
-
-export function guardarCodigo(codigo: string) {
-  try {
-    const lista = [codigo, ...leerCodigos().filter((c) => c !== codigo)].slice(0, 20);
-    localStorage.setItem(CLAVE, JSON.stringify(lista));
-  } catch {
-    /* sin almacenamiento disponible */
+    /* sin almacenamiento disponible: no hay nada que borrar */
   }
 }

@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { leerCodigos } from "@/lib/misReservas";
+import { olvidarCodigos } from "@/lib/misReservas";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha, soles } from "@/lib/horario";
 import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
@@ -17,15 +16,14 @@ type ReservaCuenta = ReservaPago & {
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
 
+/** Las reservas de la cuenta con la que se ingresó. Sin sesión no se muestra ninguna. */
 export default function MisReservas() {
-  const router = useRouter();
-  const [codigos, setCodigos] = useState<string[]>([]);
-  const [codigo, setCodigo] = useState("");
   const [cuenta, setCuenta] = useState<"cargando" | "sin-sesion" | "error" | ReservaCuenta[]>("cargando");
   const [intento, setIntento] = useState(0);
 
   useEffect(() => {
-    setCodigos(leerCodigos());
+    // La lista vieja de códigos de este navegador (se veía sin sesión): se borra
+    olvidarCodigos();
     const supabase = supabaseNavegador();
     if (!supabase) return setCuenta("sin-sesion");
     (async () => {
@@ -45,14 +43,7 @@ export default function MisReservas() {
     })();
   }, [intento]);
 
-  function buscar(e: React.FormEvent) {
-    e.preventDefault();
-    const c = codigo.trim().toUpperCase();
-    if (c) router.push(`/r/${encodeURIComponent(c)}`);
-  }
-
   const enCuenta = Array.isArray(cuenta) ? cuenta : [];
-  const soloLocales = codigos.filter((c) => !enCuenta.some((r) => r.codigo === c));
 
   return (
     <>
@@ -61,7 +52,7 @@ export default function MisReservas() {
         <div className="h-20 animate-pulse rounded-2xl bg-white" />
       ) : cuenta === "sin-sesion" ? (
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 text-sm">
-          <p className="text-[#4A4A4A]">Ingresa para ver tus reservas en cualquier dispositivo.</p>
+          <p className="text-[#4A4A4A]">Ingresa con tu cuenta para ver tus reservas.</p>
           <Link
             href="/ingresar?next=/reservas"
             className="shrink-0 rounded-xl bg-[#6D28D9] px-4 py-2 font-bold text-white"
@@ -128,42 +119,6 @@ export default function MisReservas() {
         </section>
       )}
 
-      {/* Buscar por código */}
-      <form onSubmit={buscar} className="flex flex-col gap-2">
-        <label htmlFor="codigo" className="text-sm text-[#1B1B1B]">
-          Consulta una reserva con su código
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="codigo"
-            value={codigo}
-            onChange={(e) => setCodigo(e.target.value)}
-            placeholder="Ej. 3F9A1C0B"
-            maxLength={10}
-            className="min-w-0 flex-1 rounded-xl border border-[#E3E3E3] bg-white px-3 py-2 text-base uppercase"
-          />
-          <button type="submit" className="rounded-xl bg-[#6D28D9] px-4 py-2 font-bold text-white">
-            Buscar
-          </button>
-        </div>
-      </form>
-
-      {/* Hechas sin cuenta en este dispositivo */}
-      {soloLocales.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold text-[#1B1B1B]">Hechas en este dispositivo</h2>
-          <ul className="divide-y divide-[#E3E3E3] rounded-2xl border border-[#E3E3E3] bg-white">
-            {soloLocales.map((c) => (
-              <li key={c}>
-                <Link href={`/r/${c}`} className="flex justify-between p-4 text-sm text-[#1B1B1B]">
-                  <span className="font-mono font-bold">{c}</span>
-                  <span className="text-[#6D28D9]">Ver →</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </>
   );
 }

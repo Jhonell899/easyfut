@@ -1,4 +1,4 @@
-import Link from "next/link";
+import CabeceraSimple from "@/components/CabeceraSimple";
 import { notFound, redirect } from "next/navigation";
 import { usuarioActual } from "@/lib/sesionServidor";
 import ChatReserva from "@/components/ChatReserva";
@@ -18,9 +18,7 @@ export default async function PaginaChat({ params }: { params: Promise<{ id: str
   const esDueno = sesion.perfil?.rol === "dueno";
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-4 p-5 pb-0">
-      <Link href={esDueno ? "/panel" : "/reservas"} className="text-sm font-medium text-[#6D28D9]">
-        ← {esDueno ? "Mi panel" : "Mis reservas"}
-      </Link>
+      <CabeceraSimple volver={esDueno ? { href: "/panel", texto: "Mi panel" } : { href: "/reservas", texto: "Mis reservas" }} />
       <h1 className="text-2xl font-bold text-[#1B1B1B]">Chat</h1>
       <ChatReserva chatId={id.toLowerCase()} />
     </main>

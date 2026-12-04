@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { supabaseServidor } from "@/lib/sesionServidor";
 import AvisoConfig from "@/components/AvisoConfig";
+import CabeceraSimple from "@/components/CabeceraSimple";
 import { fmtFecha, soles } from "@/lib/horario";
 import PagoReserva from "@/components/PagoReserva";
 import AccionesReserva from "@/components/AccionesReserva";
@@ -107,6 +108,12 @@ export default async function PaginaReserva({
     );
   }
 
+  // Cada reserva es de una cuenta: sin sesión no se muestra nada, ni la cancha ni la hora
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/ingresar?next=${encodeURIComponent(`/r/${codigo}`)}`);
+
   // Lo que ya venció se cierra con su resultado antes de mostrarlo (sin reloj en el servidor; 038)
   const { error: errorCierre } = await supabase.rpc("cerrar_vencidas", { p_codigo: codigo });
   if (errorCierre && !/does not exist|schema cache|Could not find/i.test(errorCierre.message))
@@ -125,7 +132,7 @@ export default async function PaginaReserva({
     );
   }
   if (!reserva || reserva.estado === "bloqueo") notFound();
-  if (reserva.es_parte === false) return <ReservaAjena reserva={reserva} />;
+  if (reserva.es_parte === false) return <ReservaAjena />;
 
   // En qué punto del pago está (migración 038). Una pendiente cuyo plazo ya venció se ve
   // como vencida aunque todavía no se haya cerrado.
@@ -143,9 +150,7 @@ export default async function PaginaReserva({
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-5 p-5">
-      <Link href="/" className="text-sm font-medium text-[#6D28D9]">
-        ← Todas las canchas
-      </Link>
+      <CabeceraSimple />
 
       <div className="flex flex-col gap-2">
         <span className={`self-start rounded-full px-3 py-1 text-xs font-bold ${CLASE_TONO[etiqueta.tono]}`}>
@@ -309,28 +314,19 @@ function Fila({ nombre, valor, fuerte }: { nombre: string; valor: string; fuerte
   );
 }
 
-/** Reserva vista por alguien que no es su jugador ni el dueño: sin datos personales (034). */
-function ReservaAjena({ reserva }: { reserva: Reserva }) {
+/** Reserva de otra cuenta (ni su jugador, ni el dueño, ni el admin): no se muestra ningún dato. */
+function ReservaAjena() {
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-5 p-5">
-      <Link href="/" className="text-sm font-medium text-[#6D28D9]">
-        ← Todas las canchas
-      </Link>
-      <h1 className="text-2xl font-bold text-[#1B1B1B]">Reserva {reserva.codigo}</h1>
-      <dl className="divide-y divide-[#E3E3E3] rounded-2xl border border-[#E3E3E3] bg-white text-sm">
-        <Fila nombre="Cancha" valor={reserva.cancha_nombre} />
-        <Fila nombre="Fecha" valor={fmtFecha(reserva.inicio, { weekday: "long", day: "numeric", month: "long" })} />
-        <Fila nombre="Hora" valor={`${hora(reserva.inicio)} – ${hora(reserva.fin)}`} />
-      </dl>
-      <div className="flex flex-col gap-2 rounded-2xl bg-[#F5F3FF] p-4 text-sm text-[#4C1D95]">
-        <p>
-          Para ver los detalles, pagar o hablar con la cancha, ingresa con la cuenta con la que hiciste esta reserva.
+      <CabeceraSimple />
+      <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 text-sm shadow-sm">
+        <h1 className="text-lg font-bold text-[#1B1B1B]">Esta reserva no es de tu cuenta</h1>
+        <p className="text-[#5A5A5A]">
+          Cada reserva solo la ven el jugador que la hizo y el dueño de la cancha. Si la hiciste con otra cuenta, cierra sesión e
+          ingresa con esa.
         </p>
-        <Link
-          href={`/ingresar?next=${encodeURIComponent(`/r/${reserva.codigo}`)}`}
-          className="boton-morado self-start rounded-xl px-4 py-2 font-bold text-white"
-        >
-          Ingresar
+        <Link href="/reservas" className="boton-morado self-start rounded-xl px-4 py-2 font-bold text-white">
+          Ver mis reservas
         </Link>
       </div>
     </main>

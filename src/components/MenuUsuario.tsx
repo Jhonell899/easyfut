@@ -82,9 +82,6 @@ export default function MenuUsuario({ claro = false }: { claro?: boolean }) {
   if (estado === "anonimo") {
     return (
       <div className="flex items-center gap-2">
-        <Link href="/reservas" className={`rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all ${pastilla}`}>
-          Mis reservas
-        </Link>
         <Link
           href="/ingresar"
           className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-black transition-all shadow-sm ${

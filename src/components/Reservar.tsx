@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { avisarAlDueno } from "@/lib/avisosPush";
-import { guardarCodigo } from "@/lib/misReservas";
 import { leerSmsActivo } from "@/lib/sms";
 import CodigoSms from "@/components/CodigoSms";
 import type { IdMedio } from "@/lib/rentador";
@@ -328,7 +327,6 @@ export default function Reservar({ canchaId, medios = [], turnoMin, franjas, cie
       return;
     }
 
-    guardarCodigo(codigo);
     // Queda guardado en la reserva cómo va a pagar: el dueño lo ve en su panel (migración 026)
     // Si algo de esto falla, la reserva ya existe: se abre igual y se avisa al jugador (035)
     let fallo = false;
