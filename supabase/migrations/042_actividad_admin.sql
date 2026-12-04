@@ -221,7 +221,7 @@ begin
     union all
     select a.created_at, 'accesos', 'acceso_' || a.evento, a.ip, null, null, null, null, null,
            a.usuario_id, null
-      from registro_accesos a
+      from historial_accesos a
      where (v_cat is null or v_cat = 'accesos') and a.created_at between v_desde and v_hasta
   )
   select ev.cuando, ev.categoria, ev.evento, ev.detalle, ev.monto, ev.referencia, ca.nombre, ev.partido,
