@@ -47,6 +47,7 @@ Cuando ejecutes una, cambia su estado aquí (⏳ → ✅) y haz commit.
 | 039 | `039_seguridad_datos_pago.sql` | Seguridad: los números de Yape, Plin, cuentas y titular (`canchas.medios_pago`) ya no se leen de la tabla (antes cualquiera los podía leer por la API); `canchas` se lee por columnas, la página pública usa `medios_activos` (solo qué formas de pago hay) y el panel `medios_pago_de` (dueño o admin). Nadie borra su fila de `usuarios` ni su cancha desde la app (borraba en cascada reservas pagadas y saldo). Fotos y QR nuevos solo del Storage de EasyFut y medios de pago con campos conocidos (`validar_fotos_y_pagos`: `fotos_invalidas`, `pagos_invalidos`). El código funciona con o sin la 039. Requiere la 038. Va en una transacción. **Solo en la base de prueba por ahora** | 🧪 En prueba |
 
 **Prueba completa:** `supabase/pruebas/flujo_completo.sql` recorre todos los flujos en la base de prueba y lo deshace todo al final (sale en rojo a propósito con el resultado). Córrela después de cada migración.
+Última corrida: **185 de 185 bien ✅** en la base de prueba, con todas hasta la 039 (3-dic-2026).
 
 > Desde la 019, las migraciones 001–018 muestran los **nombres antiguos**. Los nombres actuales están en la 019 y en el diagrama de la base de datos.
 

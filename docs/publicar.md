@@ -93,9 +93,9 @@ flowchart TD
 
 ## Paso 0 · Todo verde en la base de prueba (testfut)
 
-- [ ] Ejecutar `supabase/migraciones/039_seguridad_datos_pago.sql` en testfut.
-- [ ] Correr `supabase/pruebas/flujo_completo.sql` en testfut: debe decir **RESULTADO: N de N
-      pruebas bien ✅** (sale en rojo a propósito).
+- [x] Ejecutar `supabase/migraciones/039_seguridad_datos_pago.sql` en testfut.
+- [x] Correr `supabase/pruebas/flujo_completo.sql` en testfut: debe decir **RESULTADO: N de N
+      pruebas bien ✅** (sale en rojo a propósito). Dio **185 de 185** el 3-dic-2026.
 - [ ] Configurar el correo con Gmail en testfut (`docs/correo.md`) y probar en localhost:
       crear cuenta, "Olvidé mi contraseña" y entrar desde otro navegador, **escribiendo el código**.
 
