@@ -48,22 +48,34 @@ Con SMTP propio ya se pueden editar los correos (**Authentication → Emails →
 En cada una: elige la plantilla, copia el **asunto** en *Subject*, abre el archivo, copia **todo**
 su contenido en *Message body* (también el comentario de arriba: no se ve en el correo) y guarda.
 
-| Plantilla en Supabase | Archivo | Subject (asunto) | Qué lleva |
-|---|---|---|---|
-| **Confirm signup** | `supabase/plantillas/confirmar_registro.html` | `Tu código de EasyFut: {{ .Token }}` | Código para crear la cuenta y botón |
-| **Magic Link** | `supabase/plantillas/codigo_ingreso.html` | `Código para entrar a EasyFut: {{ .Token }}` | Código para entrar desde un dispositivo nuevo y botón |
-| **Reset Password** | `supabase/plantillas/recuperar_contrasena.html` | `Crea tu contraseña nueva de EasyFut` | Solo botón (la app recupera la cuenta con el enlace, no con código) |
+| Plantilla en Supabase | Archivo | Subject (asunto) |
+|---|---|---|
+| **Confirm signup** | `supabase/plantillas/confirmar_registro.html` | `Tu código de EasyFut: {{ .Token }}` |
+| **Magic Link** | `supabase/plantillas/codigo_ingreso.html` | `Código para entrar a EasyFut: {{ .Token }}` |
+| **Reset Password** | `supabase/plantillas/recuperar_contrasena.html` | `Código para cambiar tu contraseña de EasyFut: {{ .Token }}` |
+
+Las tres mandan un **código** (lo principal: se escribe en la pantalla "Revisa tu correo" de la
+app) y debajo un botón más pequeño por si la persona prefiere tocarlo.
 
 No cambies `{{ .Token }}` ni `{{ .ConfirmationURL }}`: Supabase los reemplaza por el código y el
 enlace de cada persona. Las otras plantillas (Invite user, Change Email Address, Reauthentication)
 la app no las usa: pueden quedar como están.
 
+### Que el código dure 10 minutos
+
+En **Authentication → Sign In / Providers → Email**:
+
+- **Email OTP Expiration**: `600` (segundos = 10 minutos; la app y los correos dicen 10 minutos).
+- **Email OTP Length**: `6` (la app acepta de 6 a 10 dígitos).
+
 ## 5. Probar
 
 1. En localhost (que usa testfut), crea una cuenta con un correo que no sea del equipo.
-2. Debe llegar el código de EasyFut en menos de un minuto (revisa también Spam).
-3. Prueba "Olvidé mi contraseña" y entrar desde otro navegador (código de dispositivo nuevo).
-4. Si no llega: **Authentication → Logs** muestra el error de SMTP (casi siempre es la
+2. Debe llegar el código de EasyFut en menos de un minuto (revisa también Spam). Escríbelo en
+   la pantalla "Revisa tu correo": debe entrar.
+3. Prueba "Olvidé mi contraseña": escribe el código y crea la contraseña nueva.
+4. Entra desde otro navegador: te pide el código de dispositivo nuevo.
+5. Si no llega: **Authentication → Logs** muestra el error de SMTP (casi siempre es la
    contraseña de aplicación mal copiada o el puerto).
 
 ## Seguridad

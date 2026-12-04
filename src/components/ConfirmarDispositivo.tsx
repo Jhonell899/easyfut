@@ -7,7 +7,7 @@ import { mandarEnlaceIngreso, prepararIngresoNuevo, type IngresoNuevo } from "@/
 import { Aviso } from "@/components/ui";
 import EsperarEnlace from "@/components/EsperarEnlace";
 
-/** Pide confirmar con el enlace del correo para usar el panel desde un dispositivo nuevo. */
+/** Pide confirmar con el código (o el botón) del correo para usar el panel desde un dispositivo nuevo. */
 export default function ConfirmarDispositivo({ destino }: { destino: string }) {
   const [correo, setCorreo] = useState<string | null>(null);
   const [ingreso, setIngreso] = useState<IngresoNuevo | null>(null);
@@ -47,8 +47,9 @@ export default function ConfirmarDispositivo({ destino }: { destino: string }) {
           correo={correo}
           destino={destino}
           secreto={ingreso.secreto}
+          solicitud={ingreso.solicitud}
           errorInicial={ingreso.error}
-          explicacion="Para proteger tus canchas y el dinero de tus clientes, confirma con el enlace que te enviamos a tu correo. Este dispositivo quedará de confianza por 30 días."
+          explicacion="Para proteger tus canchas y el dinero de tus clientes, confirma con el código que te enviamos a tu correo. Este dispositivo quedará de confianza por 30 días."
           reenviar={async () => {
             const supabase = supabaseNavegador();
             if (!supabase) return "La app no está conectada a la base de datos.";

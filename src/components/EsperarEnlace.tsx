@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { EmailOtpType, SupabaseClient } from "@supabase/supabase-js";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { clienteTemporal } from "@/lib/clienteCorreo";
 import { confiarDispositivo, esConfiable, esperaParaEnviar, registrarEnvio } from "@/lib/dispositivo";
@@ -21,17 +21,28 @@ const DIEZ_MIN = 10 * 60_000;
 
 type Final = "rechazada" | "vencida" | "usada" | "entrar_a_mano" | "nueva_clave";
 
-const ENLACE: Record<TipoEnlace, string> = {
-  registro: "Confirm email address",
-  dispositivo: "Log In",
-  recuperacion: "Reset Password",
+// Con qué tipo se revisa el código del correo en Supabase (verifyOtp)
+const TIPO_CODIGO: Record<TipoEnlace, EmailOtpType> = {
+  registro: "email",
+  dispositivo: "email",
+  recuperacion: "recovery",
 };
 
+function errorCodigo(msg: string): string {
+  if (/rate limit|too many|security purposes/i.test(msg)) return "Demasiados intentos. Espera unos minutos y vuelve a probar.";
+  if (/expired|invalid|not found|otp/i.test(msg))
+    return "Ese código no es correcto o ya venció. Usa el del correo más reciente o pide otro con “Reenviar correo”.";
+  if (/fetch|network|load failed/i.test(msg)) return "Sin conexión. Revisa tu internet e inténtalo de nuevo.";
+  return "No pudimos revisar el código. Inténtalo de nuevo.";
+}
+
 /**
- * "Revisa tu correo": espera a que la persona toque el enlace del correo (crear cuenta,
- * dispositivo nuevo o recuperar la cuenta), en este dispositivo o en otro (por ejemplo,
- * el celular), y entonces continúa sola.
+ * "Revisa tu correo": la persona escribe aquí el código del correo (crear cuenta, dispositivo
+ * nuevo o recuperar la cuenta), o toca el botón del correo en este dispositivo o en otro
+ * (por ejemplo, el celular), y entonces continúa sola.
  *
+ * · Con el código: se revisa con Supabase en un cliente solo en memoria y sigue igual que
+ *   si se hubiera abierto el enlace en este navegador.
  * · En este navegador: la pestaña que abre el enlace se lo entrega a esta pantalla y todo
  *   sigue aquí (crear la contraseña nueva o entrar); la otra pestaña solo avisa.
  * · En otro dispositivo: pregunta a la base cada pocos segundos con su `secreto`
@@ -44,6 +55,7 @@ export default function EsperarEnlace({
   destino,
   tipo,
   secreto,
+  solicitud,
   clave,
   explicacion,
   errorInicial,
@@ -56,6 +68,8 @@ export default function EsperarEnlace({
   tipo: TipoEnlace;
   /** Secreto de la solicitud. Sin él, solo funciona abriendo el enlace en este navegador. */
   secreto?: string | null;
+  /** Solicitud de ingreso o de recuperación (migración 025): se aprueba al usar el código. */
+  solicitud?: string | null;
   /** Contraseña escrita en esta pantalla (solo en memoria), para entrar al aprobarse. */
   clave?: string;
   explicacion?: string;
@@ -76,6 +90,7 @@ export default function EsperarEnlace({
   // la sesión del enlace queda solo en memoria hasta guardar la contraseña nueva
   const [recuperacion, setRecuperacion] = useState<{ temp: SupabaseClient; solicitud: string | null } | null>(null);
   const [claveCreada, setClaveCreada] = useState("");
+  const [codigo, setCodigo] = useState("");
   const ocupado = useRef(false);
   const terminado = useRef(false);
   const vueltasConSesion = useRef(0);
@@ -95,6 +110,30 @@ export default function EsperarEnlace({
     return !error;
   }, []);
 
+  // Ya hay sesión del correo (enlace o código) en un cliente solo en memoria: sigue aquí
+  const conSesion = useCallback(
+    async (temp: SupabaseClient, motivo: TipoEnlace, solicitudCorreo: string | null) => {
+      terminado.current = true; // deja de revisar
+      // Recuperar la cuenta: primero la contraseña nueva, aquí mismo; nadie entra antes
+      if (motivo === "recuperacion") {
+        setEntrando(false);
+        return setRecuperacion({ temp, solicitud: solicitudCorreo });
+      }
+      // Crear cuenta o dispositivo nuevo: el correo prueba que eres tú, así que entra
+      if (solicitudCorreo) {
+        await temp.rpc("aprobar_ingreso", { p_solicitud: solicitudCorreo, p_aprobar: true, p_este_dispositivo: true });
+      }
+      if (!(await adoptar(temp))) {
+        ocupado.current = false;
+        setEntrando(false);
+        return setError("No pudimos iniciar tu sesión. Ingresa de nuevo.");
+      }
+      await confiarDispositivo();
+      irAdentro();
+    },
+    [adoptar, irAdentro]
+  );
+
   // La pestaña del enlace (este mismo navegador) entrega la sesión: todo sigue aquí
   const recibirEnlace = useCallback(
     async (m: MensajeEnlace) => {
@@ -113,25 +152,31 @@ export default function EsperarEnlace({
         setPausado(true);
         return setError("Ese enlace ya venció o ya se usó. Pide otro con “Reenviar correo”.");
       }
-      // Recuperar la cuenta: primero la contraseña nueva, aquí mismo; nadie entra antes
-      if (m.motivo === "recuperacion") {
-        setEntrando(false);
-        return setRecuperacion({ temp, solicitud: m.solicitud });
-      }
-      // Crear cuenta o dispositivo nuevo: el enlace prueba que eres tú, así que entra
-      if (m.solicitud) {
-        await temp.rpc("aprobar_ingreso", { p_solicitud: m.solicitud, p_aprobar: true, p_este_dispositivo: true });
-      }
-      if (!(await adoptar(temp))) {
-        ocupado.current = false;
-        setEntrando(false);
-        return setError("No pudimos iniciar tu sesión con ese enlace. Ingresa de nuevo.");
-      }
-      await confiarDispositivo();
-      irAdentro();
+      await conSesion(temp, m.motivo, m.solicitud);
     },
-    [adoptar, irAdentro]
+    [conSesion]
   );
+
+  // El código de 6 dígitos del correo, escrito en esta pantalla
+  async function confirmarCodigo(e: React.FormEvent) {
+    e.preventDefault();
+    const token = codigo.replace(/\D/g, "");
+    if (token.length < 6) return setError("Escribe el código completo que te llegó al correo.");
+    if (ocupado.current || terminado.current) return;
+    const temp = clienteTemporal();
+    if (!temp) return setError("La app no está conectada a la base de datos.");
+    ocupado.current = true; // mientras tanto, no se revisa la solicitud
+    setEntrando(true);
+    setError(null);
+    setAviso(null);
+    const { error } = await temp.auth.verifyOtp({ email: correo.trim(), token, type: TIPO_CODIGO[tipo] });
+    if (error) {
+      ocupado.current = false;
+      setEntrando(false);
+      return setError(errorCodigo(error.message));
+    }
+    await conSesion(temp, tipo, solicitud ?? null);
+  }
 
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
@@ -367,7 +412,7 @@ export default function EsperarEnlace({
       },
       vencida: {
         tono: "aviso",
-        titulo: "Este enlace ya no sirve",
+        titulo: "Este código ya no sirve",
         detalle: `Venció (dura 10 minutos) o pediste uno más nuevo. ${otraVez}`,
       },
       usada: {
@@ -389,7 +434,7 @@ export default function EsperarEnlace({
         </Aviso>
         {onVolver && final !== "entrar_a_mano" ? (
           <Boton ancho onClick={onVolver}>
-            {tipo === "registro" ? "Volver a registrarme" : tipo === "recuperacion" ? "Pedir otro enlace" : "Volver a ingresar"}
+            {tipo === "registro" ? "Volver a registrarme" : tipo === "recuperacion" ? "Pedir otro código" : "Volver a ingresar"}
           </Boton>
         ) : (
           <Boton ancho href={`/ingresar?next=${encodeURIComponent(destino)}`}>
@@ -412,28 +457,44 @@ export default function EsperarEnlace({
         <h2 className="text-lg font-bold">Revisa tu correo</h2>
         {explicacion && <p className="rounded-xl bg-marca-tinte px-3 py-2 text-sm text-marca-texto">{explicacion}</p>}
         <p className="text-sm text-tinta-suave">
-          Te enviamos un enlace a <strong className="text-tinta">{correo}</strong>. Si no lo ves, revisa spam.
+          Te enviamos un código a <strong className="text-tinta">{correo}</strong>. Si no lo ves, revisa spam.
         </p>
       </div>
 
-      <ol className="flex flex-col gap-1.5 rounded-xl bg-superficie-suave p-3 text-left text-sm text-tinta">
-        <li>1. Abre el correo de Supabase Auth.</li>
-        <li>
-          2. Toca el enlace <strong>“{ENLACE[tipo]}”</strong>.{" "}
-          {/* Sin secreto (sin la migración 025 o entrando sin contraseña) solo sirve en este navegador */}
-          {secreto ? "Puedes abrirlo aquí o en tu celular." : "Ábrelo en este mismo navegador."}
-        </li>
-        {tipo === "recuperacion" && <li>3. Ahí mismo crea tu contraseña nueva.</li>}
-        <li>
-          {tipo === "recuperacion" ? "4" : "3"}. {secreto ? "Listo: esta pantalla seguirá sola." : "Listo: entrarás directo."} El
-          enlace dura 10 minutos.
-        </li>
-      </ol>
+      <form onSubmit={confirmarCodigo} className="flex flex-col gap-3">
+        <CampoTexto
+          etiqueta="Código del correo"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          value={codigo}
+          onChange={(e) => {
+            setCodigo(e.target.value.replace(/\D/g, "").slice(0, 10));
+            setError(null);
+          }}
+          placeholder="123456"
+          ayuda={
+            tipo === "recuperacion"
+              ? "Después vas a crear tu contraseña nueva. El código dura 10 minutos."
+              : "El código dura 10 minutos."
+          }
+          className="text-center font-mono text-2xl! tracking-[0.4em]"
+          autoFocus
+        />
+        <Boton type="submit" ancho tamano="lg" cargando={entrando} disabled={codigo.length < 6}>
+          {tipo === "recuperacion" ? "Continuar" : "Confirmar"}
+        </Boton>
+      </form>
+
+      <p className="text-center text-xs text-tinta-suave">
+        {/* Sin secreto (sin la migración 025 o entrando sin contraseña) el botón solo sirve en este navegador */}
+        ¿El correo trae un botón? También puedes tocarlo
+        {secreto ? ", aquí o en tu celular: esta pantalla seguirá sola." : " en este mismo navegador."}
+      </p>
 
       <div className="flex items-center justify-center gap-3 rounded-xl border border-borde p-3 text-sm" role="status" aria-live="polite">
         {pausado ? (
           <>
-            <span className="text-tinta-suave">¿Ya tocaste el enlace?</span>
+            <span className="text-tinta-suave">¿Ya tocaste el botón del correo?</span>
             <Boton
               tamano="sm"
               variante="suave"
@@ -448,7 +509,7 @@ export default function EsperarEnlace({
         ) : (
           <>
             <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-[3px] border-marca-tinte border-t-marca" aria-hidden="true" />
-            <span className="font-medium text-tinta">{entrando ? "¡Confirmado! Entrando…" : "Esperando que toques el enlace…"}</span>
+            <span className="font-medium text-tinta">{entrando ? "Revisando…" : "Esperando el código o el botón del correo…"}</span>
           </>
         )}
       </div>

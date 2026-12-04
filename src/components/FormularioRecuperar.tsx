@@ -10,8 +10,9 @@ import AvisoSinCuenta from "@/components/AvisoSinCuenta";
 import EsperarEnlace from "@/components/EsperarEnlace";
 
 /**
- * Olvidé mi contraseña: manda un enlace al correo registrado. Con ese enlace (en este
- * dispositivo o en el celular) se crea la contraseña nueva, y esta pantalla sigue sola.
+ * Olvidé mi contraseña: manda un código (y un botón) al correo registrado. Con el código,
+ * escrito aquí, o con el botón (en este dispositivo o en el celular) se crea la contraseña
+ * nueva, y esta pantalla sigue sola.
  */
 export default function FormularioRecuperar({ siguiente }: { siguiente?: string }) {
   const [correo, setCorreo] = useState("");
@@ -44,8 +45,9 @@ export default function FormularioRecuperar({ siguiente }: { siguiente?: string 
         correo={espera.correo}
         destino={destino}
         secreto={espera.secreto}
+        solicitud={espera.solicitud}
         errorInicial={espera.error}
-        explicacion="Te enviamos un enlace para crear una contraseña nueva. Solo llega a tu correo registrado."
+        explicacion="Te enviamos un código para crear una contraseña nueva. Solo llega a tu correo registrado."
         reenviar={async () => {
           const supabase = supabaseNavegador();
           if (!supabase) return "La app no está conectada a la base de datos.";
@@ -73,7 +75,7 @@ export default function FormularioRecuperar({ siguiente }: { siguiente?: string 
       {sinCuenta && <AvisoSinCuenta sufijo={sufijo} />}
       {error && <Aviso tono="error">{error}</Aviso>}
       <Boton type="submit" ancho tamano="lg" cargando={enviando}>
-        Enviarme el enlace
+        Enviarme el código
       </Boton>
       <p className="text-center text-sm text-[#5A5A5A]">
         ¿Te acordaste?{" "}

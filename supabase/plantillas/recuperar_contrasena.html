@@ -1,10 +1,10 @@
 <!--
-  Plantilla "Reset Password" de EasyFut (enlace para CREAR UNA CONTRASEÑA NUEVA).
+  Plantilla "Reset Password" de EasyFut (código para CREAR UNA CONTRASEÑA NUEVA).
   Dónde pegarla: Supabase → Authentication → Emails → Templates → "Reset Password"
-    Subject:  Crea tu contraseña nueva de EasyFut
+    Subject:  Código para cambiar tu contraseña de EasyFut: {{ .Token }}
     Body:     (todo este archivo)
-  {{ .ConfirmationURL }} es el botón. Aquí no va {{ .Token }}: la app recupera la cuenta
-  solo con el enlace (lo procesa /auth), no con un código escrito.
+  {{ .Token }} es el código que la persona escribe en la app (lo principal).
+  {{ .ConfirmationURL }} es el botón de abajo, por si prefiere tocarlo (sirve también en otro dispositivo).
 -->
 <div style="margin:0;padding:24px 0;background:#F1EFF8;font-family:Arial,Helvetica,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -21,25 +21,32 @@
             <td style="padding:28px 24px 8px;color:#1b1b1b;">
               <h1 style="margin:0 0 8px;font-size:20px;">¿Olvidaste tu contraseña?</h1>
               <p style="margin:0;font-size:15px;line-height:22px;color:#4a4a4a;">
-                Pediste crear una contraseña nueva para tu cuenta de EasyFut. Toca el botón y escríbela
-                (funciona en cualquier navegador):
+                Escribe este código en la app y después crea tu contraseña nueva:
               </p>
             </td>
           </tr>
           <tr>
-            <td align="center" style="padding:20px 24px 20px;">
+            <td align="center" style="padding:20px 24px 8px;">
+              <div style="display:inline-block;padding:16px 24px;background:#EDE9FE;border-radius:14px;
+                          font-family:'Courier New',monospace;font-size:34px;font-weight:700;
+                          letter-spacing:8px;color:#6D28D9;">
+                {{ .Token }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:12px 24px 20px;">
+              <p style="margin:0 0 10px;font-size:13px;color:#5a5a5a;">¿Prefieres no escribirlo? Toca este botón:</p>
               <a href="{{ .ConfirmationURL }}"
-                 style="display:inline-block;padding:14px 28px;background:#6D28D9;border-radius:14px;
-                        color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;">
+                 style="display:inline-block;padding:10px 20px;border:2px solid #6D28D9;border-radius:12px;
+                        color:#6D28D9;font-size:14px;font-weight:700;text-decoration:none;">
                 Crear contraseña nueva
               </a>
-              <p style="margin:14px 0 0;font-size:13px;color:#5a5a5a;">El enlace sirve una sola vez y vence pronto.</p>
             </td>
           </tr>
           <tr>
             <td style="padding:0 24px 28px;font-size:13px;line-height:20px;color:#5a5a5a;">
-              Si no lo pediste tú, <strong>no toques el botón ni reenvíes este correo</strong>: tu contraseña
-              actual sigue funcionando. Si te llegan varios sin pedirlos, escríbenos a easyfutinquiries@gmail.com.
+              El código vence en 10 minutos. Si no lo pediste tú, <strong>no compartas este código</strong>: tu contraseña actual sigue funcionando. Si te llegan varios sin pedirlos, escríbenos a easyfutinquiries@gmail.com.
             </td>
           </tr>
         </table>

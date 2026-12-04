@@ -58,7 +58,7 @@ export default function FormularioIngreso({
         const { data: borrada } = await supabase.rpc("liberar_correo_no_verificado", { p_correo: correo.trim() });
         setEnviando(false);
         if (borrada === false)
-          return setError("Aún no confirmas tu correo. Toca el enlace que te enviamos o espera unos minutos y regístrate de nuevo.");
+          return setError("Aún no confirmas tu correo. Toca el botón del correo que te enviamos o regístrate de nuevo para recibir otro código.");
         return setSinCuenta(true);
       }
       // ¿No tiene cuenta o se equivocó de contraseña?
@@ -103,9 +103,10 @@ export default function FormularioIngreso({
         correo={paso2.correo}
         destino={siguiente ?? "/"}
         secreto={paso2.secreto}
+        solicitud={paso2.solicitud}
         clave={clave}
         errorInicial={paso2.error}
-        explicacion="Estás entrando desde un dispositivo nuevo. Por seguridad, confirma que eres tú con el enlace que te enviamos."
+        explicacion="Estás entrando desde un dispositivo nuevo. Por seguridad, confirma que eres tú con el código que te enviamos al correo."
         reenviar={async () => {
           const supabase = supabaseNavegador();
           if (!supabase) return "La app no está conectada a la base de datos.";
