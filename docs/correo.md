@@ -45,14 +45,17 @@ y usa Resend o Brevo, que permiten miles al día y llegan mejor a la bandeja de 
 ## 4. Pegar las plantillas
 
 Con SMTP propio ya se pueden editar los correos (**Authentication → Emails → Templates**).
-En cada una: elige la plantilla, copia el **asunto** en *Subject*, abre el archivo, copia **todo**
-su contenido en *Message body* (también el comentario de arriba: no se ve en el correo) y guarda.
+Las plantillas **no se crean**: Supabase ya trae una lista fija (Confirm sign up, Invite user,
+Magic link or OTP, Change email address, Reset password, Reauthentication). Se cambian **tres**,
+una por una: toca su nombre en la lista, copia el **asunto** en *Subject*, abre el archivo, copia
+**todo** su contenido en el cuerpo del mensaje (también el comentario de arriba: no se ve en el
+correo), **guarda** y vuelve a la lista para la siguiente.
 
 | Plantilla en Supabase | Archivo | Subject (asunto) |
 |---|---|---|
-| **Confirm signup** | `supabase/plantillas/confirmar_registro.html` | `Tu código de EasyFut: {{ .Token }}` |
-| **Magic Link** | `supabase/plantillas/codigo_ingreso.html` | `Código para entrar a EasyFut: {{ .Token }}` |
-| **Reset Password** | `supabase/plantillas/recuperar_contrasena.html` | `Código para cambiar tu contraseña de EasyFut: {{ .Token }}` |
+| **Confirm sign up** | `supabase/plantillas/confirmar_registro.html` | `Tu código de EasyFut: {{ .Token }}` |
+| **Magic link or OTP** | `supabase/plantillas/codigo_ingreso.html` | `Código para entrar a EasyFut: {{ .Token }}` |
+| **Reset password** | `supabase/plantillas/recuperar_contrasena.html` | `Código para cambiar tu contraseña de EasyFut: {{ .Token }}` |
 
 Las tres mandan un **código** (lo principal: se escribe en la pantalla "Revisa tu correo" de la
 app) y debajo un botón más pequeño por si la persona prefiere tocarlo.
