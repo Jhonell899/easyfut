@@ -98,6 +98,8 @@ flowchart TD
       pruebas bien ✅** (sale en rojo a propósito). Dio **185 de 185** el 3-dic-2026.
 - [ ] Ejecutar `040_celular_con_sms.sql` y `041_vista_cuentas.sql` en testfut y volver a correr
       la prueba completa (ahora con las secciones 11 y 12).
+- [ ] Crear la cuenta admin de prueba (`supabase/privado/crear_admin_prueba.sql`, **solo testfut**) y
+      revisar en localhost `/admin` → **Cuentas**.
 - [ ] (Opcional) Probar el código SMS gratis con números de prueba (`docs/sms.md`).
 - [ ] Configurar el correo con Gmail en testfut (`docs/correo.md`) y probar en localhost:
       crear cuenta, "Olvidé mi contraseña" y entrar desde otro navegador, **escribiendo el código**.
@@ -179,7 +181,9 @@ Esto lo hago yo cuando me lo pidas (en `jhonell`, sin tocar la rama `Alonso`):
 - [ ] Como dueño: el panel abre, la cancha muestra sus medios de pago para editar.
 - [ ] Una reserva de prueba de punta a punta (reservar → "Ya pagué" → el dueño confirma) y
       cancelarla después.
-- [ ] `/admin` abre y las pestañas cargan.
+- [ ] `/admin` abre y las pestañas cargan; en **Cuentas** salen las cuentas con su tipo.
+- [ ] No hay cuentas de prueba en producción: `select correo from vistas.cuentas where nombre ilike '%prueba%';`
+      debe salir vacío (la admin de prueba con clave 12345 es solo de testfut).
 - [ ] Si encendiste el SMS: un jugador nuevo verifica su celular con el código y reserva.
 - [ ] Vercel → Logs sin errores rojos.
 

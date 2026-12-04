@@ -9,7 +9,7 @@
 -- "No me llegó" con revisión, reclamo, EasyFut, otro monto, rescate y pago tardío),
 -- la seguridad de la 039 (números de pago privados, sin borrados, fotos de EasyFut) y
 -- el celular con código SMS de la 040 (interruptor, verificación, un número por cuenta)
--- y la vista de cuentas de la 041 (solo para el dashboard).
+-- y las cuentas de la 041 (vista solo para el dashboard y búsqueda solo para admin).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
@@ -1639,6 +1639,61 @@ begin
     perform public._t_ok('12.3 Desde la app nadie la lee (ni un admin): tiene correos de todos', false, 'la leyó');
   exception when others then
     perform public._t_ok('12.3 Desde la app nadie la lee (ni un admin): tiene correos de todos', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Sección "Cuentas" de /admin: buscar cuentas (solo admin con la sesión verificada)
+  select count(*) into v_n from auth.users;
+  v_num := saldo_de(v_d);  -- saldo_de no se puede llamar desde la app
+  begin
+    perform public._t_como(v_a);
+    select exists (select 1 from admin_cuentas('prueba-' || v_j, 'todas') c
+                    where c.id = v_j and c.tipo = 'Jugador' and c.coincidencias = 1) into v_bool;
+    perform public._t_ok('12.4 El admin busca una cuenta por su correo y ve su tipo', v_bool);
+
+    select bool_and(c.rol = 'dueno') and bool_or(c.id = v_d) and bool_or(c.id = v_d2)
+      into v_bool from admin_cuentas(null, 'dueno') c;
+    perform public._t_ok('12.5 El filtro "Dueños" trae solo dueños', v_bool);
+
+    select exists (select 1 from admin_cuentas('911 111 111', 'todas') c
+                    where c.id = v_d and c.creditos = v_num and c.canchas >= 1)
+      and exists (select 1 from admin_cuentas(upper(left(replace(v_d::text, '-', ''), 6)), null) c where c.id = v_d)
+      into v_bool;
+    perform public._t_ok('12.6 Se encuentra por celular (con espacios) o por referencia, con créditos y canchas', v_bool);
+
+    select r.total = v_n and r.admins >= 1 and r.duenos >= 2 and r.jugadores >= 3
+      into v_bool from admin_resumen_cuentas() r;
+    perform public._t_ok('12.7 El resumen cuenta todas las cuentas y cada tipo', v_bool);
+  exception when others then
+    perform public._t_ok('12.4 El admin busca cuentas', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_j);
+    perform admin_cuentas(null, 'todas');
+    perform public._t_ok('12.8 Un jugador no puede buscar cuentas', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('12.8 Un jugador no puede buscar cuentas', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a, false);
+    perform admin_resumen_cuentas();
+    perform public._t_ok('12.9 Un admin sin verificar la sesión no ve las cuentas', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('12.9 Un admin sin verificar la sesión no ve las cuentas', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    perform admin_cuentas('prueba', 'todas');
+    perform public._t_ok('12.10 Un visitante no puede buscar cuentas', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('12.10 Un visitante no puede buscar cuentas', sqlstate = '42501', sqlerrm);
   end;
   perform public._t_sistema();
 

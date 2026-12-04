@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import AdminRentadores from "@/components/admin/AdminRentadores";
 import AdminClientes from "@/components/admin/AdminClientes";
+import AdminCuentas from "@/components/admin/AdminCuentas";
 import AdminCanchas from "@/components/admin/AdminCanchas";
 import AdminCambiosPagos from "@/components/admin/AdminCambiosPagos";
 import AdminResenas from "@/components/admin/AdminResenas";
@@ -27,6 +28,7 @@ type Clave =
   | "devoluciones"
   | "pagos"
   | "canchas"
+  | "cuentas"
   | "rentadores"
   | "clientes"
   | "faltas"
@@ -42,6 +44,7 @@ const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string;
   { clave: "registro", icono: "📜", titulo: "Registro de dinero", detalle: "Todo cambio de recargas y créditos, sin poder borrarse", grupo: "Dinero" },
   { clave: "devoluciones", icono: "↩️", titulo: "Devoluciones", detalle: "Dueños que no devolvieron a tiempo o que el jugador reclamó", grupo: "Dinero" },
   { clave: "pagos", icono: "🔁", titulo: "Cambios de pago", detalle: "Quién cambió el Yape o la cuenta de una cancha", grupo: "Dinero" },
+  { clave: "cuentas", icono: "🔎", titulo: "Cuentas", detalle: "Busca cualquier cuenta: correo, tipo, celular y créditos", grupo: "Canchas y personas" },
   { clave: "canchas", icono: "⚽", titulo: "Canchas", detalle: "Publica, pausa y revisa todas las canchas", grupo: "Canchas y personas" },
   { clave: "rentadores", icono: "🏟️", titulo: "Dueños", detalle: "Confirma su WhatsApp para que puedan publicar", grupo: "Canchas y personas" },
   { clave: "clientes", icono: "👤", titulo: "Jugadores", detalle: "Historial de reservas y bloqueos", grupo: "Canchas y personas" },
@@ -196,6 +199,8 @@ export default function PestanasAdmin() {
           <AdminCambiosPagos />
         ) : actual.clave === "canchas" ? (
           <AdminCanchas />
+        ) : actual.clave === "cuentas" ? (
+          <AdminCuentas />
         ) : actual.clave === "rentadores" ? (
           <AdminRentadores />
         ) : actual.clave === "clientes" ? (
