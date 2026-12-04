@@ -5,6 +5,9 @@ import { supabaseNavegador } from "@/lib/sesionNavegador";
 import AdminRentadores from "@/components/admin/AdminRentadores";
 import AdminClientes from "@/components/admin/AdminClientes";
 import AdminCuentas from "@/components/admin/AdminCuentas";
+import AdminActividad from "@/components/admin/AdminActividad";
+import ResumenAdmin from "@/components/admin/ResumenAdmin";
+import type { Categoria } from "@/lib/actividad";
 import AdminCanchas from "@/components/admin/AdminCanchas";
 import AdminCambiosPagos from "@/components/admin/AdminCambiosPagos";
 import AdminResenas from "@/components/admin/AdminResenas";
@@ -21,6 +24,7 @@ import AdminReportes from "@/components/admin/AdminReportes";
 import AdminPagosDisputa from "@/components/admin/AdminPagosDisputa";
 
 type Clave =
+  | "actividad"
   | "disputas"
   | "recargas"
   | "cuadre"
@@ -38,13 +42,14 @@ type Clave =
   | "accesos";
 
 const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string; grupo: string }[] = [
+  { clave: "actividad", icono: "🕒", titulo: "Actividad", detalle: "Todo lo que pasa: cuentas creadas, reservas, pagos, recargas, reportes y accesos", grupo: "Revisar todo" },
+  { clave: "cuentas", icono: "🔎", titulo: "Cuentas", detalle: "Busca cualquier cuenta: su tipo, celular, créditos e historial", grupo: "Revisar todo" },
   { clave: "disputas", icono: "⚖️", titulo: "Pagos en disputa", detalle: "«No me llegó» discutidos, dueños que no responden y cómo responde cada uno", grupo: "Dinero" },
   { clave: "recargas", icono: "💰", titulo: "Recargas", detalle: "Aprueba los pagos (Yape o BCP) y mira el saldo de cada dueño", grupo: "Dinero" },
   { clave: "cuadre", icono: "🧮", titulo: "Cuadre diario", detalle: "Compara las recargas del día con tu Yape y tu BCP", grupo: "Dinero" },
   { clave: "registro", icono: "📜", titulo: "Registro de dinero", detalle: "Todo cambio de recargas y créditos, sin poder borrarse", grupo: "Dinero" },
   { clave: "devoluciones", icono: "↩️", titulo: "Devoluciones", detalle: "Dueños que no devolvieron a tiempo o que el jugador reclamó", grupo: "Dinero" },
   { clave: "pagos", icono: "🔁", titulo: "Cambios de pago", detalle: "Quién cambió el Yape o la cuenta de una cancha", grupo: "Dinero" },
-  { clave: "cuentas", icono: "🔎", titulo: "Cuentas", detalle: "Busca cualquier cuenta: correo, tipo, celular y créditos", grupo: "Canchas y personas" },
   { clave: "canchas", icono: "⚽", titulo: "Canchas", detalle: "Publica, pausa y revisa todas las canchas", grupo: "Canchas y personas" },
   { clave: "rentadores", icono: "🏟️", titulo: "Dueños", detalle: "Confirma su WhatsApp para que puedan publicar", grupo: "Canchas y personas" },
   { clave: "clientes", icono: "👤", titulo: "Jugadores", detalle: "Historial de reservas y bloqueos", grupo: "Canchas y personas" },
@@ -55,7 +60,7 @@ const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string;
   { clave: "accesos", icono: "🔒", titulo: "Accesos", detalle: "Dispositivos, IPs y actividad rara", grupo: "Confianza y seguridad" },
 ];
 
-const GRUPOS = ["Dinero", "Canchas y personas", "Confianza y seguridad"];
+const GRUPOS = ["Revisar todo", "Dinero", "Canchas y personas", "Confianza y seguridad"];
 
 type Pendientes = Partial<Record<Clave, number>>;
 
@@ -112,6 +117,8 @@ function leerSeccion(): Clave | null {
 /** Inicio del administrador: lo pendiente arriba y las secciones agrupadas abajo. */
 export default function PestanasAdmin() {
   const [seccion, setSeccion] = useState<Clave | null>(null);
+  // Qué mostrar al abrir "Actividad" desde un cuadro del resumen
+  const [catActividad, setCatActividad] = useState<Categoria | null>(null);
   const [pendientes, setPendientes] = useState<Pendientes | null>(null);
   // Secciones cuya cuenta falló: no se puede decir "todo al día" sin saberlo
   const [fallidas, setFallidas] = useState<string[]>([]);
@@ -123,7 +130,8 @@ export default function PestanasAdmin() {
     return () => window.removeEventListener("hashchange", alCambiar);
   }, []);
 
-  function abrir(clave: Clave | null) {
+  function abrir(clave: Clave | null, categoria: Categoria | null = null) {
+    setCatActividad(categoria);
     window.location.hash = clave ?? "";
     setSeccion(clave);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -188,7 +196,9 @@ export default function PestanasAdmin() {
             <p className="text-sm text-[#5A5A5A]">{actual.detalle}</p>
           </div>
         </div>
-        {actual.clave === "disputas" ? (
+        {actual.clave === "actividad" ? (
+          <AdminActividad key={catActividad ?? "todo"} categoriaInicial={catActividad} />
+        ) : actual.clave === "disputas" ? (
           <AdminPagosDisputa />
         ) : actual.clave === "recargas" ? (
           <div className="flex flex-col gap-4">
@@ -230,6 +240,9 @@ export default function PestanasAdmin() {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Números del día; cada cuadro abre su detalle */}
+      <ResumenAdmin onAbrir={(s, categoria) => abrir(s as Clave, categoria ?? null)} />
+
       {/* Lo que hay que revisar */}
       <section className="flex flex-col gap-2">
         <h2 className="font-bold">Para revisar</h2>

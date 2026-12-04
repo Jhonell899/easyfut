@@ -9,14 +9,15 @@
 -- "No me llegó" con revisión, reclamo, EasyFut, otro monto, rescate y pago tardío),
 -- la seguridad de la 039 (números de pago privados, sin borrados, fotos de EasyFut) y
 -- el celular con código SMS de la 040 (interruptor, verificación, un número por cuenta)
--- y las cuentas de la 041 (vista solo para el dashboard y búsqueda solo para admin).
+-- las cuentas de la 041 (vista solo para el dashboard y búsqueda solo para admin) y la
+-- actividad de la 042 (todo lo que pasa, solo para admin).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 041. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 042. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -96,6 +97,9 @@ begin
   end if;
   if to_regclass('vistas.cuentas') is null then
     raise exception 'FALTA LA MIGRACIÓN 041: ejecuta supabase/migraciones/041_vista_cuentas.sql y vuelve a correr esta prueba.';
+  end if;
+  if to_regproc('public.admin_actividad') is null then
+    raise exception 'FALTA LA MIGRACIÓN 042: ejecuta supabase/migraciones/042_actividad_admin.sql y vuelve a correr esta prueba.';
   end if;
 
   ---------------------------------------------------------------------------
@@ -1694,6 +1698,65 @@ begin
     perform public._t_ok('12.10 Un visitante no puede buscar cuentas', false, 'lo dejó');
   exception when others then
     perform public._t_ok('12.10 Un visitante no puede buscar cuentas', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  ---------------------------------------------------------------------------
+  -- 13. Actividad para el admin (042): todo lo que pasa, con quién lo hizo
+  ---------------------------------------------------------------------------
+  begin
+    perform public._t_como(v_a);
+    select exists (select 1 from admin_actividad(null, v_j) a where a.evento = 'cuenta_creada' and a.usuario_id = v_j)
+       and exists (select 1 from admin_actividad(null, v_j) a
+                    where a.evento = 'reserva_creada' and a.referencia = v_cod1 and a.otro_id = v_d and a.actor = 'jugador')
+      into v_bool;
+    perform public._t_ok('13.1 El historial de una cuenta trae su cuenta creada y sus reservas', v_bool);
+
+    select exists (select 1 from admin_actividad('reservas', null, v_cod1) a
+                    where a.evento = 'reserva_confirmada' and a.actor = 'dueno' and a.usuario_tipo = 'Jugador')
+      into v_bool;
+    perform public._t_ok('13.2 Buscar por código muestra quién confirmó la reserva', v_bool);
+
+    select exists (select 1 from admin_actividad('pagos', null, v_cod1) a where a.evento = 'pago_aviso' and a.actor = 'jugador')
+      into v_bool;
+    perform public._t_ok('13.3 Los pagos traen el «Ya pagué» del jugador', v_bool);
+
+    select bool_and(a.categoria = 'recargas') and count(*) > 0 into v_bool from admin_actividad('recargas') a;
+    perform public._t_ok('13.4 El filtro de recargas trae solo recargas y créditos', v_bool);
+
+    select r.cuentas_hoy >= 5 and r.reservas_hoy >= 1 and r.cuentas_semana >= r.cuentas_hoy
+      into v_bool from admin_resumen_actividad() r;
+    perform public._t_ok('13.5 El resumen del día cuenta las cuentas y reservas nuevas', v_bool);
+  exception when others then
+    perform public._t_ok('13.1 La actividad del admin', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_j);
+    perform admin_actividad();
+    perform public._t_ok('13.6 Un jugador no puede ver la actividad', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('13.6 Un jugador no puede ver la actividad', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    perform admin_resumen_actividad();
+    perform public._t_ok('13.7 Un visitante no puede ver el resumen del admin', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('13.7 Un visitante no puede ver el resumen del admin', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_actividad('inventada');
+    perform public._t_ok('13.8 Una categoría que no existe da error', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('13.8 Una categoría que no existe da error', sqlerrm like '%categoria_invalida%', sqlerrm);
   end;
   perform public._t_sistema();
 

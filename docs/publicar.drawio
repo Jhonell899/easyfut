@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="n11" value="&lt;b style=&quot;font-size:20px&quot;&gt;Publicar en producción&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#5a5a5a&quot;&gt;Rama jhonell → main · migraciones 025 a 041 · Supabase, Gmail y Vercel. Detalle de cada paso: docs/publicar.md&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+        <mxCell id="n11" value="&lt;b style=&quot;font-size:20px&quot;&gt;Publicar en producción&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#5a5a5a&quot;&gt;Rama jhonell → main · migraciones 025 a 042 · Supabase, Gmail y Vercel. Detalle de cada paso: docs/publicar.md&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
           <mxGeometry x="20" y="10" width="900" height="56" as="geometry" />
         </mxCell>
         <mxCell id="n12" value="Lo haces tú" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=11;" vertex="1" parent="1">
@@ -22,7 +22,7 @@
         <mxCell id="n16" value="&lt;b style=&quot;font-size:15px&quot;&gt;PASO 0&lt;/b&gt;&lt;br&gt;&lt;b&gt;Todo verde en testfut&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5a5a5a&quot;&gt;base de prueba&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0A3D2E;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
           <mxGeometry x="30" y="102" width="200" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="n17" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;&lt;b&gt;TÚ&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Ejecutar la &lt;b&gt;039, 040 y 041&lt;/b&gt; en testfut" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
+        <mxCell id="n17" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;&lt;b&gt;TÚ&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Ejecutar la &lt;b&gt;040, 041 y 042&lt;/b&gt; en testfut" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
           <mxGeometry x="270" y="113" width="210" height="74" as="geometry" />
         </mxCell>
         <mxCell id="n18" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;&lt;b&gt;TÚ&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Prueba completa:&lt;br&gt;&lt;b&gt;N de N bien ✅&lt;/b&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
@@ -94,16 +94,16 @@
         <mxCell id="n40" value="" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#fff9f0;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="20" y="522" width="1520" height="250" as="geometry" />
         </mxCell>
-        <mxCell id="n41" value="&lt;b style=&quot;font-size:15px&quot;&gt;PASO 3&lt;/b&gt;&lt;br&gt;&lt;b&gt;Base de producción&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5a5a5a&quot;&gt;025 → 041, en orden&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0A3D2E;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
+        <mxCell id="n41" value="&lt;b style=&quot;font-size:15px&quot;&gt;PASO 3&lt;/b&gt;&lt;br&gt;&lt;b&gt;Base de producción&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5a5a5a&quot;&gt;025 → 042, en orden&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0A3D2E;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
           <mxGeometry x="30" y="599" width="200" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="n42" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;&lt;b&gt;TÚ&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Ejecutar la &lt;b&gt;siguiente&lt;/b&gt; migración&lt;br&gt;025 → 026 → … → 041" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
+        <mxCell id="n42" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;&lt;b&gt;TÚ&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Ejecutar la &lt;b&gt;siguiente&lt;/b&gt; migración&lt;br&gt;025 → 026 → … → 042" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
           <mxGeometry x="270" y="556" width="210" height="74" as="geometry" />
         </mxCell>
         <mxCell id="n43" value="¿Dice&lt;br&gt;Success?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff4e5;strokeColor=#a14b06;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="570" y="548" width="150" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="n44" value="¿Era la&lt;br&gt;041?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff4e5;strokeColor=#a14b06;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="n44" value="¿Era la&lt;br&gt;042?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff4e5;strokeColor=#a14b06;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="840" y="548" width="150" height="90" as="geometry" />
         </mxCell>
         <mxCell id="n45" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;&lt;b&gt;TÚ + CLAUDE&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;revisar_produccion.sql&lt;/b&gt;:&lt;br&gt;todas ✅" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">

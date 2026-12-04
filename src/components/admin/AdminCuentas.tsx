@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
 import { creditos } from "@/lib/creditos";
+import ListaActividad from "@/components/admin/ListaActividad";
 
 type Cuenta = {
   id: string;
@@ -169,6 +170,7 @@ export default function AdminCuentas() {
 }
 
 function FilaCuenta({ c }: { c: Cuenta }) {
+  const [historial, setHistorial] = useState(false);
   const esDueno = c.rol === "dueno";
   const nombre = c.nombre?.trim() || (c.correo ?? "").split("@")[0] || "Sin nombre";
   const sinCreditos = esDueno && (c.creditos ?? 0) <= 0;
@@ -236,6 +238,20 @@ function FilaCuenta({ c }: { c: Cuenta }) {
           📅 {c.reservas} reserva{Number(c.reservas) === 1 ? "" : "s"} como jugador
         </span>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setHistorial((v) => !v)}
+        aria-expanded={historial}
+        className="self-start rounded-lg border border-[#E3E3E3] px-3 py-1.5 text-xs font-bold text-[#6D28D9] hover:bg-[#F5F3FF]"
+      >
+        {historial ? "Ocultar historial" : "🕒 Ver historial: reservas, pagos, recargas y reportes"}
+      </button>
+      {historial && (
+        <div className="rounded-2xl bg-[#F7F8F7] p-2">
+          <ListaActividad usuario={c.id} compacta limite={200} />
+        </div>
+      )}
     </li>
   );
 }
