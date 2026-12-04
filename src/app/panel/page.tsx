@@ -16,6 +16,7 @@ import DevolucionesDueno from "@/components/panel/DevolucionesDueno";
 import CierresCanchas from "@/components/panel/CierresCanchas";
 import MisReportes from "@/components/MisReportes";
 import ActivarAvisos from "@/components/panel/ActivarAvisos";
+import AvisoSancion from "@/components/AvisoSancion";
 
 export const metadata = { title: "Mi panel" };
 export const dynamic = "force-dynamic";
@@ -203,6 +204,7 @@ export default async function Panel() {
       </header>
 
       <main className="mx-auto -mt-8 flex max-w-xl flex-col gap-5 px-5 pb-10">
+        <AvisoSancion dueno />
         <Aparece orden={orden++}>
           {perfil.celular_verificado ? (
             <p className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm shadow-sm">

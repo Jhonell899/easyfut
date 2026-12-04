@@ -4,10 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
 import { useDialogo } from "@/components/ui/Dialogo";
+import BotonSancionar from "@/components/admin/Sancionar";
 
 type Cliente = {
   celular: string;
   nombre: string | null;
+  /** Desde la 044: el correo y la cuenta que hizo la última reserva con ese celular */
+  correo?: string | null;
+  usuario_id?: string | null;
+  suspendida?: boolean;
   total: number;
   pagadas: number;
   vencidas: number;
@@ -32,7 +37,7 @@ function traducir(msg: string) {
   return "No se pudo completar. Inténtalo de nuevo.";
 }
 
-/** Historial de todos los clientes de EasyFut y bloqueo en toda la plataforma. */
+/** Historial de todos los clientes de EasyFut (por celular, con el correo de su cuenta) y bloqueo en toda la plataforma. */
 export default function AdminClientes() {
   const [lista, setLista] = useState<Cliente[] | null>(null);
   const [buscar, setBuscar] = useState("");
@@ -121,12 +126,17 @@ export default function AdminClientes() {
         ))}
       </div>
 
-      <input
-        value={buscar}
-        onChange={(e) => setBuscar(e.target.value)}
-        placeholder="Buscar por celular o nombre"
-        className="rounded-xl border border-[#E3E3E3] bg-white px-3 py-3 text-base outline-none focus:border-[#6D28D9]"
-      />
+      <label>
+        <span className="sr-only">Buscar jugador</span>
+        <input
+          type="search"
+          value={buscar}
+          onChange={(e) => setBuscar(e.target.value)}
+          placeholder="Correo, nombre o celular"
+          autoComplete="off"
+          className="w-full rounded-xl border border-[#E3E3E3] bg-white px-3 py-3 text-base outline-none focus:border-[#6D28D9]"
+        />
+      </label>
 
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
@@ -141,6 +151,7 @@ export default function AdminClientes() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-bold">{c.nombre ?? "Sin nombre"}</p>
+                  <p className="truncate text-[#374151]">{c.correo ?? "Sin cuenta con correo"}</p>
                   <a
                     href={`https://wa.me/51${c.celular}`}
                     target="_blank"
@@ -154,7 +165,9 @@ export default function AdminClientes() {
                     {c.conexiones === 1 ? "" : "es"}
                   </p>
                 </div>
-                {c.bloqueado ? (
+                {c.suspendida ? (
+                  <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">⛔ Cuenta suspendida</span>
+                ) : c.bloqueado ? (
                   <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
                     ⛔ {c.bloqueo_hasta ? `hasta ${fmtFecha(c.bloqueo_hasta, { day: "numeric", month: "short" })}` : "Bloqueado"}
                   </span>
@@ -206,16 +219,27 @@ export default function AdminClientes() {
                   </div>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAbierto(c.celular);
-                    setMotivo("");
-                  }}
-                  className="self-end rounded-lg px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50"
-                >
-                  Bloquear en EasyFut
-                </button>
+                <div className="flex flex-wrap justify-end gap-2">
+                  {!c.suspendida && (
+                    <BotonSancionar
+                      correo={c.correo ?? null}
+                      nombre={c.nombre}
+                      texto="⛔ Sancionar cuenta"
+                      className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50"
+                      onListo={() => cargar(buscar.trim())}
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAbierto(c.celular);
+                      setMotivo("");
+                    }}
+                    className="rounded-lg px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50"
+                  >
+                    Bloquear celular
+                  </button>
+                </div>
               )}
             </li>
           ))}

@@ -5,6 +5,9 @@ import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
 import { creditos } from "@/lib/creditos";
 import ListaActividad from "@/components/admin/ListaActividad";
+import BotonSancionar from "@/components/admin/Sancionar";
+import { useDialogo } from "@/components/ui/Dialogo";
+import { errorSancion } from "@/lib/sanciones";
 
 type Cuenta = {
   id: string;
@@ -160,7 +163,7 @@ export default function AdminCuentas() {
           </p>
           <ul className={`flex flex-col gap-2 ${cargando ? "opacity-60" : ""}`}>
             {lista.map((c) => (
-              <FilaCuenta key={c.id} c={c} />
+              <FilaCuenta key={c.id} c={c} onCambio={() => cargar(buscar.trim(), tipo)} />
             ))}
           </ul>
         </>
@@ -169,11 +172,29 @@ export default function AdminCuentas() {
   );
 }
 
-function FilaCuenta({ c }: { c: Cuenta }) {
+function FilaCuenta({ c, onCambio }: { c: Cuenta; onCambio: () => void }) {
   const [historial, setHistorial] = useState(false);
+  const { pedirTexto } = useDialogo();
   const esDueno = c.rol === "dueno";
   const nombre = c.nombre?.trim() || (c.correo ?? "").split("@")[0] || "Sin nombre";
   const sinCreditos = esDueno && (c.creditos ?? 0) <= 0;
+
+  async function levantar() {
+    const supabase = supabaseNavegador();
+    if (!supabase || !c.correo) return;
+    const ok = await pedirTexto({
+      titulo: `¿Levantar la suspensión de ${nombre}?`,
+      mensaje: "Vuelve a reservar y a escribir en los chats; si es dueño, sus canchas pausadas por la sanción se vuelven a publicar.",
+      datos: [{ etiqueta: "Correo", valor: c.correo }],
+      campo: { etiqueta: "Por qué se levanta (opcional)", multilinea: true, max: 300 },
+      boton: "Levantar suspensión",
+      accion: async (nota) => {
+        const { error } = await supabase.rpc("admin_levantar_sancion", { p_correo: c.correo, p_nota: nota.trim() || null });
+        return error ? errorSancion(error.message) : null;
+      },
+    });
+    if (ok) onCambio();
+  }
 
   return (
     <li className={`flex flex-col gap-3 rounded-2xl bg-white p-4 text-sm shadow-sm ${c.suspendida ? "border-2 border-red-200" : ""}`}>
@@ -239,14 +260,36 @@ function FilaCuenta({ c }: { c: Cuenta }) {
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setHistorial((v) => !v)}
-        aria-expanded={historial}
-        className="self-start rounded-lg border border-[#E3E3E3] px-3 py-1.5 text-xs font-bold text-[#6D28D9] hover:bg-[#F5F3FF]"
-      >
-        {historial ? "Ocultar historial" : "🕒 Ver historial: reservas, pagos, recargas y reportes"}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setHistorial((v) => !v)}
+          aria-expanded={historial}
+          className="rounded-lg border border-[#E3E3E3] px-3 py-1.5 text-xs font-bold text-[#6D28D9] hover:bg-[#F5F3FF]"
+        >
+          {historial ? "Ocultar historial" : "🕒 Ver historial: reservas, pagos, recargas y reportes"}
+        </button>
+        {!c.es_admin && (
+          <BotonSancionar
+            correo={c.correo}
+            nombre={c.nombre}
+            esDueno={esDueno}
+            suspendida={!!c.suspendida}
+            texto={c.suspendida ? "⛔ Cambiar sanción" : "⛔ Sancionar"}
+            className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50"
+            onListo={onCambio}
+          />
+        )}
+        {c.suspendida && c.correo && (
+          <button
+            type="button"
+            onClick={levantar}
+            className="rounded-lg border border-[#E3E3E3] px-3 py-1.5 text-xs font-bold text-[#0F7A55] hover:bg-[#F0FBF6]"
+          >
+            Levantar suspensión
+          </button>
+        )}
+      </div>
       {historial && (
         <div className="rounded-2xl bg-[#F7F8F7] p-2">
           <ListaActividad usuario={c.id} compacta limite={200} />

@@ -23,6 +23,7 @@ import AdminFaltas from "@/components/admin/AdminFaltas";
 import AdminDevoluciones from "@/components/admin/AdminDevoluciones";
 import AdminReportes from "@/components/admin/AdminReportes";
 import AdminPagosDisputa from "@/components/admin/AdminPagosDisputa";
+import AdminSanciones from "@/components/admin/AdminSanciones";
 
 type Clave =
   | "actividad"
@@ -37,6 +38,7 @@ type Clave =
   | "rentadores"
   | "clientes"
   | "faltas"
+  | "sanciones"
   | "reportes"
   | "resenas"
   | "chats"
@@ -56,6 +58,7 @@ const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string;
   { clave: "clientes", icono: "👤", titulo: "Jugadores", detalle: "Historial de reservas y bloqueos", grupo: "Canchas y personas" },
   { clave: "reportes", icono: "📨", titulo: "Reportes", detalle: "Casos de dueños y jugadores, cada uno en su conversación", grupo: "Confianza y seguridad" },
   { clave: "faltas", icono: "🚩", titulo: "Faltas", detalle: "Jugadores que no se presentaron y suspensión de cuentas", grupo: "Confianza y seguridad" },
+  { clave: "sanciones", icono: "⛔", titulo: "Sanciones", detalle: "Cuentas suspendidas: por qué, hasta cuándo y quién. Suspende o levanta por correo", grupo: "Confianza y seguridad" },
   { clave: "resenas", icono: "⭐", titulo: "Reseñas", detalle: "Oculta las reseñas falsas o denunciadas", grupo: "Confianza y seguridad" },
   { clave: "chats", icono: "💬", titulo: "Chats reportados", detalle: "Revisa los chats que alguien reportó", grupo: "Confianza y seguridad" },
   { clave: "accesos", icono: "🔒", titulo: "Accesos", detalle: "Dispositivos, IPs y actividad rara", grupo: "Confianza y seguridad" },
@@ -228,6 +231,8 @@ export default function PestanasAdmin() {
           <AdminReportes />
         ) : actual.clave === "faltas" ? (
           <AdminFaltas />
+        ) : actual.clave === "sanciones" ? (
+          <AdminSanciones />
         ) : actual.clave === "chats" ? (
           <AdminChats />
         ) : actual.clave === "resenas" ? (

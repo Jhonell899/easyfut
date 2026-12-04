@@ -21,6 +21,9 @@ type Fila = {
   cuadrada_en: string | null;
 };
 
+/** Un día con recargas (admin_dias_cuadre, migración 044). */
+type DiaCuadre = { dia: string; recargas: number; aprobadas: number; por_cuadrar: number; por_aprobar: number; monto: number };
+
 function traducir(msg: string) {
   if (/sin_permiso/.test(msg)) return "Tu cuenta no es administradora (o falta verificar este dispositivo).";
   if (/admin_cuadre|admin_cuadrar|does not exist|schema cache/i.test(msg)) return "Falta ejecutar la migración 033 en Supabase.";
@@ -28,6 +31,8 @@ function traducir(msg: string) {
 }
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
+// "2026-12-03" → "mié 3 dic" (a mediodía de Lima: nunca cae en otro día)
+const diaCorto = (d: string) => fmtFecha(`${d}T12:00:00-05:00`, { weekday: "short", day: "numeric", month: "short" });
 
 /**
  * Cuadre diario (migración 033): las recargas de un día para compararlas con el Yape y
@@ -39,6 +44,7 @@ export default function AdminCuadre() {
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [dias, setDias] = useState<DiaCuadre[] | null>(null);
   const { confirmar } = useDialogo();
   // Día pedido por última vez: una respuesta tardía de otro día se ignora
   const diaPedido = useRef(dia);
@@ -58,6 +64,19 @@ export default function AdminCuadre() {
   useEffect(() => {
     cargar();
   }, [cargar]);
+
+  // Los últimos días con recargas (sin la 044 no se muestran y el resto sigue igual)
+  const cargarDias = useCallback(async () => {
+    const supabase = supabaseNavegador();
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc("admin_dias_cuadre", { p_dias: 31 });
+    if (error) return setDias(null);
+    setDias(((data ?? []) as DiaCuadre[]).map((d) => ({ ...d, recargas: Number(d.recargas), por_cuadrar: Number(d.por_cuadrar), por_aprobar: Number(d.por_aprobar) })));
+  }, []);
+
+  useEffect(() => {
+    cargarDias();
+  }, [cargarDias]);
 
   // Totales que deberían aparecer en el Yape y en el BCP (lo que se sumó ese día)
   const totales = useMemo(() => {
@@ -79,6 +98,7 @@ export default function AdminCuadre() {
     setOcupado(false);
     if (error) return setError(traducir(error.message));
     cargar();
+    cargarDias();
   }
 
   async function noLlego(f: Fila) {
@@ -101,7 +121,10 @@ export default function AdminCuadre() {
         return error ? traducir(error.message) : null;
       },
     });
-    if (ok) cargar();
+    if (ok) {
+      cargar();
+      cargarDias();
+    }
   }
 
   const alternar = (id: string) => setElegidas((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
@@ -113,6 +136,35 @@ export default function AdminCuadre() {
         Abre tu Yape y tu BCP, busca cada pago por su número de operación y marca los que viste. Si uno{" "}
         <strong>no está</strong>, toca &quot;No llegó&quot;: se anulan esos créditos. Todo queda en el registro de dinero.
       </p>
+      <p className="-mt-1 text-xs text-[#5A5A5A]">
+        Cada recarga sale en el día en que el dueño la <strong>envió</strong> (hora de Lima), aunque la hayas aprobado otro día.
+      </p>
+
+      {dias && dias.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-bold text-[#5A5A5A]">Días con recargas (último mes)</p>
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            {dias.map((d) => {
+              const activo = d.dia === dia;
+              const falta = d.por_cuadrar + d.por_aprobar;
+              return (
+                <button
+                  key={d.dia}
+                  type="button"
+                  onClick={() => setDia(d.dia)}
+                  aria-pressed={activo}
+                  className={`shrink-0 rounded-xl px-3 py-1.5 text-left text-xs shadow-sm ${activo ? "bg-[#0A3D2E] text-white" : "bg-white text-[#374151]"}`}
+                >
+                  <span className="block font-bold first-letter:uppercase">{diaCorto(d.dia)}</span>
+                  <span className={`block ${activo ? "text-white/80" : falta > 0 ? "font-bold text-amber-700" : "text-[#0F7A55]"}`}>
+                    {d.recargas} recarga{d.recargas === 1 ? "" : "s"} · {falta > 0 ? `${falta} por revisar` : "✓ al día"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setDia(sumarDias(dia, -1))} className="rounded-lg border border-[#E3E3E3] bg-white px-3 py-1.5 text-sm">
@@ -157,7 +209,14 @@ export default function AdminCuadre() {
       )}
 
       {filas && filas.length === 0 && !error && (
-        <p className="rounded-xl bg-[#F4F4F4] p-4 text-sm text-[#5A5A5A]">No hubo recargas este día.</p>
+        <div className="flex flex-col gap-2 rounded-xl bg-[#F4F4F4] p-4 text-sm text-[#5A5A5A]">
+          <p>No hubo recargas enviadas este día.</p>
+          {dias && dias.length > 0 && dias[0].dia !== dia && (
+            <button type="button" onClick={() => setDia(dias[0].dia)} className="self-start font-bold text-[#6D28D9]">
+              Ver la más reciente: <span className="first-letter:uppercase">{diaCorto(dias[0].dia)}</span> →
+            </button>
+          )}
+        </div>
       )}
 
       {filas && filas.length > 0 && (

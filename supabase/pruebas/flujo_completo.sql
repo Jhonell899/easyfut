@@ -10,15 +10,17 @@
 -- la seguridad de la 039 (números de pago privados, sin borrados, fotos de EasyFut) y
 -- el celular con código SMS de la 040 (interruptor, verificación, un número por cuenta)
 -- las cuentas de la 041 (vista solo para el dashboard y búsqueda solo para admin), la
--- actividad de la 042 (todo lo que pasa, solo para admin) y «Falta un jugador» de la 043
--- (el dueño busca jugadores; chat privado entre jugadores, cierre, cupos y reportes).
+-- actividad de la 042 (todo lo que pasa, solo para admin), «Falta un jugador» de la 043
+-- (el dueño busca jugadores; chat privado entre jugadores, cierre, cupos y reportes) y las
+-- sanciones de la 044 (suspender por correo con plazo, desde un reporte o a mano; chats,
+-- reservas y canchas bloqueados; se levanta sola al vencer; Jugadores con su correo).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 043. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 044. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -108,6 +110,9 @@ begin
   end if;
   if to_regclass('public.alertas_jugador') is null then
     raise exception 'FALTA LA MIGRACIÓN 043: ejecuta supabase/migraciones/043_buscan_jugador.sql y vuelve a correr esta prueba.';
+  end if;
+  if to_regclass('public.sanciones') is null then
+    raise exception 'FALTA LA MIGRACIÓN 044: ejecuta supabase/migraciones/044_sanciones.sql y vuelve a correr esta prueba.';
   end if;
 
   ---------------------------------------------------------------------------
@@ -2185,6 +2190,261 @@ begin
     perform public._t_ok('14.43 Y el partido sale de la lista',
                          not exists (select 1 from partidos_buscan_jugador() p where p.alerta_id = v_al));
   exception when others then perform public._t_ok('14.43 El partido sale de la lista', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  ---------------------------------------------------------------------------
+  -- 15. Sanciones (044): suspender por correo, con plazo, desde un reporte o a mano
+  ---------------------------------------------------------------------------
+  begin
+    perform public._t_como(v_x1);
+    perform admin_sancionar('prueba-' || v_x4 || '@easyfut.test', 'acoso', 7);
+    perform public._t_ok('15.1 Un jugador no puede sancionar', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.1 Un jugador no puede sancionar', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  foreach v_sql in array array[
+    'select * from admin_sanciones()',
+    'select * from admin_resumen_sanciones()',
+    'select admin_levantar_sancion(''x@x.com'')',
+    'select * from admin_dias_cuadre()',
+    'select * from admin_clientes()'
+  ] loop
+    begin
+      perform public._t_como(v_x1);
+      execute v_sql;
+      perform public._t_ok('15.2 Un jugador no usa ' || v_sql, false, 'lo dejó');
+    exception when others then
+      perform public._t_ok('15.2 Un jugador no usa ' || v_sql, sqlerrm like '%sin_permiso%', sqlerrm);
+    end;
+    perform public._t_sistema();
+  end loop;
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_sancionar('nadie-' || gen_random_uuid() || '@easyfut.test', 'acoso', 7);
+    perform public._t_ok('15.3 Un correo que no existe', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.3 Un correo que no existe', sqlerrm like '%cuenta_no_existe%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_sancionar('PRUEBA-' || v_a || '@EASYFUT.TEST', 'otro', null, 'yo mismo');
+    perform public._t_ok('15.4 No se sanciona a un admin', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.4 No se sanciona a un admin', sqlerrm like '%no_a_admin%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- El jugador 1 reporta al jugador 4 en su chat de partido
+  begin
+    perform public._t_como(v_x1);
+    v_rep := reportar_chat_partido(v_ch4, 'estafa', 'Me pidió plata por fuera');
+  exception when others then perform public._t_ok('15.5 El jugador 1 reporta el chat', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_sancionar('prueba-' || v_d || '@easyfut.test', 'estafa', 7, null, 'reporte_partido', v_rep);
+    perform public._t_ok('15.5 Desde un reporte solo se sanciona a alguien de ese chat', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.5 Desde un reporte solo se sanciona a alguien de ese chat', sqlerrm like '%no_es_del_reporte%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    v_uuid := admin_sancionar(' Prueba-' || v_x4 || '@easyfut.test ', 'estafa', 7, 'Pidió plata' || chr(8238), 'reporte_partido', v_rep);
+  exception when others then perform public._t_ok('15.6 El admin suspende al jugador 4 por 7 días', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('15.6 El admin suspende al jugador 4 por 7 días (por correo, con historial)',
+                       exists (select 1 from sanciones s where s.id = v_uuid and s.usuario_id = v_x4 and s.motivo = 'estafa'
+                                  and s.dias = 7 and s.hasta = now() + interval '7 days' and s.origen = 'reporte_partido'
+                                  and s.referencia = v_rep and s.creada_por = v_a and s.detalle = 'Pidió plata'
+                                  and s.levantada_en is null)
+                       and exists (select 1 from usuarios where id = v_x4 and suspendida_en is not null
+                                      and suspendida_hasta = now() + interval '7 days'));
+  perform public._t_ok('15.7 El reporte queda revisado con la sanción como nota',
+                       exists (select 1 from reportes_partido where id = v_rep and estado = 'revisado'
+                                  and revisado_por = v_a and nota_admin like 'Se suspendió la cuenta de prueba-%'));
+  perform public._t_ok('15.8 Su celular queda bloqueado en EasyFut hasta el mismo día',
+                       exists (select 1 from clientes_bloqueados where celular = '977700004' and dueno_id is null
+                                  and hasta = now() + interval '7 days' and motivo like 'Cuenta suspendida%'));
+
+  begin
+    perform public._t_como(v_x4);
+    perform enviar_mensaje_partido(v_ch4, 'hola?');
+    perform public._t_ok('15.9 Suspendido no escribe en el chat del partido', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.9 Suspendido no escribe en el chat del partido', sqlerrm like '%cuenta_suspendida%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_x4);
+    perform crear_reserva(v_c3, (v_dia2 + 3 + time '10:00') at time zone 'America/Lima',
+                          (v_dia2 + 3 + time '11:00') at time zone 'America/Lima', 'Rosa Prueba Cuatro', null);
+    perform public._t_ok('15.10 Suspendido no reserva', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.10 Suspendido no reserva', sqlerrm like '%cuenta_suspendida%' or sqlerrm like '%cliente_bloqueado%', sqlerrm);
+  end;
+  perform public._t_sistema();
+  -- Aunque su celular no estuviera bloqueado, la base rechaza cualquier reserva de su cuenta
+  begin
+    insert into reservas (cancha_id, cliente_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado)
+    values (v_c3, v_x4, (v_dia2 + 3 + time '12:00') at time zone 'America/Lima', (v_dia2 + 3 + time '13:00') at time zone 'America/Lima',
+            'Rosa Prueba Cuatro', '977700004', 50, 'confirmada');
+    perform public._t_ok('15.10b La base rechaza cualquier reserva de una cuenta suspendida', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.10b La base rechaza cualquier reserva de una cuenta suspendida', sqlerrm like '%cuenta_suspendida%', sqlerrm);
+  end;
+
+  begin
+    perform public._t_como(v_x4);
+    select count(*), bool_and(m.motivo = 'estafa' and m.hasta = now() + interval '7 days') into v_n, v_bool from mi_sancion() m;
+    perform public._t_ok('15.11 La persona ve su sanción: motivo y hasta cuándo', v_n = 1 and v_bool, v_n || ' filas');
+    perform public._t_como(v_x1);
+    select count(*) into v_n from mi_sancion();
+    perform public._t_ok('15.12 Otro jugador no tiene sanción', v_n = 0);
+    perform public._t_ok('15.13 El otro jugador del chat sigue escribiendo', enviar_mensaje_partido(v_ch4, '¿Sigues ahí?') is not null);
+  exception when others then perform public._t_ok('15.11 mi_sancion', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    select exists (select 1 from admin_sanciones('prueba-' || v_x4) s
+                    where s.id = v_uuid and s.activa and s.correo = 'prueba-' || v_x4 || '@easyfut.test'
+                      and s.nombre = 'Rosa Prueba Cuatro' and s.creada_por = 'Admin Prueba' and s.sanciones_cuenta = 1)
+       and exists (select 1 from admin_sanciones('rosa prueba') s where s.id = v_uuid)
+       and not exists (select 1 from admin_sanciones('prueba-' || v_x4, 'levantadas'))
+      into v_bool;
+    perform public._t_ok('15.14 El tablero la muestra y se busca por correo o nombre', v_bool);
+  exception when others then perform public._t_ok('15.14 El tablero', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- El plazo termina: se levanta sola en cuanto vuelve a escribir
+  update usuarios set suspendida_hasta = now() - interval '1 minute' where id = v_x4;
+  update sanciones set hasta = now() - interval '1 minute' where id = v_uuid;
+  begin
+    perform public._t_como(v_x4);
+    perform public._t_ok('15.15 Al terminar el plazo vuelve a escribir', enviar_mensaje_partido(v_ch4, 'Ya puedo') is not null);
+  exception when others then perform public._t_ok('15.15 Al terminar el plazo vuelve a escribir', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('15.16 La sanción vencida queda levantada y el celular libre',
+                       exists (select 1 from sanciones where id = v_uuid and levantada_en = hasta
+                                  and levantada_por is null and nota_levantar = 'Terminó el plazo')
+                       and exists (select 1 from usuarios where id = v_x4 and suspendida_en is null and suspendida_hasta is null)
+                       and not exists (select 1 from clientes_bloqueados where celular = '977700004' and dueno_id is null));
+
+  -- Un dueño: sus canchas se pausan y no las puede volver a publicar
+  insert into canchas (dueno_id, nombre, slug, deporte, direccion, distrito, duracion_turno_min, activa,
+                       medios_pago, politica_cancelacion)
+  values (v_d2, 'Cancha 044', 'prueba044-' || substr(md5(random()::text), 1, 8), 'futbol', 'Av. Prueba 044',
+          'Lima', 60, true, '{"efectivo": "si"}'::jsonb, 'moderada')
+  returning id into v_r43b;
+  insert into chats (dueno_id, cliente_id, abierto_hasta) values (v_d2, v_x1, now() + interval '1 day')
+  returning id into v_al;
+
+  begin
+    perform public._t_como(v_a);
+    v_uuid := admin_sancionar('prueba-' || v_d2 || '@easyfut.test', 'estafa', null, 'Cobra por fuera');
+  exception when others then perform public._t_ok('15.17 El admin suspende a un dueño sin fecha', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('15.17 Suspender a un dueño pausa sus canchas (y lo recuerda)',
+                       exists (select 1 from canchas where id = v_r43b and not activa)
+                       and exists (select 1 from sanciones where id = v_uuid and v_r43b = any(canchas_pausadas)
+                                      and hasta is null and dias is null and origen = 'manual'));
+
+  begin
+    perform public._t_como(v_d2);
+    update canchas set activa = true where id = v_r43b;
+    perform public._t_ok('15.18 El dueño suspendido no vuelve a publicar su cancha', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.18 El dueño suspendido no vuelve a publicar su cancha', sqlerrm like '%cuenta_suspendida%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d2);
+    perform enviar_mensaje(v_al, 'Paga por fuera');
+    perform public._t_ok('15.19 El dueño suspendido no escribe en el chat con el jugador', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.19 El dueño suspendido no escribe en el chat con el jugador', sqlerrm like '%cuenta_suspendida%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    select r.activas >= 1 and r.sin_fecha >= 1 and r.ultimos_30 >= 2 into v_bool from admin_resumen_sanciones() r;
+    perform public._t_ok('15.20 Los números del tablero', v_bool);
+    -- Otra sanción la reemplaza: la anterior se cierra y la cancha sigue recordada
+    v_id5 := admin_sancionar('prueba-' || v_d2 || '@easyfut.test', 'spam', 3);
+  exception when others then perform public._t_ok('15.20 Tablero y reemplazo', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('15.21 Una sanción nueva reemplaza a la anterior (una sola activa)',
+                       exists (select 1 from sanciones where id = v_uuid and levantada_en is not null
+                                  and nota_levantar = 'Reemplazada por una nueva sanción')
+                       and exists (select 1 from sanciones where id = v_id5 and levantada_en is null and v_r43b = any(canchas_pausadas))
+                       and (select count(*) from sanciones where usuario_id = v_d2 and levantada_en is null) = 1);
+
+  begin
+    perform public._t_como(v_a);
+    perform public._t_ok('15.22 El admin levanta la sanción por correo',
+                         admin_levantar_sancion('prueba-' || v_d2 || '@easyfut.test', 'Aclarado por WhatsApp'));
+  exception when others then perform public._t_ok('15.22 El admin levanta la sanción', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('15.23 Al levantarla, su cancha vuelve a publicarse y queda quién y por qué',
+                       exists (select 1 from canchas where id = v_r43b and activa)
+                       and exists (select 1 from sanciones where id = v_id5 and levantada_por = v_a
+                                      and nota_levantar = 'Aclarado por WhatsApp')
+                       and exists (select 1 from usuarios where id = v_d2 and suspendida_en is null));
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_levantar_sancion('prueba-' || v_d2 || '@easyfut.test');
+    perform public._t_ok('15.24 No se levanta dos veces', false, 'lo dejó');
+  exception when others then
+    perform public._t_ok('15.24 No se levanta dos veces', sqlerrm like '%sancion_no_activa%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_suspender_cuenta(v_x3, true);
+    perform admin_suspender_cuenta(v_x3, false);
+  exception when others then perform public._t_ok('15.25 Faltas pasa por las sanciones', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('15.25 Suspender desde Faltas queda en el historial',
+                       exists (select 1 from sanciones where usuario_id = v_x3 and origen = 'faltas' and motivo = 'faltas'
+                                  and creada_por = v_a and levantada_por = v_a and nota_levantar = 'Reactivada desde Faltas'));
+
+  -- Jugadores con su correo; buscar un nombre ya no trae a todos
+  begin
+    perform public._t_como(v_a);
+    select exists (select 1 from admin_clientes('prueba-' || v_x1) c
+                    where c.celular = '977700001' and c.correo = 'prueba-' || v_x1 || '@easyfut.test' and c.usuario_id = v_x1)
+       and exists (select 1 from admin_clientes('Mateo Prueba') c where c.celular = '977700001')
+       and not exists (select 1 from admin_clientes('Mateo Prueba') c where c.celular = '922222222')
+      into v_bool;
+    perform public._t_ok('15.26 Jugadores muestra el correo y se busca por correo o nombre', v_bool);
+    select exists (select 1 from admin_dias_cuadre(31) d
+                    where d.dia = (now() at time zone 'America/Lima')::date and d.recargas >= 1)
+      into v_bool;
+    perform public._t_ok('15.27 El cuadre lista los días con recargas', v_bool);
+  exception when others then perform public._t_ok('15.26 Jugadores y cuadre', false, sqlerrm);
   end;
   perform public._t_sistema();
 

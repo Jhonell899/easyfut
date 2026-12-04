@@ -251,6 +251,8 @@ export function filaSinPagos(d: DatosCancha) {
 
 export function traducirError(msg: string): string {
   if (/requiere_clave/.test(msg)) return "Confirma con tu contraseña para cambiar los medios de pago.";
+  // 044: una cuenta suspendida no vuelve a publicar sus canchas
+  if (/cuenta_suspendida/.test(msg)) return "Tu cuenta está suspendida: tus canchas siguen pausadas hasta que termine. Escríbenos a easyfutinquiries@gmail.com.";
   if (/franjas_se_pisan/.test(msg)) return "Hay franjas de horario que se pisan.";
   if (/franja_invalida/.test(msg)) return "Revisa las horas y precios del horario.";
   if (/sin_permiso|row-level security|permission denied/i.test(msg))

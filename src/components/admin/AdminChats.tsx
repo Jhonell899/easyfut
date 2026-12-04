@@ -5,8 +5,10 @@ import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtFecha } from "@/lib/horario";
 import { useDialogo } from "@/components/ui/Dialogo";
 import { falta043 } from "@/lib/partidos";
+import BotonSancionar from "@/components/admin/Sancionar";
+import { motivoDesdeReporte } from "@/lib/sanciones";
 
-type Persona = { rol: string; nombre: string | null; correo: string | null };
+type Persona = { rol: string; nombre: string | null; correo: string | null; esDueno: boolean };
 
 /** Un reporte de cualquiera de los dos chats, con la misma forma. */
 type Reporte = {
@@ -91,8 +93,8 @@ function desdeCancha(r: FilaCancha): Reporte {
     created_at: r.created_at,
     reporta: r.reporta_nombre ?? r.reporta_correo ?? "—",
     personas: [
-      { rol: "Dueño", nombre: r.dueno_nombre, correo: r.dueno_correo },
-      { rol: "Jugador", nombre: r.cliente_nombre, correo: r.cliente_correo },
+      { rol: "Dueño", nombre: r.dueno_nombre, correo: r.dueno_correo, esDueno: true },
+      { rol: "Jugador", nombre: r.cliente_nombre, correo: r.cliente_correo, esDueno: false },
     ],
     partido: null,
     cerrado: r.chat_bloqueado,
@@ -113,8 +115,8 @@ function desdePartido(r: FilaPartido): Reporte {
     created_at: r.created_at,
     reporta: r.reporta_nombre ?? r.reporta_correo ?? "—",
     personas: [
-      { rol: "Jugador 1 (reservó)", nombre: r.j1_nombre, correo: r.j1_correo },
-      { rol: "Jugador 2 (se apuntó)", nombre: r.j2_nombre, correo: r.j2_correo },
+      { rol: "Jugador 1 (reservó)", nombre: r.j1_nombre, correo: r.j1_correo, esDueno: false },
+      { rol: "Jugador 2 (se apuntó)", nombre: r.j2_nombre, correo: r.j2_correo, esDueno: false },
     ],
     partido: { cancha: r.cancha, inicio: r.inicio },
     cerrado: r.chat_cerrado,
@@ -235,8 +237,8 @@ export default function AdminChats() {
     <div className="flex flex-col gap-3">
       <p className="rounded-2xl bg-white p-4 text-sm text-[#5A5A5A] shadow-sm">
         Los chats son privados: entre el dueño y el jugador, o entre dos jugadores de un partido. Solo puedes leer los que alguien
-        reportó. Si hay acoso o estafa, cierra el chat; si es grave, bloquea también a la persona desde <strong>Jugadores</strong> o{" "}
-        <strong>Dueños</strong>.
+        reportó. Si hay acoso o estafa, cierra el chat y toca <strong>Sancionar</strong> en la persona que lo hizo: se suspende su
+        cuenta (por su correo) y queda en <strong>Sanciones</strong>.
       </p>
 
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Tipo de chat">
@@ -322,11 +324,23 @@ export default function AdminChats() {
             )}
             <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#F4F4F4] p-3 text-xs">
               {r.personas.map((p) => (
-                <p key={p.rol} className="min-w-0">
-                  <span className="block text-[#5A5A5A]">{p.rol}</span>
-                  <span className="block truncate font-bold">{p.nombre ?? "—"}</span>
-                  <span className="block truncate">{p.correo}</span>
-                </p>
+                <div key={p.rol} className="flex min-w-0 flex-col items-start gap-1.5">
+                  <p className="w-full min-w-0">
+                    <span className="block text-[#5A5A5A]">{p.rol}</span>
+                    <span className="block truncate font-bold">{p.nombre ?? "—"}</span>
+                    <span className="block truncate">{p.correo ?? "Sin correo"}</span>
+                  </p>
+                  <BotonSancionar
+                    correo={p.correo}
+                    nombre={p.nombre}
+                    esDueno={p.esDueno}
+                    origen={r.tipo === "cancha" ? "reporte_chat" : "reporte_partido"}
+                    referencia={r.id}
+                    motivoInicial={motivoDesdeReporte(r.motivo)}
+                    className="rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-red-700 hover:bg-red-50"
+                    onListo={cargar}
+                  />
+                </div>
               ))}
             </div>
 

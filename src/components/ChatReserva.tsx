@@ -36,6 +36,7 @@ const ERRORES: Record<string, string> = {
   chat_bloqueado: "EasyFut cerró este chat después de revisar un reporte.",
   sin_permiso: "No participas en este chat.",
   muy_rapido: "Estás enviando muy rápido. Espera un momento.",
+  cuenta_suspendida: "Tu cuenta está suspendida: no puedes escribir en los chats. Escríbenos a easyfutinquiries@gmail.com.",
 };
 
 const hora = (iso: string) => fmtFecha(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
