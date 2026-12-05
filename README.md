@@ -42,11 +42,15 @@ easyfut/
 │   ├── plantillas/          ← Correo de código de registro
 │   └── datos_de_ejemplo.sql ← 3 canchas de prueba
 │
+├── scripts/
+│   └── respaldo.ps1         ← Respaldo de la base de producción (ver docs/respaldos.md)
+│
 ├── docs/                    ← Guías (léelas cuando las necesites)
 │   ├── migraciones.md         Qué migración hace qué y cuáles ya se ejecutaron
 │   ├── diseno.md              Sistema de diseño: colores, componentes y hooks de React
 │   ├── como-trabajar.md       Ramas, commits y versiones: paso a paso
 │   ├── pendientes.md          Lista de mejoras por hacer
+│   ├── respaldos.md           Respaldo de la base: reglas, cómo hacerlo y cómo restaurar
 │   └── whatsapp-meta.md       (En pausa) Código por WhatsApp con Meta
 │
 └── .github/                 ← Plantillas para anotar ideas y errores en GitHub

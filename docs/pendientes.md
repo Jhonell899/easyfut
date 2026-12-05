@@ -6,6 +6,7 @@ Marca con `[x]` lo que vayas terminando. Para trabajar una tarea, créala como *
 - [x] Verificación en dos pasos (código al correo) al entrar desde un dispositivo nuevo (migración 018)
 - [x] Cambiar entre modo dueño y modo jugador
 - [x] Respaldo del código en GitHub
+- [ ] **Respaldo de la base**: `scripts/respaldo.ps1` listo, con sus reglas en `docs/respaldos.md`. Falta prepararlo en tu PC (Docker + `-Configurar`), el primer respaldo con `-Probar` y programar el de cada lunes
 - [x] Protección contra reservas falsas
 - [x] Prueba de seguridad y arreglos: cabeceras, contraseña de 8, hueco de "Ya pagué"
 - [ ] Publicar en internet (Vercel) con `https`

@@ -23,3 +23,7 @@ supabase/.temp/
 
 # Datos privados que no van a GitHub (Yape de EasyFut, etc.)
 supabase/privado/
+
+# Respaldos de la base: tienen datos de clientes (se guardan fuera del proyecto, docs/respaldos.md)
+*.dump
+EasyFut-respaldos/

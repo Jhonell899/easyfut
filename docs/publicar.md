@@ -123,12 +123,9 @@ Esto lo hago yo cuando me lo pidas (en `jhonell`, sin tocar la rama `Alonso`):
 
 ## Paso 2 · Antes de tocar producción
 
-- [ ] **Respaldo.** El plan gratis de Supabase no deja descargar respaldos. Opciones:
-  - Con PostgreSQL instalado: Supabase → **Connect** → copia la cadena *Session pooler* y en
-    PowerShell: `pg_dump "LA_CADENA_CON_TU_CLAVE" -Fc -f respaldo-produccion.dump`
-    (guarda el archivo fuera del proyecto: tiene datos de clientes).
-  - Mínimo: Table Editor → exportar en CSV `usuarios`, `canchas`, `reservas`,
-    `movimientos_saldo` y `recargas_saldo`.
+- [ ] **Respaldo** (`docs/respaldos.md`; la primera vez, su sección *Preparar*). Con Docker Desktop abierto:
+      `powershell -ExecutionPolicy Bypass -File scripts\respaldo.ps1 -Etiqueta antes-de-migracion`
+      Debe terminar en *Respaldo completo*. Si falla, no sigas.
 - [ ] Correr `supabase/pruebas/revisar_produccion.sql` en producción (solo lee). Debe mostrar
       ⏳ desde la 025. Si alguna ya sale ✅, empieza por la primera ⏳.
 - [ ] Avisar a Alonso que no suba nada a `main` mientras dura la publicación.
@@ -198,5 +195,5 @@ Esto lo hago yo cuando me lo pidas (en `jhonell`, sin tocar la rama `Alonso`):
 |---|---|
 | Una migración da error | No cambió nada. Copia el error y me avisas; se arregla y se vuelve a correr esa misma |
 | La app publicada falla | Vercel → Deployments → la versión anterior → **Promote to Production** (1 clic). Luego se arregla en `jhonell` |
-| Se dañaron datos | Restaurar el respaldo del paso 2 (esto lo decides tú; borra lo que pasó después) |
+| Se dañaron datos | Restaurar el respaldo del paso 2 (lo decides tú; borra lo que pasó después). Cómo: `docs/respaldos.md` |
 | No llegan los correos | Supabase → Authentication → Logs: casi siempre es la contraseña de aplicación o el puerto |
