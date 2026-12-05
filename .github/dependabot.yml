@@ -1,0 +1,35 @@
+# Dependabot (docs/ci-cd.md): cada lunes revisa si hay versiones nuevas de las
+# dependencias y abre un pull request a jhonell (nunca directo a main). Solo cambios
+# menores y arreglos, agrupados en uno; los saltos grandes (Next 16, TypeScript 7,
+# web-push 4…) se deciden a mano. Los avisos de seguridad llegan aparte, siempre.
+# Empieza a funcionar cuando este archivo llega a main.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: jhonell
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: America/Lima
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    groups:
+      menores:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: jhonell
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      acciones:
+        patterns: ["*"]

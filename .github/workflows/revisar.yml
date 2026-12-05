@@ -1,15 +1,30 @@
-# Cada vez que se sube código o se abre un pull request, GitHub comprueba
-# que la app no tenga errores de tipos, que pasen las pruebas y que compile.
+# CI de EasyFut (docs/ci-cd.md). Cada vez que se sube código o se abre un pull request:
+#   1. "Tipos, pruebas y build": que la app no tenga errores de tipos, que pasen las
+#      pruebas y que compile.
+#   2. "Base de datos": un Supabase vacío dentro de GitHub, todas las migraciones de la
+#      001 a la última y la prueba completa (flujo_completo.sql). No usa ninguna clave:
+#      nunca toca testfut ni producción.
 name: Revisar
 
 on:
   push:
     branches: [main, jhonell]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Si subes otra vez a la misma rama, la corrida anterior se cancela
+concurrency:
+  group: revisar-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   revisar:
+    name: Tipos, pruebas y build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,3 +42,26 @@ jobs:
           # Valores de relleno: la compilación no necesita la base de datos real
           NEXT_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: clave-publica-de-ejemplo
+
+  base:
+    name: Base de datos
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cada migración tiene su copia idéntica
+        run: bash scripts/ci/base-de-datos.sh copias
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Supabase vacío (solo en esta máquina)
+        run: bash scripts/ci/base-de-datos.sh levantar
+      - name: Migraciones de la 001 a la última
+        run: bash scripts/ci/base-de-datos.sh migrar
+      - name: revisar_produccion.sql (todas ✅)
+        run: bash scripts/ci/base-de-datos.sh revisar
+      - name: Prueba completa (flujo_completo.sql)
+        run: bash scripts/ci/base-de-datos.sh prueba
+      - name: Apagar
+        if: always()
+        run: bash scripts/ci/base-de-datos.sh apagar

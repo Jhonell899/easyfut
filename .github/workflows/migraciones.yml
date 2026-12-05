@@ -1,0 +1,34 @@
+# Pull request a main (producción): si trae migraciones nuevas, tienen que estar
+# ejecutadas en producción ANTES del merge, porque la base va antes que el código
+# (docs/publicar.md). GitHub no tiene la clave de producción, a propósito: lo confirmas
+# tú marcando en la descripción "- [x] Ya ejecuté las migraciones nuevas en producción".
+name: Migraciones en producción
+
+on:
+  pull_request:
+    branches: [main]
+    # "edited": al marcar la casilla en la descripción se vuelve a revisar
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migraciones-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  migraciones:
+    name: Migraciones ejecutadas antes del merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: ¿Trae migraciones nuevas?
+        env:
+          # Por variable (nunca dentro del comando): la descripción la escribe cualquiera
+          CUERPO: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci/migraciones-pr.sh

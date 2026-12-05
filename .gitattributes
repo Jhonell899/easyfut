@@ -1,0 +1,2 @@
+# Los scripts de bash siempre con fin de línea de Linux (los corre GitHub Actions)
+*.sh text eol=lf
