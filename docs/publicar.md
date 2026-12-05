@@ -185,6 +185,9 @@ Alonso ya no está en el proyecto. Su cambio del 30-nov (`f85ebcd`) se juntó en
   `VAPID_PRIVATE_KEY`, `VAPID_CONTACTO`, `PUSH_CLAVE`.
   Nunca la clave secreta de Supabase.
 - [ ] Pull request **`jhonell` → `main`** en GitHub. Revisar que solo traiga lo esperado.
+- [ ] La CI en verde (`docs/ci-cd.md`): **Tipos, pruebas y build**, **Base de datos** y
+      **Migraciones ejecutadas antes del merge**. Esta última pide marcar en la descripción
+      `[x] Ya ejecuté las migraciones nuevas en producción` (las del paso 3).
 - [ ] Merge. Vercel publica solo en 1 o 2 minutos.
 
 ## Paso 6 · Revisar en producción

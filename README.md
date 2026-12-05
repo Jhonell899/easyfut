@@ -59,16 +59,20 @@ easyfut/
 ├── supabase/
 │   ├── migraciones/         ← Cambios de la base de datos, en orden (ver docs/migraciones.md)
 │   │   └── pausadas/          Migraciones que NO se deben ejecutar todavía
+│   ├── migrations/          ← Copia idéntica de cada migración (la usa la CI)
+│   ├── pruebas/             ← Prueba completa (flujo_completo.sql) y revisar_produccion.sql
 │   ├── plantillas/          ← Correo de código de registro
 │   └── datos_de_ejemplo.sql ← 3 canchas de prueba
 │
 ├── scripts/
-│   └── respaldo.ps1         ← Respaldo de la base de producción (ver docs/respaldos.md)
+│   ├── respaldo.ps1         ← Respaldo de la base de producción (ver docs/respaldos.md)
+│   └── ci/                  ← Lo que corre GitHub Actions en cada subida (ver docs/ci-cd.md)
 │
 ├── docs/                    ← Guías (léelas cuando las necesites)
 │   ├── migraciones.md         Qué migración hace qué y cuáles ya se ejecutaron
 │   ├── diseno.md              Sistema de diseño: colores, componentes y hooks de React
 │   ├── como-trabajar.md       Ramas, commits y versiones: paso a paso
+│   ├── ci-cd.md               Qué revisa GitHub en cada subida y cómo se publica
 │   ├── pendientes.md          Lista de mejoras por hacer
 │   ├── respaldos.md           Respaldo de la base: reglas, cómo hacerlo y cómo restaurar
 │   └── whatsapp-meta.md       (En pausa) Código por WhatsApp con Meta
@@ -131,5 +135,7 @@ cuenta de prueba.
 Resumen (detalle en **[docs/como-trabajar.md](docs/como-trabajar.md)**):
 
 - `main` = la versión que funciona.
+- Cada subida pasa por la CI (tipos, pruebas, build y una base de datos desechable con todas
+  las migraciones): **[docs/ci-cd.md](docs/ci-cd.md)**.
 - Cada mejora en su propia rama: `mejora/nombre`, `arreglo/nombre`.
 - Ideas y errores se anotan como **Issues** en GitHub.

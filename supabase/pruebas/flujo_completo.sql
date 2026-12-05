@@ -2321,15 +2321,21 @@ begin
     perform public._t_ok('15.10 Suspendido no reserva', sqlerrm like '%cuenta_suspendida%' or sqlerrm like '%cliente_bloqueado%', sqlerrm);
   end;
   perform public._t_sistema();
-  -- Aunque su celular no estuviera bloqueado, la base rechaza cualquier reserva de su cuenta
+  -- Aunque su celular no estuviera bloqueado (otro número) y sin pasar por las revisiones de
+  -- crear_reserva, la base rechaza cualquier reserva de su cuenta. Se inserta como lo haría una
+  -- función de la base con la sesión del jugador: sin su sesión, la base deja la reserva sin
+  -- cliente (preparar_chat_reserva) y no sería una reserva de su cuenta.
   begin
+    perform set_config('request.jwt.claims', json_build_object('sub', v_x4, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_x4::text, true);
     insert into reservas (cancha_id, cliente_id, inicio, fin, nombre_cliente, celular_cliente, monto, estado)
     values (v_c3, v_x4, (v_dia2 + 3 + time '12:00') at time zone 'America/Lima', (v_dia2 + 3 + time '13:00') at time zone 'America/Lima',
-            'Rosa Prueba Cuatro', '977700004', 50, 'confirmada');
+            'Rosa Prueba Cuatro', '977700099', 50, 'confirmada');
     perform public._t_ok('15.10b La base rechaza cualquier reserva de una cuenta suspendida', false, 'lo dejó');
   exception when others then
     perform public._t_ok('15.10b La base rechaza cualquier reserva de una cuenta suspendida', sqlerrm like '%cuenta_suspendida%', sqlerrm);
   end;
+  perform public._t_sistema();
 
   begin
     perform public._t_como(v_x4);

@@ -103,6 +103,7 @@ $(printf '%s\n' "$out" | grep -E 'ERROR|DETAIL|HINT|CONTEXT|LINE' | head -8)"
     total=$((total + 1))
   done
   echo "Migraciones ejecutadas: $total"
+  anotar notice "" "Migraciones" "Las $total migraciones se ejecutaron en una base vacía."
   resumen "### ✅ Migraciones: las $total se ejecutaron en una base vacía"
 }
 
@@ -147,6 +148,7 @@ prueba() {
   bien="$(echo "$linea" | awk '{print $2}')"
   total="$(echo "$linea" | awk '{print $4}')"
   echo "$linea"
+  anotar notice "" "Prueba completa" "$bien de $total pruebas bien"
   if [ "$bien" != "$total" ]; then
     fallas="$(printf '%s\n' "$out" | grep -E '^✗ ' || true)"
     printf '%s\n' "$fallas"

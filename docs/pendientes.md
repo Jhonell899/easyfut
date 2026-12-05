@@ -6,6 +6,8 @@ Marca con `[x]` lo que vayas terminando. Para trabajar una tarea, créala como *
 - [x] Verificación en dos pasos (código al correo) al entrar desde un dispositivo nuevo (migración 018)
 - [x] Cambiar entre modo dueño y modo jugador
 - [x] Respaldo del código en GitHub
+- [x] CI: tipos, pruebas, build y base de datos desechable con todas las migraciones y la prueba completa en cada subida (`docs/ci-cd.md`)
+- [ ] **CI/CD, lo que configuras tú** (`docs/ci-cd.md`, sección 3): proteger `main`, seguridad del código en GitHub, variables *Preview* de Vercel con testfut y revisar la integración de Supabase con GitHub
 - [ ] **Respaldo de la base** (`docs/respaldos.md`): el diario en la nube está listo en la carpeta `easyfut-respaldos` del Escritorio. Falta crear el repositorio **privado** en GitHub, sus 2 secretos y correr el primero. La copia de los lunes en tu PC (`scripts/respaldo.ps1`) es la segunda, opcional
 - [x] Protección contra reservas falsas
 - [x] Prueba de seguridad y arreglos: cabeceras, contraseña de 8, hueco de "Ya pagué"
