@@ -8,9 +8,9 @@ declare
   v_dueno uuid;
   v_id    uuid;
 begin
-  select id into v_dueno from perfiles order by (rol = 'dueno') desc, created_at limit 1;
+  select id into v_dueno from usuarios order by (rol = 'dueno') desc, created_at limit 1;
   if v_dueno is null then
-    raise exception 'No hay perfiles. Crea un usuario en Authentication → Users y vuelve a ejecutar.';
+    raise exception 'No hay usuarios. Crea un usuario en Authentication → Users y vuelve a ejecutar.';
   end if;
 
   insert into canchas
@@ -38,8 +38,8 @@ begin
 
   -- Olivos Arena: L-V 08–18 S/ 50, 18–24 S/ 80; S-D 08–24 S/ 90
   select id into v_id from canchas where slug = 'olivos-arena';
-  if not exists (select 1 from franjas where cancha_id = v_id) then
-    insert into franjas (cancha_id, dia_semana, hora_inicio, hora_fin, precio_hora)
+  if not exists (select 1 from tarifas_horarias where cancha_id = v_id) then
+    insert into tarifas_horarias (cancha_id, dia_semana, hora_inicio, hora_fin, precio_hora)
     select v_id, d, '08:00'::time, '18:00'::time, 50::numeric from generate_series(1, 5) d
     union all select v_id, d, '18:00'::time, '24:00'::time, 80::numeric from generate_series(1, 5) d
     union all select v_id, d, '08:00'::time, '24:00'::time, 90::numeric from unnest(array[0, 6]) d;
@@ -47,15 +47,15 @@ begin
 
   -- La Losa de Chosica: todos los días 09–23 S/ 40
   select id into v_id from canchas where slug = 'la-losa-de-chosica';
-  if not exists (select 1 from franjas where cancha_id = v_id) then
-    insert into franjas (cancha_id, dia_semana, hora_inicio, hora_fin, precio_hora)
+  if not exists (select 1 from tarifas_horarias where cancha_id = v_id) then
+    insert into tarifas_horarias (cancha_id, dia_semana, hora_inicio, hora_fin, precio_hora)
     select v_id, d, '09:00'::time, '23:00'::time, 40::numeric from generate_series(0, 6) d;
   end if;
 
   -- San Borja FC (turnos de 90 min): L-V 17–23 S/ 70; S-D 07–22 S/ 100
   select id into v_id from canchas where slug = 'san-borja-futbol-club';
-  if not exists (select 1 from franjas where cancha_id = v_id) then
-    insert into franjas (cancha_id, dia_semana, hora_inicio, hora_fin, precio_hora)
+  if not exists (select 1 from tarifas_horarias where cancha_id = v_id) then
+    insert into tarifas_horarias (cancha_id, dia_semana, hora_inicio, hora_fin, precio_hora)
     select v_id, d, '17:00'::time, '23:00'::time, 70::numeric from generate_series(1, 5) d
     union all select v_id, d, '07:00'::time, '22:00'::time, 100::numeric from unnest(array[0, 6]) d;
   end if;

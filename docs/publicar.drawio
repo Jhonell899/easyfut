@@ -52,7 +52,7 @@
         <mxCell id="n26" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;&lt;b&gt;CLAUDE&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Traer &lt;b&gt;main&lt;/b&gt; a jhonell&lt;br&gt;(cambio f85ebcd de Alonso)" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
           <mxGeometry x="270" y="257" width="210" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="n27" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;&lt;b&gt;CLAUDE&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Resolver los &lt;b&gt;5 conflictos&lt;/b&gt; conservando lo de los dos" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
+        <mxCell id="n27" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;&lt;b&gt;CLAUDE&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Resolver los &lt;b&gt;8 conflictos&lt;/b&gt; conservando lo de los dos" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">
           <mxGeometry x="540" y="257" width="210" height="74" as="geometry" />
         </mxCell>
         <mxCell id="n28" value="&lt;font style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;&lt;b&gt;CLAUDE&lt;/b&gt;&lt;/font&gt;&lt;br&gt;tsc · npm test · build · localhost con testfut" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;strokeWidth=1.5;fontSize=12;fontColor=#1b1b1b;spacing=6;" vertex="1" parent="1">

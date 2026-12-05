@@ -20,7 +20,7 @@ flowchart TD
     F0 --> F1
     subgraph F1["1 · Juntar lo de Alonso en jhonell"]
       direction TB
-      B1["Traer main a jhonell<br/>(commit f85ebcd de Alonso)"] --> B2["Resolver 5 conflictos"]
+      B1["Traer main a jhonell<br/>(commit f85ebcd de Alonso)"] --> B2["Resolver 8 conflictos"]
       B2 --> B3["tsc · npm test · build ·<br/>localhost con testfut"]
       B3 --> B4["Subir jhonell"]
     end
@@ -76,9 +76,9 @@ flowchart TD
 
 1. **Primero testfut, nunca producción para probar.** Todo se prueba en la base de prueba.
    `flujo_completo.sql` **no se corre en producción** (crea cuentas de prueba).
-2. **Lo de Alonso se junta en `jhonell`, no en `main`.** Alonso subió un cambio directo a `main`
-   el 30-nov (mapa, sonidos, pagos, README) que choca con lo nuestro en 5 archivos. Si se
-   resuelve en `jhonell`, se puede probar antes; en `main` iría directo a producción sin probar.
+2. **Lo de Alonso se juntó en `jhonell`, no en `main`.** Alonso subió un cambio directo a `main`
+   el 30-nov (mapa, sonidos, pagos, README) que chocaba con lo nuestro en 8 archivos. Se
+   resolvió en `jhonell` para probarlo antes; en `main` habría ido directo a producción sin probar.
 3. **La base va antes que el código.** El código nuevo lee columnas que crea la 038
    (`operacion_pago`, `responder_antes`…): con la base vieja, las reservas fallarían.
 4. **El código va justo después de la base.** Desde la 034 y la 039, `reservas` y `canchas` ya
@@ -108,21 +108,29 @@ flowchart TD
 - [x] Configurar el correo con Gmail en testfut (`docs/correo.md`) y probar en localhost:
       crear cuenta, "Olvidé mi contraseña" y entrar desde otro navegador, **escribiendo el código**.
 
-## Paso 1 · Juntar lo de Alonso en `jhonell`
+## Paso 1 · Juntar lo de Alonso en `jhonell` ✅
 
-Alonso ya no está en el proyecto, pero su cambio del 30-nov (`f85ebcd`: mapa interactivo, sonidos,
-pagos, analítica, tests y README) **sigue en `main`**, que es producción. Para subir `jhonell` a
-`main` hay que decidir si se conserva (se juntan los dos) o se quita. Esto lo hago yo cuando me lo
-pidas (en `jhonell`, sin tocar la rama `Alonso`):
+Alonso ya no está en el proyecto. Su cambio del 30-nov (`f85ebcd`) se juntó en `jhonell` el
+4-dic-2026, sin tocar `main` ni la rama `Alonso`:
 
-- [ ] Traer `main` a `jhonell` (`git merge origin/main`).
-- [ ] Resolver los 5 conflictos, conservando lo de los dos:
-  - `package.json`: su script `test` y el `overrides` de seguridad.
-  - `src/components/ListaCanchas.tsx`: su mapa interactivo y nuestras columnas sin `*`.
-  - `src/components/PagoReserva.tsx`: sus mejoras y el pago completo de la 038.
-  - `src/components/panel/PendientesEnVivo.tsx` y `panel/saldo/FormularioRecarga.tsx`.
-- [ ] `npx tsc --noEmit`, `npm test`, `npm run build` y revisar en localhost (testfut).
-- [ ] Subir `jhonell`.
+- [x] Traer `main` a `jhonell` (`git merge origin/main`): 8 archivos en conflicto.
+- [x] Se conservó lo suyo: el mapa interactivo (botón Lista / Mapa), las métricas del panel de
+      ingresos (ticket promedio, hora más pedida, tasa de éxito), el contador «N con aviso» en
+      *Por confirmar*, el sonido en `src/lib/audio.ts`, los datos del responsable en
+      `src/lib/empresa.ts`, sus pruebas (`tests/negocio.test.ts`), el arreglo de `useEnVivo` y
+      los nombres de tablas en `datos_de_ejemplo.sql`. Su introducción del README va arriba.
+- [x] Donde chocaba, quedó lo nuestro: el pago de la 038 en `PagoReserva.tsx` (el número de
+      operación y el aviso al dueño ya los guarda la base), sin el botón de WhatsApp antes de
+      confirmar (desde la 034 el celular se ve recién al confirmar), los términos y la privacidad
+      al día hasta la 044 (ahora con los datos de `EMPRESA`) y el script `test` de `package.json`.
+- [x] `npx tsc --noEmit`, `npm test` (58 de 58) y build con testfut.
+- [x] Contra la base testfut: la consulta de la portada (con ubicación y precios), la del panel
+      de ingresos (`monto`, `inicio`, `estado`) y las tablas de `datos_de_ejemplo.sql`
+      (`usuarios`, `tarifas_horarias`) responden bien. En localhost: botón Lista / Mapa,
+      términos y privacidad, sin errores en la consola.
+- [x] Subir `jhonell`.
+- [ ] Ver el mapa con puntos y el panel del dueño (ingresos y «N con aviso»): la única cancha
+      activa de testfut no tiene ubicación, y el panel necesita entrar con un dueño de prueba.
 
 ## Paso 2 · Antes de tocar producción
 

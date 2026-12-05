@@ -1,4 +1,5 @@
 import PaginaLegal, { type Seccion } from "@/components/PaginaLegal";
+import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Política de privacidad" };
 
@@ -8,7 +9,7 @@ export const metadata = { title: "Política de privacidad" };
 const SECCIONES: Seccion[] = [
   {
     titulo: "Quién es responsable de tus datos",
-    parrafos: ["Jhonell Jhonny Huamani Llallico, RUC 10607895045. Contacto: easyfutinquiries@gmail.com."],
+    parrafos: [`${EMPRESA.responsable}, RUC ${EMPRESA.ruc}. Contacto: ${EMPRESA.contactoEmail}.`],
   },
   {
     titulo: "Qué datos guardamos",
@@ -59,7 +60,7 @@ const SECCIONES: Seccion[] = [
   {
     titulo: "Tus derechos",
     parrafos: [
-      "Puedes pedir acceso, corrección o eliminación de tus datos, u oponerte a su uso, escribiendo a easyfutinquiries@gmail.com. Responderemos dentro de los plazos de la Ley 29733.",
+      `Puedes pedir acceso, corrección o eliminación de tus datos, u oponerte a su uso, escribiendo a ${EMPRESA.contactoEmail}. Responderemos dentro de los plazos de la Ley 29733.`,
       "Si no estás conforme con nuestra respuesta, puedes acudir a la Autoridad Nacional de Protección de Datos Personales.",
     ],
   },

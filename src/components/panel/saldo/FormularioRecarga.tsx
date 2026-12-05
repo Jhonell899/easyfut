@@ -5,6 +5,7 @@ import { Aviso, Boton, Campo, Tarjeta, cx } from "@/components/ui";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { soles } from "@/lib/horario";
 import { creditos, precioPorCredito } from "@/lib/creditos";
+import { EMPRESA } from "@/lib/empresa";
 import { DatoCopiable } from "./DatoCopiable";
 import { calculadora, formatoCuenta, type Medio, type Paquete, type Saldo } from "./tipos";
 
@@ -109,7 +110,7 @@ export function FormularioRecarga({
   if (!saldo.yape_numero && !saldo.bcp_cuenta) {
     return (
       <Tarjeta titulo="Recargar saldo">
-        <Aviso>Las recargas aún no están disponibles. Escríbenos a easyfutinquiries@gmail.com.</Aviso>
+        <Aviso>Las recargas aún no están disponibles. Escríbenos a {EMPRESA.contactoEmail}.</Aviso>
       </Tarjeta>
     );
   }

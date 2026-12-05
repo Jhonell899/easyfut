@@ -1,10 +1,30 @@
 # ⚽ EasyFut
 
-App web (pensada para celular) para **reservar canchas de fútbol en Lima**.
-Los jugadores buscan, reservan y pagan con Yape / Plin / transferencia; los dueños
-publican sus canchas y confirman los pagos desde su panel.
+**EasyFut** es una plataforma web responsive diseñada para **buscar, comparar y reservar canchas deportivas** (fútbol, futsal y más) de forma rápida desde cualquier dispositivo.
 
-**Tecnología:** Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Supabase (base de datos, cuentas y fotos)
+Conecta directamente a jugadores con dueños de complejos deportivos, permitiendo consultar disponibilidad en tiempo real, ver ubicaciones en el mapa y coordinar pagos sin llamadas ni esperas.
+
+---
+
+## ✨ Funcionalidades principales
+
+### Para jugadores
+- **Búsqueda y mapa interactivo:** filtra canchas por distrito, deporte, modalidad, horario libre y cercanía, en lista o en el mapa.
+- **Reserva en minutos:** separa un horario al instante y paga directo al establecimiento (Yape, Plin, transferencia, depósito o efectivo en la cancha).
+- **Seguimiento en vivo:** confirmaciones y avisos en tiempo real, el partido en tu calendario y chat con el dueño tras confirmar.
+- **«Falta un jugador»:** súmate a partidos donde falta gente, con un chat privado entre jugadores.
+
+### Para dueños de canchas
+- **Panel de gestión:** publica canchas con fotos, tarifas por horario, modalidades y medios de pago propios.
+- **Agenda y confirmaciones en vivo:** reservas por confirmar con alertas al instante, historial de cumplimiento e ingresos con sus métricas (ticket promedio, hora más pedida, tasa de éxito).
+
+---
+
+## 🛠️ Tecnología
+
+- **Frontend:** Next.js 15 · React 19 · TypeScript · Tailwind CSS 4
+- **Mapas:** Leaflet + OpenStreetMap
+- **Backend y base de datos:** Supabase (PostgreSQL, cuentas, fotos y tiempo real)
 
 ---
 
@@ -72,6 +92,12 @@ easyfut/
 
 4. Abre <http://localhost:3000>.
 
+### Comandos útiles
+- `npm run dev`: inicia el entorno de desarrollo.
+- `npm run build`: genera la compilación de producción.
+- `npm test`: ejecuta las pruebas unitarias.
+- `npm run revisar`: revisa los tipos de TypeScript.
+
 ---
 
 ## 🗄️ Base de datos (Supabase)
@@ -79,6 +105,7 @@ easyfut/
 Las migraciones se ejecutan **a mano, una por una y en orden**, en
 *Supabase → SQL Editor → New query → pegar → Run*.
 El estado de cada una está en **[docs/migraciones.md](docs/migraciones.md)**.
+Los respaldos de la base y sus reglas están en **[docs/respaldos.md](docs/respaldos.md)**.
 
 ---
 
@@ -86,9 +113,9 @@ El estado de cada una está en **[docs/migraciones.md](docs/migraciones.md)**.
 
 | Cuenta | Qué puede hacer |
 |---|---|
-| **Jugador** (sin cuenta o *comprador*) | Buscar canchas, reservar, pagar y avisar por WhatsApp |
-| **Rentador** (*dueño*) | Publicar canchas, horarios, precios, fotos y medios de pago; confirmar pagos; bloquear clientes |
-| **Administrador** | Gestionar todas las canchas (publicar, pausar, editar, ver su agenda); aprobar el WhatsApp de rentadores; ver el historial de clientes y bloquearlos en toda EasyFut |
+| **Jugador** | Buscar canchas (sin cuenta); con cuenta, reservar, pagar, chatear con el dueño y apuntarse a «Falta un jugador» |
+| **Rentador** (*dueño*) | Publicar canchas, horarios, precios, fotos y medios de pago; confirmar pagos; publicar «Falta un jugador»; bloquear clientes |
+| **Administrador** | Gestionar todas las canchas; ver cuentas, actividad y reportes; resolver pagos en disputa; sancionar cuentas |
 
 ### 🔑 Cuentas de prueba
 

@@ -8,6 +8,7 @@ import AccionesPagoDueno, { type ReservaDueno } from "@/components/panel/Accione
 import { COLUMNAS_RESERVA } from "@/lib/columnasReserva";
 import { CLASE_TONO, etiquetaFase, fasePago, prioridadDueno } from "@/lib/estadoPago";
 import { fmtFecha, soles } from "@/lib/horario";
+import { pitarAviso } from "@/lib/audio";
 
 type Pendiente = ReservaDueno & { canchas: { id: string; nombre: string } | null };
 
@@ -27,21 +28,6 @@ const VISIBLES = new Set([
   "diferencia_vencida",
   "pago_tardio",
 ]);
-
-/** Pitido corto para avisar al dueño (sin archivos de audio). */
-function pitar() {
-  try {
-    const ctx = new AudioContext();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.frequency.value = 880;
-    g.gain.setValueAtTime(0.15, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + 0.5);
-  } catch {}
-}
 
 /** Lo que merece un aviso: un pago avisado, un reclamo, la diferencia pagada o un pago tardío */
 function novedad(r: Pendiente) {
@@ -107,7 +93,7 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
       return c && !antes.has(c);
     });
     if (recien.length === 0) return;
-    pitar();
+    pitarAviso();
     for (const r of recien) {
       const titulo = r.pago_tardio
         ? "💸 Pago que llegó tarde"
@@ -148,6 +134,8 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
     .map((r) => ({ r, f: fasePago(r, ahora) }))
     .filter(({ f }) => VISIBLES.has(f.fase) && !(f.fase === "pago_tardio" && f.respuesta !== "esperando"))
     .sort((a, b) => prioridadDueno(a.f) - prioridadDueno(b.f) || a.r.inicio.localeCompare(b.r.inicio));
+  // Contador del título (idea de Alonso): cuántas ya avisaron que pagaron, o cuántas hay
+  const conAvisoTotal = visibles.filter(({ r, f }) => !!r.pago_avisado_en || f.fase === "pago_tardio").length;
 
   return (
     <section className="flex flex-col gap-2" aria-labelledby="titulo-por-confirmar">
@@ -157,6 +145,11 @@ export default function PendientesEnVivo({ duenoId, puedeBloquear = true }: { du
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#18A058]" />
         </span>
         Por confirmar
+        {visibles.length > 0 && (
+          <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-xs font-extrabold text-[#6D28D9]">
+            {conAvisoTotal > 0 ? `${conAvisoTotal} con aviso` : visibles.length}
+          </span>
+        )}
       </h2>
 
       {falloCarga && (

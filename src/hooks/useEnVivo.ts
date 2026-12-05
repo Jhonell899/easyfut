@@ -29,7 +29,7 @@ export function useEnVivo(
       .on(
         "postgres_changes",
         { event: evento, schema: "public", table: tabla, ...(filtro ? { filter: filtro } : {}) },
-        (cambio) => callback.current((cambio.new ?? {}) as Record<string, unknown>)
+        (cambio) => callback.current(((cambio.new && Object.keys(cambio.new).length > 0 ? cambio.new : cambio.old) ?? {}) as Record<string, unknown>)
       )
       .subscribe();
     return () => {

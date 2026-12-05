@@ -1,4 +1,5 @@
 import PaginaLegal, { type Seccion } from "@/components/PaginaLegal";
+import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Términos y condiciones" };
 
@@ -9,7 +10,7 @@ const SECCIONES: Seccion[] = [
     titulo: "Qué es EasyFut",
     parrafos: [
       "EasyFut es una plataforma que conecta a jugadores con dueños de canchas deportivas (\"rentadores\") para reservar horarios. EasyFut no es dueña de las canchas ni presta el servicio de alquiler: ese servicio lo presta cada rentador.",
-      "Responsable de la plataforma: Jhonell Jhonny Huamani Llallico, RUC 10607895045. Contacto: easyfutinquiries@gmail.com.",
+      `Responsable de la plataforma: ${EMPRESA.responsable}, RUC ${EMPRESA.ruc}. Contacto: ${EMPRESA.contactoEmail}.`,
     ],
   },
   {
@@ -53,7 +54,7 @@ const SECCIONES: Seccion[] = [
     parrafos: [
       "No está permitido hacer reservas falsas, avisar pagos que no se hicieron, usar números de otras personas, publicar canchas que no administras, ni acosar, estafar o enviar spam en los chats.",
       "Para proteger a los demás usuarios hay límites automáticos (por ejemplo, de reservas sin pagar y de mensajes por minuto), y los rentadores o EasyFut pueden bloquear números que incumplan estas reglas.",
-      "EasyFut puede suspender una cuenta por acoso, estafa, spam, faltas repetidas, pagos falsos u otro incumplimiento de estas condiciones, por 3, 7 o 30 días o sin fecha de término. Mientras dure, no puedes reservar, apuntarte a partidos ni escribir en los chats; si eres rentador, tus canchas se pausan y vuelven cuando termina. En tu cuenta verás el motivo y hasta cuándo. Para reclamar, escribe a easyfutinquiries@gmail.com.",
+      `EasyFut puede suspender una cuenta por acoso, estafa, spam, faltas repetidas, pagos falsos u otro incumplimiento de estas condiciones, por 3, 7 o 30 días o sin fecha de término. Mientras dure, no puedes reservar, apuntarte a partidos ni escribir en los chats; si eres rentador, tus canchas se pausan y vuelven cuando termina. En tu cuenta verás el motivo y hasta cuándo. Para reclamar, escribe a ${EMPRESA.contactoEmail}.`,
     ],
   },
   {
@@ -74,7 +75,7 @@ const SECCIONES: Seccion[] = [
     titulo: "Cambios y contacto",
     parrafos: [
       "Podemos actualizar estos términos; la fecha de arriba indica la última versión. Si sigues usando EasyFut después de un cambio, se entiende que lo aceptas.",
-      "Consultas y reclamos: easyfutinquiries@gmail.com.",
+      `Consultas y reclamos: ${EMPRESA.contactoEmail}.`,
     ],
   },
 ];
