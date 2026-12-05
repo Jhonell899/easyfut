@@ -3,7 +3,7 @@ import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Política de privacidad" };
 
-// BORRADOR basado en los datos que la app realmente guarda (hasta la migración 044). Antes de
+// BORRADOR basado en los datos que la app realmente guarda (hasta la migración 045). Antes de
 // lanzar, revísalo con un abogado (Ley 29733 de Protección de Datos Personales). Si la app
 // empieza a guardar algo nuevo o usa otro proveedor, agrégalo aquí.
 const SECCIONES: Seccion[] = [
@@ -16,7 +16,7 @@ const SECCIONES: Seccion[] = [
     parrafos: [
       "Tu cuenta: nombre, correo, contraseña (guardada cifrada: nadie la puede leer, ni EasyFut), celular y si está verificado, y si usas EasyFut como jugador o como rentador.",
       "Tus reservas: cancha, fecha, hora, monto, forma de pago y estado; el número de operación que escribes al avisar un pago y cada paso de ese pago (aviso, confirmación, reclamo o devolución).",
-      "Si eres rentador: la información de tus canchas (dirección, ubicación, fotos, horarios, precios y medios de pago), tus créditos y tus recargas con su número de operación.",
+      "Si eres rentador: la información de tus canchas (dirección, ubicación, fotos, horarios, precios y medios de pago), tus créditos y tus recargas con su número de operación. Si subes el QR de tu Yape o Plin, guardamos solo el código recortado (no la captura completa), lo que dice y cuándo lo revisó EasyFut.",
       "Tus mensajes: los chats con el rentador o con otros jugadores («Falta un jugador»), los reportes que haces y las conversaciones con EasyFut sobre un caso.",
       "Seguridad: la IP y el navegador de los dispositivos desde los que entras (para la verificación en dos pasos), la IP desde la que se hace una reserva (para evitar reservas falsas), el registro de movimientos de créditos, y las faltas y sanciones de tu cuenta.",
       "Avisos: si activas los avisos en tu celular, la dirección que da tu navegador para recibirlos.",
@@ -38,6 +38,7 @@ const SECCIONES: Seccion[] = [
       "En «Falta un jugador», quien reservó y quien se apunta ven solo el primer nombre del otro, nunca su celular ni su correo. El rentador no lee ese chat.",
       "Si alguien reporta un chat, el equipo de EasyFut puede leer los mensajes de ese chat para revisarlo. No compartas contraseñas ni códigos por los chats.",
       "Los medios de pago de una cancha los ve quien tiene una reserva en ella, porque los necesita para pagar. El celular del rentador lo ven sus jugadores cuando confirma la reserva.",
+      "El QR de pago del rentador se guarda en la base de datos, nunca en un enlace público. Lo ve el rentador, el equipo de EasyFut que lo revisa y el jugador de una reserva solo mientras la tiene que pagar, por 10 minutos cada vez. Cada vez que se muestra queda anotado quién lo vio.",
       "Si avisas un pago con su número de operación, el rentador lo ve para encontrarlo en su cuenta. El equipo de EasyFut puede ver los datos de las cuentas, reservas y pagos para dar soporte, resolver reclamos y prevenir fraudes.",
     ],
   },

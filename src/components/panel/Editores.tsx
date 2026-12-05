@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import CampoTexto from "@/components/CampoTexto";
+import SubirQrPago from "@/components/panel/SubirQrPago";
 import { DEPORTES } from "@/components/TarjetaCancha";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { fmtDuracion } from "@/lib/horario";
@@ -535,25 +536,6 @@ export function EditorFotos({ datos, cambiar }: EditorProps) {
 export function EditorPagos({ datos, cambiar }: EditorProps) {
   const p = datos.pagos;
   const poner = (parcial: Partial<Pagos>) => cambiar({ pagos: { ...p, ...parcial } });
-  const [subiendo, setSubiendo] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-
-  async function subirQr(archivo?: File) {
-    const supabase = supabaseNavegador();
-    if (!archivo || !supabase) return;
-    setSubiendo(true);
-    setError(null);
-    try {
-      // El QR anterior se borra recién al guardar (GestorCancha), no antes
-      const url = await subirFoto(supabase, archivo);
-      poner({ qr: url });
-    } catch (e) {
-      setError(traducirError(e instanceof Error ? e.message : ""));
-    }
-    setSubiendo(false);
-    if (input.current) input.current.value = "";
-  }
 
   const soloNumeros = (v: string, max: number) => v.replace(/[^\d-]/g, "").slice(0, max);
 
@@ -591,33 +573,8 @@ export function EditorPagos({ datos, cambiar }: EditorProps) {
 
       <div className="flex flex-col gap-2">
         <Etiqueta>Código QR (opcional)</Etiqueta>
-        <div className="flex items-center gap-3">
-          {p.qr ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.qr} alt="QR de pago" className="h-24 w-24 rounded-xl border border-[#E3E3E3] object-contain" />
-          ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-xl border-2 border-dashed border-[#C9BFEA] text-xs text-[#6B7280]">
-              Sin QR
-            </div>
-          )}
-          <div className="flex flex-col items-start gap-1">
-            <button
-              type="button"
-              onClick={() => input.current?.click()}
-              disabled={subiendo}
-              className="rounded-xl border border-[#6D28D9] px-3 py-2 text-sm font-bold text-[#6D28D9] disabled:opacity-50"
-            >
-              {subiendo ? "Subiendo…" : p.qr ? "Cambiar QR" : "Subir QR"}
-            </button>
-            {p.qr && (
-              <button type="button" onClick={() => poner({ qr: "" })} className="text-xs text-red-700">
-                Quitar
-              </button>
-            )}
-            <span className="text-xs text-[#5A5A5A]">Captura de tu QR de Yape o Plin.</span>
-          </div>
-        </div>
-        <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => subirQr(e.target.files?.[0])} />
+        {/* 045: el QR se guarda en la base, lo revisa EasyFut y no tiene enlace */}
+        <SubirQrPago valor={p.qr} onCambio={(qr) => poner({ qr })} />
       </div>
 
       <div className="flex flex-col gap-2">
@@ -666,7 +623,6 @@ export function EditorPagos({ datos, cambiar }: EditorProps) {
         </div>
       </details>
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     </div>
   );
 }

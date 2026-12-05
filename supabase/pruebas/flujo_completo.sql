@@ -13,14 +13,16 @@
 -- actividad de la 042 (todo lo que pasa, solo para admin), «Falta un jugador» de la 043
 -- (el dueño busca jugadores; chat privado entre jugadores, cierre, cupos y reportes) y las
 -- sanciones de la 044 (suspender por correo con plazo, desde un reporte o a mano; chats,
--- reservas y canchas bloqueados; se levanta sola al vencer; Jugadores con su correo).
+-- reservas y canchas bloqueados; se levanta sola al vencer; Jugadores con su correo) y el
+-- QR de pago de la 045 (guardado en la base, sin enlaces, con contraseña, revisado por
+-- EasyFut y visible solo para el jugador mientras paga, por 10 minutos y anotado).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 044. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 045. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -53,9 +55,27 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
 end $$;
 
+-- Hace de una persona que acaba de escribir su contraseña (hace p_hace segundos) en un
+-- dispositivo de confianza: lo que piden guardar_medios_pago y subir_qr_pago
+create function public._t_como_con_clave(p_uid uuid, p_hace int default 0) returns void
+language plpgsql as $$
+declare
+  v_ses uuid := gen_random_uuid();
+begin
+  insert into public.sesiones_verificadas (session_id, usuario_id) values (v_ses, p_uid);
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', p_uid, 'role', 'authenticated',
+    'amr', json_build_array(json_build_object('method', 'password',
+                                              'timestamp', extract(epoch from now())::int - p_hace)),
+    'session_id', v_ses)::text, true);
+  perform set_config('request.jwt.claim.sub', p_uid::text, true);
+  execute 'set local role authenticated';
+end $$;
+
 grant execute on function public._t_ok(text, boolean, text) to authenticated, anon;
 grant execute on function public._t_como(uuid, boolean) to authenticated, anon;
 grant execute on function public._t_sistema() to authenticated, anon;
+grant execute on function public._t_como_con_clave(uuid, int) to authenticated, anon;
 
 do $prueba$
 declare
@@ -87,6 +107,9 @@ declare
   v_x1 uuid := gen_random_uuid(); v_x2 uuid := gen_random_uuid();
   v_x3 uuid := gen_random_uuid(); v_x4 uuid := gen_random_uuid();
   v_r43 uuid; v_r43b uuid; v_c43 text; v_al uuid; v_ch2 uuid; v_ch3 uuid; v_ch4 uuid; v_rep uuid;
+  -- 045: un jugador y una cancha para el QR de pago
+  v_p7 uuid := gen_random_uuid(); v_c45 uuid; v_cod45 text;
+  v_png text; v_emv1 text; v_emv2 text; v_qr1 uuid; v_qr2 uuid;
   u record;
 begin
   -- Sin la 038 la prueba no puede correr: se avisa claro en vez de fallar a la mitad
@@ -113,6 +136,9 @@ begin
   end if;
   if to_regclass('public.sanciones') is null then
     raise exception 'FALTA LA MIGRACIÓN 044: ejecuta supabase/migraciones/044_sanciones.sql y vuelve a correr esta prueba.';
+  end if;
+  if to_regclass('public.qr_pagos') is null then
+    raise exception 'FALTA LA MIGRACIÓN 045: ejecuta supabase/migraciones/045_qr_de_pago.sql y vuelve a correr esta prueba.';
   end if;
 
   ---------------------------------------------------------------------------
@@ -2445,6 +2471,376 @@ begin
       into v_bool;
     perform public._t_ok('15.27 El cuadre lista los días con recargas', v_bool);
   exception when others then perform public._t_ok('15.26 Jugadores y cuadre', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  ---------------------------------------------------------------------------
+  -- 16. QR de pago (045): en la base, revisado por EasyFut, sin enlaces y según el rol
+  ---------------------------------------------------------------------------
+  -- Un PNG mínimo de 400 × 400 (firma, cabecera, datos y final) y dos QR de pago EMVCo con
+  -- el código de control que calcula la app (src/lib/qrPago.ts): si la base lo calcula
+  -- distinto, 16.14 lo dice.
+  v_png := encode(decode('89504e470d0a1a0a0000000d49484452' || lpad(to_hex(400), 8, '0') || lpad(to_hex(400), 8, '0')
+                         || '08060000000000000000000004494441540102030400000000'
+                         || '0000000049454e44ae426082', 'hex'), 'base64');
+  v_emv1 := '00020101021126340016pe.com.yape.app01109876543215802PE5910DUENO PRUE6004LIMA6304E033';
+  v_emv2 := '00020101021126340016pe.com.yape.app01109555555555802PE5909DUENO DOS6004LIMA6304294F';
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                          raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                          confirmation_token, recovery_token, email_change_token_new, email_change)
+  values ('00000000-0000-0000-0000-000000000000', v_p7, 'authenticated', 'authenticated',
+          'prueba-' || v_p7 || '@easyfut.test', '', now(),
+          '{"provider": "email", "providers": ["email"]}'::jsonb,
+          jsonb_build_object('nombre', 'Jugador QR', 'celular', '966666667', 'rol', 'cliente'),
+          now(), now(), '', '', '', '');
+  update usuarios set nombre = 'Jugador QR', celular = '966666667', rol = 'cliente' where id = v_p7;
+  insert into canchas (dueno_id, nombre, slug, deporte, direccion, distrito, duracion_turno_min, activa,
+                       medios_pago, politica_cancelacion)
+  values (v_d, 'Cancha QR', 'prueba45-' || substr(md5(random()::text), 1, 8), 'futbol', 'Av. Prueba 045',
+          'Lima', 60, true, '{"yape": "911111111", "titular": "Dueño Prueba"}'::jsonb, 'moderada')
+  returning id into v_c45;
+  insert into movimientos_saldo (dueno_id, tipo, monto, detalle) values (v_d, 'ajuste', 5, 'Prueba 045: créditos');
+  insert into tarifas_horarias (cancha_id, dia_semana, hora_inicio, hora_fin, precio_hora)
+  select v_c45, d, '06:00', '23:00', 50 from generate_series(0, 6) d;
+
+  -- Quién puede subir un QR
+  begin
+    perform public._t_como(v_d);
+    perform subir_qr_pago(v_png, v_emv1);
+    perform public._t_ok('16.1 Sin escribir la contraseña no se sube un QR', false, 'lo subió');
+  exception when others then
+    perform public._t_ok('16.1 Sin escribir la contraseña no se sube un QR', sqlerrm like '%requiere_clave%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como_con_clave(v_d, 700);
+    perform subir_qr_pago(v_png, v_emv1);
+    perform public._t_ok('16.2 Con la contraseña de hace más de 10 minutos tampoco', false, 'lo subió');
+  exception when others then
+    perform public._t_ok('16.2 Con la contraseña de hace más de 10 minutos tampoco', sqlerrm like '%requiere_clave%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d, false);
+    perform subir_qr_pago(v_png, v_emv1);
+    perform public._t_ok('16.3 En un dispositivo sin verificar no se sube', false, 'lo subió');
+  exception when others then
+    perform public._t_ok('16.3 En un dispositivo sin verificar no se sube', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como_con_clave(v_p7);
+    perform subir_qr_pago(v_png, v_emv1);
+    perform public._t_ok('16.4 Un jugador no sube QR de pago', false, 'lo subió');
+  exception when others then
+    perform public._t_ok('16.4 Un jugador no sube QR de pago', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Filtros de la imagen y de lo que dice el QR
+  for u in select * from (values
+      ('16.5 Una imagen que no es PNG (JPEG) no se acepta',
+       encode(decode('ffd8ffe000104a46494600010100000100010000ffdb0043000806060706050806', 'hex'), 'base64'),
+       v_emv1, 'qr_invalido'),
+      ('16.6 Un PNG con algo pegado al final no se acepta',
+       encode(decode('89504e470d0a1a0a0000000d49484452' || lpad(to_hex(400), 8, '0') || lpad(to_hex(400), 8, '0')
+                     || '08060000000000000000000004494441540102030400000000'
+                     || '0000000049454e44ae426082' || '3c736372697074', 'hex'), 'base64'),
+       v_emv1, 'qr_invalido'),
+      ('16.7 Un texto que no es una imagen no se acepta', '@@@ no es una imagen @@@', v_emv1, 'qr_invalido'),
+      ('16.8 Un QR muy pequeño (100 px) no se acepta',
+       encode(decode('89504e470d0a1a0a0000000d49484452' || lpad(to_hex(100), 8, '0') || lpad(to_hex(100), 8, '0')
+                     || '08060000000000000000000004494441540102030400000000'
+                     || '0000000049454e44ae426082', 'hex'), 'base64'),
+       v_emv1, 'qr_medidas'),
+      ('16.9 Una imagen que no es casi cuadrada no se acepta',
+       encode(decode('89504e470d0a1a0a0000000d49484452' || lpad(to_hex(800), 8, '0') || lpad(to_hex(400), 8, '0')
+                     || '08060000000000000000000004494441540102030400000000'
+                     || '0000000049454e44ae426082', 'hex'), 'base64'),
+       v_emv1, 'qr_medidas'),
+      ('16.10 Un QR que abre una página no se acepta', v_png, 'https://pagos-falsos.com/cobro', 'qr_con_enlace'),
+      ('16.11 Un QR que manda un SMS no se acepta', v_png, 'SMSTO:987654321:hola', 'qr_con_enlace'),
+      ('16.12 Un QR de pago con el código de control mal no se acepta', v_png, left(v_emv1, -4) || 'FFFF',
+       'qr_contenido_invalido')
+    ) as t(prueba, imagen, contenido, error)
+  loop
+    begin
+      perform public._t_como_con_clave(v_d);
+      perform subir_qr_pago(u.imagen, u.contenido);
+      perform public._t_ok(u.prueba, false, 'lo aceptó');
+    exception when others then
+      perform public._t_ok(u.prueba, sqlerrm like '%' || u.error || '%', sqlerrm);
+    end;
+    perform public._t_sistema();
+  end loop;
+
+  -- El dueño sube su QR: queda pendiente y la base lo reconoce como QR de pago
+  begin
+    perform public._t_como_con_clave(v_d);
+    v_qr1 := subir_qr_pago(v_png, v_emv1);
+    v_uuid := subir_qr_pago(v_png, ' ' || v_emv1 || ' ');
+    perform public._t_ok('16.13 El dueño sube su QR (y subirlo otra vez no lo duplica)',
+                         v_qr1 is not null and v_uuid = v_qr1, coalesce(v_uuid::text, 'null'));
+  exception when others then perform public._t_ok('16.13 El dueño sube su QR', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('16.14 Queda en revisión y la base lo reconoce como QR de pago EMVCo (mismo código de control que la app)',
+                       exists (select 1 from qr_pagos where id = v_qr1 and dueno_id = v_d and estado = 'pendiente'
+                                  and formato = 'emv' and ancho = 400 and alto = 400 and contenido = v_emv1));
+
+  begin
+    perform public._t_como_con_clave(v_d2);
+    perform subir_qr_pago(v_png, v_emv1);
+    perform public._t_ok('16.15 El mismo QR no puede estar en otra cuenta', false, 'lo aceptó');
+  exception when others then
+    perform public._t_ok('16.15 El mismo QR no puede estar en otra cuenta', sqlerrm like '%qr_de_otra_cuenta%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como_con_clave(v_d2);
+    v_qr2 := subir_qr_pago(v_png, v_emv2);
+    perform public._t_ok('16.16 El otro dueño sube el suyo', v_qr2 is not null);
+  exception when others then perform public._t_ok('16.16 El otro dueño sube el suyo', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Nadie lee la tabla directo; un QR subido no se cambia
+  begin
+    perform public._t_como(v_d);
+    select count(*) into v_n from qr_pagos;
+    perform public._t_ok('16.17 Nadie lee la tabla de QR directo (ni su dueño)', false, v_n || ' filas');
+  exception when others then
+    perform public._t_ok('16.17 Nadie lee la tabla de QR directo (ni su dueño)', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    update qr_pagos set contenido = 'OTRO-CONTENIDO-123' where id = v_qr1;
+    perform public._t_ok('16.18 Un QR subido no se cambia (ni desde la base)', false, 'lo cambió');
+  exception when others then
+    perform public._t_ok('16.18 Un QR subido no se cambia (ni desde la base)', sqlerrm like '%qr_inmutable%', sqlerrm);
+  end;
+
+  -- Medios de pago: solo un QR propio
+  begin
+    perform public._t_como_con_clave(v_d);
+    perform guardar_medios_pago(v_c45, medios_pago_de(v_c45) || jsonb_build_object('qr', 'qr:' || v_qr2));
+    perform public._t_ok('16.19 El dueño no puede poner el QR de otro dueño', false, 'lo aceptó');
+  exception when others then
+    perform public._t_ok('16.19 El dueño no puede poner el QR de otro dueño', sqlerrm like '%pagos_invalidos%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    update canchas
+       set medios_pago = medios_pago || '{"qr": "https://prueba.supabase.co/storage/v1/object/public/canchas/x/qr.jpg"}'::jsonb
+     where id = v_c45;
+    perform public._t_ok('16.20 Un QR como enlace (aunque sea de EasyFut) ya no se acepta', false, 'lo aceptó');
+  exception when others then
+    perform public._t_ok('16.20 Un QR como enlace (aunque sea de EasyFut) ya no se acepta', sqlerrm like '%pagos_invalidos%', sqlerrm);
+  end;
+
+  begin
+    perform public._t_como_con_clave(v_d);
+    perform guardar_medios_pago(v_c45, medios_pago_de(v_c45) || jsonb_build_object('qr', 'qr:' || v_qr1));
+    perform public._t_ok('16.21 Con su propio QR (aún en revisión) sí se guarda', true);
+  exception when others then perform public._t_ok('16.21 Con su propio QR sí se guarda', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Mientras está en revisión, el jugador no lo ve
+  begin
+    perform public._t_como(v_p7);
+    select r_codigo into v_cod45 from crear_reserva(v_c45, (v_dia2 + time '20:00') at time zone 'America/Lima',
+                                                     (v_dia2 + time '21:00') at time zone 'America/Lima', 'Jugador QR', null);
+    select (o.medios_pago ->> 'qr') is null and (o.medios_pago ->> 'yape') = '911111111' into v_bool
+      from obtener_reserva(v_cod45) o;
+    perform public._t_ok('16.22 En revisión: la reserva no muestra QR (sí el número)', coalesce(v_bool, false));
+  exception when others then perform public._t_ok('16.22 En revisión: la reserva no muestra QR', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_p7);
+    perform ver_qr_pago(v_cod45);
+    perform public._t_ok('16.23 El jugador no ve un QR que EasyFut no aprobó', false, 'lo vio');
+  exception when others then
+    perform public._t_ok('16.23 El jugador no ve un QR que EasyFut no aprobó', sqlerrm like '%qr_no_disponible%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- La revisión del admin
+  begin
+    perform public._t_como(v_d);
+    perform admin_revisar_qr(v_qr1, 'aprobar');
+    perform public._t_ok('16.24 Un dueño no aprueba QR', false, 'lo aprobó');
+  exception when others then
+    perform public._t_ok('16.24 Un dueño no aprueba QR', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    perform admin_revisar_qr(v_qr2, 'rechazar', '   ');
+    perform public._t_ok('16.25 Rechazar pide un motivo', false, 'lo rechazó');
+  exception when others then
+    perform public._t_ok('16.25 Rechazar pide un motivo', sqlerrm like '%falta_motivo%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    select exists (select 1 from admin_qr_pagos('pendiente') x
+                    where x.id = v_qr1 and x.dueno_id = v_d and x.formato = 'emv' and x.en_canchas = 'Cancha QR')
+      into v_bool;
+    perform public._t_ok('16.26 El admin ve los QR por revisar, con su formato y dónde se usan', v_bool);
+    v_txt := admin_revisar_qr(v_qr1, 'aprobar');
+    perform public._t_ok('16.27 El admin aprueba el QR', v_txt = 'aprobado', v_txt);
+  exception when others then perform public._t_ok('16.26 La revisión del admin', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Aprobado: el jugador lo ve solo con su reserva, mientras paga, y queda anotado
+  begin
+    perform public._t_como(v_p7);
+    select (o.medios_pago ->> 'qr') = '1' into v_bool from obtener_reserva(v_cod45) o;
+    perform public._t_ok('16.28 Aprobado: la reserva dice que hay QR, sin dar su id', coalesce(v_bool, false));
+    select x.imagen = replace(v_png, E'\n', '') and x.contenido = v_emv1
+           and x.vence_en > now() and x.vence_en <= now() + interval '10 minutes'
+      into v_bool
+      from ver_qr_pago(v_cod45) x;
+    perform public._t_ok('16.29 El jugador ve el QR mientras paga, con 10 minutos como máximo', coalesce(v_bool, false));
+  exception when others then perform public._t_ok('16.28 El jugador ve el QR aprobado', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  perform public._t_ok('16.30 Cada vez que se muestra queda anotado',
+                       exists (select 1 from qr_vistas where qr_id = v_qr1 and usuario_id = v_p7));
+
+  if v_qr1 is not null then
+    insert into qr_vistas (qr_id, usuario_id) select v_qr1, v_p7 from generate_series(1, 30);
+  end if;
+  begin
+    perform public._t_como(v_p7);
+    perform ver_qr_pago(v_cod45);
+    perform public._t_ok('16.31 Máximo 30 veces por hora', false, 'lo mostró');
+  exception when others then
+    perform public._t_ok('16.31 Máximo 30 veces por hora', sqlerrm like '%demasiadas_vistas%', sqlerrm);
+  end;
+  perform public._t_sistema();
+  delete from qr_vistas where usuario_id = v_p7;
+
+  begin
+    perform public._t_como(v_k);
+    perform ver_qr_pago(v_cod45);
+    perform public._t_ok('16.32 Otro jugador no ve el QR de una reserva ajena', false, 'lo vio');
+  exception when others then
+    perform public._t_ok('16.32 Otro jugador no ve el QR de una reserva ajena', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    execute 'set local role anon';
+    perform ver_qr_pago(v_cod45);
+    perform public._t_ok('16.33 Sin cuenta no se ve ningún QR', false, 'lo vio');
+  exception when others then
+    perform public._t_ok('16.33 Sin cuenta no se ve ningún QR', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_p7, false);
+    perform ver_qr_pago(v_cod45);
+    perform public._t_ok('16.34 Sin la sesión verificada no se ve', false, 'lo vio');
+  exception when others then
+    perform public._t_ok('16.34 Sin la sesión verificada no se ve', sqlerrm like '%sesion_sin_verificar%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    select x.estado = 'aprobado' into v_bool from qr_pago_imagen(v_qr1) x;
+    perform public._t_ok('16.35 El dueño ve su QR en el panel', coalesce(v_bool, false));
+  exception when others then perform public._t_ok('16.35 El dueño ve su QR en el panel', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d2);
+    perform qr_pago_imagen(v_qr1);
+    perform public._t_ok('16.36 Otro dueño no ve ese QR', false, 'lo vio');
+  exception when others then
+    perform public._t_ok('16.36 Otro dueño no ve ese QR', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Bloquear: deja de mostrarse al instante (con la reserva aún por pagar)
+  begin
+    perform public._t_como(v_a);
+    v_txt := admin_revisar_qr(v_qr1, 'bloquear', 'Prueba de bloqueo');
+    perform public._t_ok('16.37 El admin bloquea un QR aprobado', v_txt = 'bloqueado', v_txt);
+  exception when others then perform public._t_ok('16.37 El admin bloquea un QR aprobado', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_p7);
+    select (o.medios_pago ->> 'qr') is null and (o.medios_pago ->> 'yape') = '911111111' into v_bool
+      from obtener_reserva(v_cod45) o;
+    perform public._t_ok('16.38 Bloqueado: la reserva ya no dice que hay QR (sí el número)', coalesce(v_bool, false));
+  exception when others then perform public._t_ok('16.38 Bloqueado: la reserva ya no dice que hay QR', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_p7);
+    perform ver_qr_pago(v_cod45);
+    perform public._t_ok('16.39 Bloqueado: el jugador ya no lo ve', false, 'lo vio');
+  exception when others then
+    perform public._t_ok('16.39 Bloqueado: el jugador ya no lo ve', sqlerrm like '%qr_no_disponible%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    v_txt := admin_revisar_qr(v_qr1, 'aprobar');
+    perform public._t_ok('16.40 El admin puede volver a aprobarlo', v_txt = 'aprobado', v_txt);
+  exception when others then perform public._t_ok('16.40 El admin puede volver a aprobarlo', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Ya confirmada, el jugador no lo necesita: no lo ve
+  begin
+    perform public._t_como(v_d);
+    update reservas set estado = 'confirmada', expira_en = null where codigo = v_cod45;
+    get diagnostics v_n = row_count;
+    perform public._t_ok('16.41 El dueño confirma el pago', v_n = 1, v_n || ' filas');
+  exception when others then perform public._t_ok('16.41 El dueño confirma el pago', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_p7);
+    perform ver_qr_pago(v_cod45);
+    perform public._t_ok('16.42 Con la reserva ya confirmada, el jugador ya no ve el QR', false, 'lo vio');
+  exception when others then
+    perform public._t_ok('16.42 Con la reserva ya confirmada, el jugador ya no ve el QR', sqlerrm like '%qr_no_disponible%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Tope: 5 QR por día por dueño (el otro dueño ya subió 1)
+  begin
+    perform public._t_como_con_clave(v_d2);
+    for v_n in 1 .. 5 loop
+      perform subir_qr_pago(v_png, 'PRUEBA-TOPE-' || v_n || '-' || v_d2);
+    end loop;
+    perform public._t_ok('16.43 Máximo 5 QR por día por dueño', false, 'subió más de 5');
+  exception when others then
+    perform public._t_ok('16.43 Máximo 5 QR por día por dueño', sqlerrm like '%demasiados_qr%', sqlerrm);
   end;
   perform public._t_sistema();
 

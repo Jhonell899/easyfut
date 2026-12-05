@@ -3,7 +3,7 @@ import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Términos y condiciones" };
 
-// BORRADOR: describe cómo funciona hoy la app (hasta la migración 044). Antes de lanzar,
+// BORRADOR: describe cómo funciona hoy la app (hasta la migración 045). Antes de lanzar,
 // hazlo revisar por un abogado. Si cambia cómo funciona algo, cambia también este texto.
 const SECCIONES: Seccion[] = [
   {
@@ -24,7 +24,7 @@ const SECCIONES: Seccion[] = [
   {
     titulo: "Reservas y pagos",
     parrafos: [
-      "Al reservar, el horario queda separado por 10 minutos. Cada cancha muestra sus formas de pago: Yape, Plin, transferencia, depósito o efectivo en la cancha.",
+      "Al reservar, el horario queda separado por 10 minutos. Cada cancha muestra sus formas de pago: Yape, Plin, transferencia, depósito o efectivo en la cancha. Si el rentador tiene un QR de pago aprobado por EasyFut, lo ves en la app mientras pagas, por 10 minutos cada vez.",
       "Con pago digital, pagas directamente al rentador y avisas con el botón \"Ya pagué\" y el número de operación. Si no avisas en esos 10 minutos, el horario se libera. El rentador tiene hasta 2 horas para confirmar o decir que no le llegó (y siempre hasta 1 hora antes del partido). Si dice que no le llegó o que llegó otro monto, puedes responder en la app; si no se ponen de acuerdo, EasyFut revisa lo que muestran los dos y decide.",
       "Con efectivo, te comprometes a ir y pagar en la cancha. Cuando el rentador confirma, la app te muestra un código de 6 dígitos que solo tú ves; se lo das al llegar y el rentador marca la reserva como pagada.",
       "El pago se hace siempre directamente al rentador: EasyFut no recibe, retiene ni procesa tu dinero. La reserva queda confirmada cuando el rentador la confirma.",
@@ -68,6 +68,7 @@ const SECCIONES: Seccion[] = [
     titulo: "Responsabilidad",
     parrafos: [
       "Cada rentador es responsable de la información de su cancha (precios, horarios, fotos, medios de pago), de su estado y de la atención en el local.",
+      "El QR de pago que sube un rentador debe ser el QR de cobro de su propia cuenta de Yape, Plin o banco, sin enlaces. EasyFut lo revisa antes de mostrarlo y puede rechazarlo o bloquearlo, con motivo, si no cumple o si hay reclamos.",
       "EasyFut no responde por pagos enviados a un destinatario equivocado, por incumplimientos entre jugador y rentador o entre jugadores, ni por lesiones o daños ocurridos en las canchas.",
     ],
   },

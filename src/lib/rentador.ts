@@ -46,8 +46,7 @@ export function mediosDisponibles(p: Pagos): { id: IdMedio; texto: string; icono
   if (p.efectivo) r.push({ id: "efectivo", texto: "Efectivo", icono: "💵" });
   if (p.yape) r.push({ id: "yape", texto: "Yape", icono: "📱" });
   if (p.plin) r.push({ id: "plin", texto: "Plin", icono: "📲" });
-  // Solo QR (sin número): se paga escaneando con Yape o Plin
-  if (p.qr && !p.yape && !p.plin) r.push({ id: "yape", texto: "Yape / Plin (QR)", icono: "📱" });
+  // 045: el QR no es una forma de pago aparte (se muestra recién cuando EasyFut lo aprueba)
   if (p.cuenta || p.cci)
     r.push({ id: "banco", texto: p.deposito && p.cuenta ? "Transferencia o depósito" : "Transferencia", icono: "🏦" });
   return r;
@@ -68,9 +67,12 @@ export function validarPagos(p: Pagos): string | null {
   if (p.yape && !cel(p.yape)) return "El número de Yape debe tener 9 dígitos y empezar con 9.";
   if (p.plin && !cel(p.plin)) return "El número de Plin debe tener 9 dígitos y empezar con 9.";
   if (p.deposito && !p.cuenta) return "Para recibir depósitos, escribe tu número de cuenta.";
-  if (!p.yape && !p.plin && !p.cuenta && !p.cci && !p.qr && !p.efectivo)
-    return "Agrega al menos un medio de pago (Yape, Plin, cuenta o efectivo).";
-  if ((p.yape || p.plin || p.cuenta || p.cci) && p.titular.trim().length < 3)
+  // 045: el QR solo no alcanza: lo ven recién cuando EasyFut lo aprueba, y mientras tanto pagan con el número
+  if (!p.yape && !p.plin && !p.cuenta && !p.cci && !p.efectivo)
+    return p.qr
+      ? "Agrega también tu número de Yape, Plin o tu cuenta: el QR se muestra recién cuando EasyFut lo aprueba."
+      : "Agrega al menos un medio de pago (Yape, Plin, cuenta o efectivo).";
+  if ((p.yape || p.plin || p.cuenta || p.cci || p.qr) && p.titular.trim().length < 3)
     return "Escribe el nombre del titular: así el cliente sabe que paga a la persona correcta.";
   return null;
 }
@@ -263,7 +265,8 @@ export function traducirError(msg: string): string {
   if (/bucket not found/i.test(msg)) return "No se pudieron subir las fotos. Escríbele a EasyFut.";
   // 039: la base solo acepta fotos y QR subidos a EasyFut, y medios de pago con datos válidos
   if (/fotos_invalidas/.test(msg)) return "Una de las fotos no se subió bien. Quítala y vuelve a subirla.";
-  if (/pagos_invalidos/.test(msg)) return "Revisa los medios de pago: hay un dato demasiado largo o el QR no se subió bien.";
+  if (/pagos_invalidos/.test(msg))
+    return "Revisa los medios de pago: hay un dato demasiado largo, o el QR no es de tu cuenta o fue rechazado (vuelve a subirlo).";
   return "No se pudo guardar. Inténtalo de nuevo.";
 }
 

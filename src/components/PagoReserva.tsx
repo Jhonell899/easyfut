@@ -11,6 +11,7 @@ import { fasePago, mmss, type ReservaPago } from "@/lib/estadoPago";
 import { ayudaOperacion, limpiarOperacion, operacionValida } from "@/lib/operacion";
 import { useDialogo } from "@/components/ui/Dialogo";
 import ActivarAvisos from "@/components/panel/ActivarAvisos";
+import QrParaPagar from "@/components/QrParaPagar";
 
 type Props = {
   codigo: string;
@@ -392,10 +393,8 @@ export default function PagoReserva(p: Props) {
         </div>
       )}
 
-      {pagos.qr && !enEfectivo && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={pagos.qr} alt="QR para pagar" className="mx-auto h-56 w-56 rounded-xl border border-[#E3E3E3] object-contain" />
-      )}
+      {/* 045: el QR no viene como enlace; la base lo entrega solo a quien tiene que pagar */}
+      {pagos.qr && !enEfectivo && <QrParaPagar codigo={p.codigo} />}
 
       {/* Referencia única: el dueño la busca en su app para conciliar el pago */}
       <div className="flex items-center justify-between gap-3 rounded-xl bg-[#0A3D2E] px-3 py-2.5 text-white">

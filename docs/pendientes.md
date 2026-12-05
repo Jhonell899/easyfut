@@ -36,6 +36,7 @@ Marca con `[x]` lo que vayas terminando. Para trabajar una tarea, créala como *
 - [ ] Reservas fijas (todos los martes 8 pm)
 - [ ] Canchas divididas (una de 7 dentro de una de 11)
 - [x] Botón para avisar al cliente "tu reserva está confirmada"
+- [ ] **QR de pago revisado por EasyFut** (migración 045): listo en el código. Falta ejecutar la 045 en testfut, correr la prueba completa y, en producción, avisar a los dueños que tenían QR que lo vuelvan a subir (los antiguos se quitan). Después, borrar a mano los archivos de QR antiguos del Storage (consulta al final de la 045)
 
 ## 4. Para el administrador
 - [x] Pestaña Canchas: publicar/pausar, gestionar y ver la agenda de cualquier cancha

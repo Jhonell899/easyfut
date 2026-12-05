@@ -9,8 +9,10 @@ import AdminActividad from "@/components/admin/AdminActividad";
 import ResumenAdmin from "@/components/admin/ResumenAdmin";
 import type { Categoria } from "@/lib/actividad";
 import { falta043 } from "@/lib/partidos";
+import { falta045 } from "@/lib/qrPago";
 import AdminCanchas from "@/components/admin/AdminCanchas";
 import AdminCambiosPagos from "@/components/admin/AdminCambiosPagos";
+import AdminQrPagos from "@/components/admin/AdminQrPagos";
 import AdminResenas from "@/components/admin/AdminResenas";
 import AdminAccesos from "@/components/admin/AdminAccesos";
 import AdminRecargas from "@/components/admin/AdminRecargas";
@@ -33,6 +35,7 @@ type Clave =
   | "registro"
   | "devoluciones"
   | "pagos"
+  | "qr"
   | "canchas"
   | "cuentas"
   | "rentadores"
@@ -53,6 +56,7 @@ const SECCIONES: { clave: Clave; icono: string; titulo: string; detalle: string;
   { clave: "registro", icono: "📜", titulo: "Registro de dinero", detalle: "Todo cambio de recargas y créditos, sin poder borrarse", grupo: "Dinero" },
   { clave: "devoluciones", icono: "↩️", titulo: "Devoluciones", detalle: "Dueños que no devolvieron a tiempo o que el jugador reclamó", grupo: "Dinero" },
   { clave: "pagos", icono: "🔁", titulo: "Cambios de pago", detalle: "Quién cambió el Yape o la cuenta de una cancha", grupo: "Dinero" },
+  { clave: "qr", icono: "🔳", titulo: "QR de pago", detalle: "Aprueba los QR de los dueños antes de que los vean los jugadores", grupo: "Dinero" },
   { clave: "canchas", icono: "⚽", titulo: "Canchas", detalle: "Publica, pausa y revisa todas las canchas", grupo: "Canchas y personas" },
   { clave: "rentadores", icono: "🏟️", titulo: "Dueños", detalle: "Confirma su WhatsApp para que puedan publicar", grupo: "Canchas y personas" },
   { clave: "clientes", icono: "👤", titulo: "Jugadores", detalle: "Historial de reservas y bloqueos", grupo: "Canchas y personas" },
@@ -79,6 +83,11 @@ const AVISOS: { clave: Clave; texto: (n: number) => string; ayuda: string }[] = 
     clave: "recargas",
     texto: (n) => `${n} recarga${n === 1 ? "" : "s"} por aprobar o verificar`,
     ayuda: "Busca cada pago en tu Yape o en tu BCP y apruébalo o recházalo.",
+  },
+  {
+    clave: "qr",
+    texto: (n) => `${n} QR de pago por aprobar`,
+    ayuda: "Los jugadores no los ven hasta que los apruebes; mientras, pagan con el número.",
   },
   {
     clave: "devoluciones",
@@ -144,7 +153,7 @@ export default function PestanasAdmin() {
   const contar = useCallback(async () => {
     const supabase = supabaseNavegador();
     if (!supabase) return;
-    const [rec, ren, res, can, cha, dev, cas, dis, par] = await Promise.all([
+    const [rec, ren, res, can, cha, dev, cas, dis, par, qrs] = await Promise.all([
       supabase.rpc("admin_recargas"),
       supabase.rpc("admin_rentadores"),
       supabase.rpc("admin_resenas"),
@@ -154,13 +163,16 @@ export default function PestanasAdmin() {
       supabase.rpc("admin_casos"),
       supabase.rpc("admin_pagos_en_disputa"),
       supabase.rpc("admin_reportes_partido"),
+      supabase.rpc("admin_qr_pagos"),
     ]);
     type Fila = Record<string, unknown>;
     const filas = (r: { data: unknown }) => (Array.isArray(r.data) ? (r.data as Fila[]) : []);
-    const nombres = ["Recargas", "Dueños", "Reseñas", "Canchas", "Chats", "Devoluciones", "Reportes", "Pagos en disputa", "Chats de partidos"];
+    const nombres = ["Recargas", "Dueños", "Reseñas", "Canchas", "Chats", "Devoluciones", "Reportes", "Pagos en disputa", "Chats de partidos", "QR de pago"];
     setFallidas(
-      // Sin la 043 todavía no hay chats de partidos: eso no es una falla
-      [rec, ren, res, can, cha, dev, cas, dis, par].flatMap((r, i) => (r.error && !(i === 8 && falta043(r.error.message)) ? [nombres[i]] : []))
+      // Sin la 043 todavía no hay chats de partidos ni sin la 045 QR de pago: eso no es una falla
+      [rec, ren, res, can, cha, dev, cas, dis, par, qrs].flatMap((r, i) =>
+        r.error && !(i === 8 && falta043(r.error.message)) && !(i === 9 && falta045(r.error.message)) ? [nombres[i]] : []
+      )
     );
     setPendientes({
       disputas: filas(dis).length,
@@ -169,6 +181,7 @@ export default function PestanasAdmin() {
       resenas: filas(res).filter((r) => Number(r.reportes) > 0 && !r.oculta).length,
       chats: [...filas(cha), ...filas(par)].filter((r) => r.estado === "pendiente").length,
       devoluciones: filas(dev).length,
+      qr: filas(qrs).length,
       reportes: filas(cas).filter((c) => c.estado === "abierto" && (c.espera_dueno || c.espera_cliente)).length,
       canchas: filas(can).filter(
         (c) => !c.dueno_whatsapp || Number(c.tarifas_horarias) === 0 || !c.tiene_pagos || !c.foto
@@ -213,6 +226,8 @@ export default function PestanasAdmin() {
           </div>
         ) : actual.clave === "pagos" ? (
           <AdminCambiosPagos />
+        ) : actual.clave === "qr" ? (
+          <AdminQrPagos />
         ) : actual.clave === "canchas" ? (
           <AdminCanchas />
         ) : actual.clave === "cuentas" ? (

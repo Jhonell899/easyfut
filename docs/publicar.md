@@ -1,7 +1,7 @@
 # Publicar en producción: el paso a paso
 
 Qué sube: **30 cambios de la rama `jhonell`** (pago completo, código por correo, seguridad,
-avisos push, celular con código SMS…), las **migraciones 025 a la 044** en la base de producción
+avisos push, celular con código SMS…), las **migraciones 025 a la 045** en la base de producción
 y la **configuración** de Supabase, Gmail y Vercel.
 
 Diagrama editable: [`publicar.drawio`](publicar.drawio) (ábrelo con draw.io). Aquí abajo, el
@@ -13,7 +13,7 @@ flowchart TD
 
     subgraph F0["0 · Todo verde en la base de prueba (testfut)"]
       direction TB
-      A1["Ejecutar la 044 en testfut"] --> A2["Prueba completa:<br/>N de N bien ✅"]
+      A1["Ejecutar la 044 y la 045 en testfut"] --> A2["Prueba completa:<br/>N de N bien ✅"]
       A2 --> A3["SMTP de Gmail + plantillas en testfut<br/>y probar los 3 códigos"]
     end
 
@@ -35,10 +35,10 @@ flowchart TD
     F2 --> F3
     subgraph F3["3 · Base de producción (en orden)"]
       direction TB
-      D1["Ejecutar la siguiente migración<br/>025 → 026 → … → 044"] --> D2{"¿Dice Success?"}
+      D1["Ejecutar la siguiente migración<br/>025 → 026 → … → 045"] --> D2{"¿Dice Success?"}
       D2 -- "No" --> D3["No cambió nada (va en una transacción):<br/>leer el error y avisar"]
       D3 --> D1
-      D2 -- "Sí" --> D4{"¿Era la 044?"}
+      D2 -- "Sí" --> D4{"¿Era la 045?"}
       D4 -- "No" --> D1
       D4 -- "Sí" --> D5["revisar_produccion.sql:<br/>todas ✅"]
     end
@@ -100,8 +100,12 @@ flowchart TD
       testfut y volver a correr la prueba completa: **218 de 218** el 3-dic-2026.
 - [x] Ejecutar `043_buscan_jugador.sql` en testfut (3-dic-2026).
 - [ ] Ejecutar `044_sanciones.sql` en testfut.
-- [ ] Volver a correr la prueba completa con las secciones 14 («Falta un jugador») y 15
-      (sanciones): debe dar **294 de 294**.
+- [ ] Ejecutar `045_qr_de_pago.sql` en testfut.
+- [ ] Volver a correr la prueba completa con las secciones 14 («Falta un jugador»), 15
+      (sanciones) y 16 (QR de pago): debe dar **337 de 337**.
+- [ ] En localhost, con un dueño de prueba: subir una captura del QR de Yape en *Medios de pago*
+      (pide la contraseña), aprobarlo en `/admin` → *QR de pago* y verlo como jugador al pagar
+      (desaparece a los 10 minutos).
 - [ ] Crear la cuenta admin de prueba (`supabase/privado/crear_admin_prueba.sql`, **solo testfut**) y
       revisar en localhost `/admin`: el **Resumen**, **Actividad**, **Cuentas** y **Sanciones**.
 - [ ] (Opcional) Probar el código SMS gratis con números de prueba (`docs/sms.md`).
@@ -146,7 +150,7 @@ Alonso ya no está en el proyecto. Su cambio del 30-nov (`f85ebcd`) se juntó en
 ## Paso 3 · Base de producción
 
 - [ ] En Supabase de **producción** → SQL Editor, una por una y **en orden**:
-      025, 026, 027, 028, 029, 030, 031, 032, 033, 034, 035, 036, 037, 038, 039, 040, 041, 042, 043, 044
+      025, 026, 027, 028, 029, 030, 031, 032, 033, 034, 035, 036, 037, 038, 039, 040, 041, 042, 043, 044, 045
       (no la 007, que está en pausa, ni la 022, que ya se deshizo).
 - [ ] Cada una debe decir **Success**. Si una falla: no cambió nada; copia el error y me avisas.
 - [ ] Al final, `revisar_produccion.sql`: **todas ✅**.
