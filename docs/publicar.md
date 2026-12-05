@@ -28,8 +28,8 @@ flowchart TD
     F1 --> F2
     subgraph F2["2 · Antes de tocar producción"]
       direction TB
-      C1["Respaldo de la base de producción"] --> C2["revisar_produccion.sql<br/>(solo lee)"]
-      C2 --> C3["Avisar a Alonso: nadie sube a main<br/>durante la publicación"]
+      C1["Respaldo antes-de-migracion<br/>(GitHub Actions, cifrado)"] --> C2["revisar_produccion.sql<br/>(solo lee)"]
+      C2 --> C3["Quitar los accesos de Alonso<br/>(GitHub, Supabase, Vercel)"]
     end
 
     F2 --> F3
@@ -105,12 +105,15 @@ flowchart TD
 - [ ] Crear la cuenta admin de prueba (`supabase/privado/crear_admin_prueba.sql`, **solo testfut**) y
       revisar en localhost `/admin`: el **Resumen**, **Actividad**, **Cuentas** y **Sanciones**.
 - [ ] (Opcional) Probar el código SMS gratis con números de prueba (`docs/sms.md`).
-- [ ] Configurar el correo con Gmail en testfut (`docs/correo.md`) y probar en localhost:
+- [x] Configurar el correo con Gmail en testfut (`docs/correo.md`) y probar en localhost:
       crear cuenta, "Olvidé mi contraseña" y entrar desde otro navegador, **escribiendo el código**.
 
 ## Paso 1 · Juntar lo de Alonso en `jhonell`
 
-Esto lo hago yo cuando me lo pidas (en `jhonell`, sin tocar la rama `Alonso`):
+Alonso ya no está en el proyecto, pero su cambio del 30-nov (`f85ebcd`: mapa interactivo, sonidos,
+pagos, analítica, tests y README) **sigue en `main`**, que es producción. Para subir `jhonell` a
+`main` hay que decidir si se conserva (se juntan los dos) o se quita. Esto lo hago yo cuando me lo
+pidas (en `jhonell`, sin tocar la rama `Alonso`):
 
 - [ ] Traer `main` a `jhonell` (`git merge origin/main`).
 - [ ] Resolver los 5 conflictos, conservando lo de los dos:
@@ -123,12 +126,14 @@ Esto lo hago yo cuando me lo pidas (en `jhonell`, sin tocar la rama `Alonso`):
 
 ## Paso 2 · Antes de tocar producción
 
-- [ ] **Respaldo** (`docs/respaldos.md`; la primera vez, su sección *Preparar*). Con Docker Desktop abierto:
-      `powershell -ExecutionPolicy Bypass -File scripts\respaldo.ps1 -Etiqueta antes-de-migracion`
-      Debe terminar en *Respaldo completo*. Si falla, no sigas.
+- [ ] **Respaldo** (`docs/respaldos.md`; la primera vez, el `README.md` del repositorio privado
+      `easyfut-respaldos`): GitHub → `easyfut-respaldos` → *Actions* → *Respaldo de la base* →
+      *Run workflow* → `antes-de-migracion`. Espera el ✅ y el release nuevo. Si falla, no sigas.
 - [ ] Correr `supabase/pruebas/revisar_produccion.sql` en producción (solo lee). Debe mostrar
       ⏳ desde la 025. Si alguna ya sale ✅, empieza por la primera ⏳.
-- [ ] Avisar a Alonso que no suba nada a `main` mientras dura la publicación.
+- [ ] **Quitar los accesos de Alonso**, ya que no está en el proyecto: GitHub (`easyfut` → *Settings →
+      Collaborators*), Supabase de producción y testfut (*Organization → Members*) y Vercel (*Team →
+      Members*). Si tuvo la clave de la base o claves secretas, cámbialas.
 
 ## Paso 3 · Base de producción
 

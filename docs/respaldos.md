@@ -1,26 +1,36 @@
 # 💾 Respaldos de la base de datos
 
 El plan gratis de Supabase **no deja descargar respaldos**. Si se borra algo o se pierde el
-proyecto, sin un respaldo propio no hay cómo recuperarlo. Para eso está `scripts/respaldo.ps1`:
-copia la base a tu PC, revisa que la copia sirva y aplica las reglas de abajo sola.
+proyecto, sin un respaldo propio no hay cómo recuperarlo. Esto es para **los datos** (cuentas,
+canchas, reservas, saldo, chats…); el código ya está en GitHub.
 
-El código ya está respaldado en GitHub; esto es para **los datos** (cuentas, canchas, reservas, saldo…).
+Hay **dos copias, en dos lugares distintos**:
 
-## Las reglas
+| | Dónde | Cuándo | Para qué |
+|---|---|---|---|
+| **1. Nube (la principal)** | Repositorio **privado** `easyfut-respaldos` en GitHub, **cifrado con AES-256** | Todos los días a las 3:17 a. m., solo, aunque tu PC esté apagada | Si se pierde la PC, el proyecto o la base. Reglas y cómo prepararlo: el `README.md` de ese repositorio |
+| **2. Tu PC (la segunda)** | `Documentos\EasyFut-respaldos`, con `scripts/respaldo.ps1` (necesita Docker Desktop) | Cada lunes (tarea de Windows) | Si GitHub falla o pierdes la `CLAVE_CIFRADO`. Reglas abajo |
+
+**Antes de cada migración en producción:** en GitHub, `easyfut-respaldos` → *Actions* →
+*Respaldo de la base* → *Run workflow* → `antes-de-migracion`, y espera el ✅ (unos 4 minutos).
+
+## Las reglas de la copia en tu PC
+
+Las de la nube están en el `README.md` de `easyfut-respaldos` (allá se guardan los últimos 14 y cada
+respaldo se prueba solo).
 
 | # | Regla | Quién la cumple |
 |---|---|---|
 | 1 | **Cada lunes** se hace un respaldo de producción. Si la PC estaba apagada, se hace apenas la prendas. | La tarea de Windows (`-Programar`) |
-| 2 | **Antes de cada migración en producción** y antes de borrar datos a mano: un respaldo con `-Etiqueta antes-de-migracion`. | Tú (está en `docs/publicar.md`, paso 2) |
-| 3 | Los respaldos se guardan **fuera del proyecto**, en `Documentos\EasyFut-respaldos`. Nunca en GitHub, correo, WhatsApp ni en la nube sin cifrar: tienen correos, celulares y claves cifradas de los clientes. | El script se niega a guardar dentro del proyecto; `.gitignore` ignora `*.dump` |
+| 2 | Antes de borrar datos a mano, un respaldo con `-Etiqueta antes-de-migracion` (además del de la nube). | Tú |
+| 3 | Los respaldos se guardan **fuera del proyecto**, en `Documentos\EasyFut-respaldos`. Nunca en el repositorio público, correo, WhatsApp ni en una nube sin cifrar: tienen correos, celulares y claves cifradas de los clientes. | El script se niega a guardar dentro del proyecto; `.gitignore` ignora `*.dump` |
 | 4 | **Cuántos se guardan:** los últimos 8, más el primero de cada mes durante 12 meses, más los de "antes-de-migracion" durante 90 días. El resto se borra. | El script, solo **después** de un respaldo bueno |
 | 5 | Un respaldo que salió mal queda marcado **incompleto** y se borra a los 7 días. Nunca se borra uno bueno por culpa de uno malo. | El script |
 | 6 | Cada archivo se **vuelve a leer** apenas se guarda y se anota su huella (SHA-256) en `LEEME.txt`. | El script |
 | 7 | **Una vez al mes** se prueba que el último respaldo se puede restaurar (`-Probar`). Un respaldo que nunca se probó no cuenta. | Tú (5 minutos) |
-| 8 | **El primer lunes de cada mes** copia el respaldo más reciente a un USB o disco externo. Si la PC se malogra, esa es la copia que queda. | Tú |
-| 9 | Si el último respaldo tiene **más de 8 días**, `-Lista` avisa. | El script |
-| 10 | La conexión se guarda **cifrada para tu usuario de Windows** (fuera del proyecto) y la clave nunca aparece en la línea de comandos. Producción y prueba no pueden ser el mismo proyecto. | El script |
-| 11 | **Datos de producción nunca en testfut.** Restaurar lo decides tú, y nunca encima de la base que funciona. | Tú y yo |
+| 8 | Si el último respaldo tiene **más de 8 días**, `-Lista` avisa. | El script |
+| 9 | La conexión se guarda **cifrada para tu usuario de Windows** (fuera del proyecto) y la clave nunca aparece en la línea de comandos. Producción y prueba no pueden ser el mismo proyecto. | El script |
+| 10 | **Datos de producción nunca en testfut.** Restaurar lo decides tú, y nunca encima de la base que funciona. | Tú y yo |
 
 ## Preparar (una sola vez)
 
@@ -96,6 +106,11 @@ Cada respaldo es una carpeta `AAAA-MM-DD_HHMM_etiqueta` con:
 **Se borraron o dañaron algunos datos** (unas reservas, un saldo): no se restaura todo. Con
 `-Probar -Ruta <el respaldo de antes del problema>` se ve que está bien; luego lo cargo en una base
 temporal de tu PC, buscamos las filas que faltan y te preparo el SQL para devolver solo esas.
+
+**De dónde sale el respaldo:** de la nube, baja los `.gpg` y el `LEEME.txt` del release a una carpeta
+fuera del proyecto y descífralos con
+`powershell -ExecutionPolicy Bypass -File scripts\respaldo.ps1 -Descifrar -Ruta "<esa carpeta>"`
+(pide la `CLAVE_CIFRADO`; compara cada archivo con su huella). De tu PC, ya están listos.
 
 **Se perdió el proyecto** (borrado, bloqueado, sin acceso):
 

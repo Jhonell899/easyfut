@@ -6,7 +6,7 @@ Marca con `[x]` lo que vayas terminando. Para trabajar una tarea, créala como *
 - [x] Verificación en dos pasos (código al correo) al entrar desde un dispositivo nuevo (migración 018)
 - [x] Cambiar entre modo dueño y modo jugador
 - [x] Respaldo del código en GitHub
-- [ ] **Respaldo de la base**: `scripts/respaldo.ps1` listo, con sus reglas en `docs/respaldos.md`. Falta prepararlo en tu PC (Docker + `-Configurar`), el primer respaldo con `-Probar` y programar el de cada lunes
+- [ ] **Respaldo de la base** (`docs/respaldos.md`): el diario en la nube está listo en la carpeta `easyfut-respaldos` del Escritorio. Falta crear el repositorio **privado** en GitHub, sus 2 secretos y correr el primero. La copia de los lunes en tu PC (`scripts/respaldo.ps1`) es la segunda, opcional
 - [x] Protección contra reservas falsas
 - [x] Prueba de seguridad y arreglos: cabeceras, contraseña de 8, hueco de "Ya pagué"
 - [ ] Publicar en internet (Vercel) con `https`
@@ -14,7 +14,7 @@ Marca con `[x]` lo que vayas terminando. Para trabajar una tarea, créala como *
 - [ ] **Correo propio (SMTP)**: obligatorio antes de lanzar. Sin él, Supabase solo envía correos a los miembros del equipo del proyecto y no deja editar las plantillas. Pasos con Gmail (sin dominio): `docs/correo.md`
 - [ ] **Celular verificado por SMS** (migración 040, `docs/sms.md`): listo con el interruptor apagado. Para encenderlo falta el proveedor de SMS (Twilio, ~US$ 0,25 por SMS)
 - [ ] Borrar las canchas de ejemplo y cargar las reales
-- [ ] Términos y privacidad: borrador listo en /terminos y /privacidad; falta completar los [COMPLETAR] y revisarlo con un abogado
+- [ ] Términos y privacidad: al día con la app hasta la 044 (dic-2026), con tus datos de responsable. Falta revisarlo con un abogado
 - [x] Actualizar dependencias: `npm audit` sin avisos (postcss forzado a 8.5 dentro de Next). Falta decidir Next 16, TypeScript 7 y web-push 4 (cambios grandes)
 
 ## 2. Para los jugadores

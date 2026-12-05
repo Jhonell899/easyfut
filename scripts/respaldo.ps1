@@ -14,6 +14,7 @@
   powershell -ExecutionPolicy Bypass -File scripts\respaldo.ps1 -Probar
   powershell -ExecutionPolicy Bypass -File scripts\respaldo.ps1 -Lista
   powershell -ExecutionPolicy Bypass -File scripts\respaldo.ps1 -Programar
+  powershell -ExecutionPolicy Bypass -File scripts\respaldo.ps1 -Descifrar -Ruta <carpeta de un respaldo de la nube>
 #>
 [CmdletBinding(DefaultParameterSetName = 'Respaldar')]
 param(
@@ -36,9 +37,14 @@ param(
   [Parameter(ParameterSetName = 'Probar', Mandatory)]
   [switch] $Probar,
 
-  # Con -Probar: la carpeta de un respaldo (por defecto, el último completo)
+  # Con -Probar: la carpeta de un respaldo (por defecto, el último completo).
+  # Con -Descifrar: la carpeta donde bajaste un respaldo de la nube (repositorio privado easyfut-respaldos)
   [Parameter(ParameterSetName = 'Probar')]
+  [Parameter(ParameterSetName = 'Descifrar', Mandatory)]
   [string] $Ruta,
+
+  [Parameter(ParameterSetName = 'Descifrar', Mandatory)]
+  [switch] $Descifrar,
 
   [Parameter(ParameterSetName = 'Lista', Mandatory)]
   [switch] $Lista,
@@ -575,6 +581,71 @@ function Invoke-Programar {
   Write-Host "   Para quitarla: Unregister-ScheduledTask -TaskName '$nombre'"
 }
 
+# Descifra los .gpg de un respaldo bajado de la nube (repositorio privado easyfut-respaldos) con la
+# CLAVE_CIFRADO y compara cada archivo con la huella anotada en su LEEME.txt
+function Find-Gpg {
+  $c = Get-Command gpg -ErrorAction SilentlyContinue
+  if ($c) { return $c.Source }
+  foreach ($p in @("$env:ProgramFiles\Git\usr\bin\gpg.exe", "$env:LOCALAPPDATA\Programs\Git\usr\bin\gpg.exe")) {
+    if (Test-Path $p) { return $p }
+  }
+  throw 'No encontré gpg. Instala Git para Windows (git-scm.com): ya lo trae.'
+}
+
+function Invoke-Descifrar {
+  $dir = (Resolve-Path $Ruta).Path
+  Assert-FueraDelProyecto $dir
+  $gpg = Find-Gpg
+  $archivos = @(Get-ChildItem -Path $dir -Filter '*.dump.gpg' -File)
+  if (-not $archivos.Count) { throw "No hay archivos .dump.gpg en $dir. Bájalos del release." }
+  $leeme = ''
+  if (Test-Path (Join-Path $dir 'LEEME.txt')) { $leeme = Get-Content -Path (Join-Path $dir 'LEEME.txt') -Raw -Encoding UTF8 }
+  else { Write-Aviso 'Falta LEEME.txt: bájalo también (sin él no se comparan las huellas ni sirve -Probar).' }
+  $clave = ConvertTo-TextoPlano (Read-Host -AsSecureString 'CLAVE_CIFRADO')
+  # .NET abre la entrada de gpg con la codificación de la consola y, si es UTF-8, le escribe primero
+  # una marca invisible (BOM) que cambia la clave: mientras dura, UTF-8 sin esa marca
+  $codificacion = [Console]::InputEncoding
+  try { [Console]::InputEncoding = New-Object Text.UTF8Encoding $false } catch { }
+  try {
+    foreach ($a in $archivos) {
+      $destino = Join-Path $dir ($a.Name -replace '\.gpg$', '')
+      # La clave va por la entrada estándar de gpg: nunca en la línea de comandos ni en un archivo
+      $info = New-Object Diagnostics.ProcessStartInfo
+      $info.FileName = $gpg
+      $info.Arguments = "--batch --yes --quiet --pinentry-mode loopback --passphrase-fd 0 --output `"$destino`" --decrypt `"$($a.FullName)`""
+      $info.UseShellExecute = $false
+      $info.RedirectStandardInput = $true
+      $info.RedirectStandardError = $true
+      $proc = [Diagnostics.Process]::Start($info)
+      $bytes = (New-Object Text.UTF8Encoding $false).GetBytes($clave + "`n")
+      $proc.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
+      $proc.StandardInput.BaseStream.Flush()
+      $proc.StandardInput.Close()
+      [Array]::Clear($bytes, 0, $bytes.Length)
+      $null = $proc.StandardError.ReadToEnd()
+      $proc.WaitForExit()
+      if ($proc.ExitCode -ne 0) {
+        if (Test-Path $destino) { Remove-Item $destino -Force }
+        throw "No se pudo descifrar $($a.Name): la clave no es esa o el archivo está dañado."
+      }
+      $hash = (Get-FileHash -Path $destino -Algorithm SHA256).Hash.ToLower()
+      $m = [regex]::Match($leeme, [regex]::Escape($a.Name) + '[^\r\n]*sha256 sin cifrar ([0-9a-f]{64})')
+      if ($m.Success -and $m.Groups[1].Value -ne $hash) {
+        Remove-Item $destino -Force
+        throw "$($a.Name): lo descifrado no coincide con la huella del LEEME (archivo dañado)."
+      }
+      $estado = 'sin huella en el LEEME para comparar'
+      if ($m.Success) { $estado = 'igual a la huella del LEEME' }
+      Write-Bien "$($a.Name) -> $(Split-Path $destino -Leaf) ($estado)"
+    }
+  } finally {
+    $clave = $null
+    try { [Console]::InputEncoding = $codificacion } catch { }
+  }
+  Write-Host "Para probarlo: powershell -ExecutionPolicy Bypass -File scripts\respaldo.ps1 -Probar -Ruta `"$dir`""
+  Write-Host 'Al terminar, borra los .dump de esa carpeta: son los datos sin protección.'
+}
+
 # Cargado con ". .\scripts\respaldo.ps1" (pruebas): solo las funciones
 if ($MyInvocation.InvocationName -eq '.') { return }
 
@@ -584,6 +655,7 @@ try {
     'Probar' { Invoke-Probar }
     'Lista' { Show-Lista }
     'Programar' { Invoke-Programar }
+    'Descifrar' { Invoke-Descifrar }
     default { Invoke-Respaldar }
   }
 } catch {
