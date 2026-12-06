@@ -5,6 +5,9 @@
 - **CD (despliegue continuo):** cuando un cambio llega a `main`, Vercel lo publica solo. La base
   de producción **no** se toca sola: tú ejecutas las migraciones, en orden, **antes** del merge.
 
+Diagrama editable con todo el flujo: [`ci-cd.drawio`](ci-cd.drawio) (ábrelo con draw.io). Aquí abajo,
+el resumen en Mermaid (GitHub lo dibuja solo).
+
 ```mermaid
 flowchart TD
     A["Subo a jhonell"] --> B["CI · Tipos, pruebas y build"]
