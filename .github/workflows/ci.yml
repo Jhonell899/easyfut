@@ -1,0 +1,112 @@
+# CI de EasyFut (docs/ci-cd.md): cada vez que se sube código o se abre un pull request.
+#   1. "Tipos, pruebas y build": que la app no tenga errores de tipos, que pasen las
+#      pruebas y que compile.
+#   2. "Base de datos": un Supabase vacío dentro de GitHub, todas las migraciones de la
+#      001 a la última y la prueba completa (flujo_completo.sql).
+#   3. "App completa (navegador)": otro Supabase vacío con todas las migraciones, la app
+#      compilada contra él y un recorrido en Chromium como una persona: visitante, jugador
+#      (cuenta con código del correo, reserva, pago), dueño (dispositivo nuevo, confirma,
+#      sube su QR), admin (aprueba el QR) y el jugador viendo el QR (e2e/).
+# No usa ninguna clave de testfut ni de producción: nunca los toca.
+# El CD (publicar) está aparte: cd-migraciones.yml y cd-despliegue.yml.
+name: CI
+
+on:
+  push:
+    branches: [main, jhonell]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Si subes otra vez a la misma rama, la corrida anterior se cancela
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    name: Tipos, pruebas y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Errores de tipos
+        run: npm run revisar
+      - name: Pruebas
+        run: npm test
+      - name: Compilar
+        run: npm run build
+        env:
+          # Valores de relleno: la compilación no necesita la base de datos real
+          NEXT_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: clave-publica-de-ejemplo
+
+  base:
+    name: Base de datos
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cada migración tiene su copia idéntica
+        run: bash scripts/ci/base-de-datos.sh copias
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Supabase vacío (solo en esta máquina)
+        run: bash scripts/ci/base-de-datos.sh levantar
+      - name: Migraciones de la 001 a la última
+        run: bash scripts/ci/base-de-datos.sh migrar
+      - name: revisar_produccion.sql (todas ✅)
+        run: bash scripts/ci/base-de-datos.sh revisar
+      - name: Prueba completa (flujo_completo.sql)
+        run: bash scripts/ci/base-de-datos.sh prueba
+      - name: Apagar
+        if: always()
+        run: bash scripts/ci/base-de-datos.sh apagar
+
+  app:
+    name: App completa (navegador)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright y Chromium (solo en esta máquina)
+        run: bash scripts/ci/app-completa.sh instalar
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Supabase vacío con buzón de prueba (Mailpit)
+        run: bash scripts/ci/app-completa.sh levantar
+      - name: Migraciones de la 001 a la última
+        run: bash scripts/ci/base-de-datos.sh migrar
+      - name: Dueño, admin y cancha de prueba
+        run: bash scripts/ci/app-completa.sh sembrar
+      - name: Compilar la app contra el Supabase de esta máquina
+        run: npm run build
+      - name: Recorrido completo en el navegador
+        run: bash scripts/ci/app-completa.sh probar
+      - name: Capturas, video y traza si algo falló
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-completa
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Apagar
+        if: always()
+        run: bash scripts/ci/app-completa.sh apagar

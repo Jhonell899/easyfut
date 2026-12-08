@@ -1,8 +1,8 @@
-# Pull request a main (producción): si trae migraciones nuevas, tienen que estar
+# CD · Pull request a main (producción): si trae migraciones nuevas, tienen que estar
 # ejecutadas en producción ANTES del merge, porque la base va antes que el código
 # (docs/publicar.md). GitHub no tiene la clave de producción, a propósito: lo confirmas
 # tú marcando en la descripción "- [x] Ya ejecuté las migraciones nuevas en producción".
-name: Migraciones en producción
+name: CD · Migraciones en producción
 
 on:
   pull_request:

@@ -1,0 +1,47 @@
+# CD · Cada vez que Vercel termina de publicar (producción o una dirección de prueba),
+# GitHub revisa esa dirección como un visitante: que responda, las cabeceras de seguridad,
+# que el panel y el admin pidan ingresar, que no se filtre ninguna clave en lo que descarga
+# el navegador y a qué Supabase está conectada (scripts/cd/revisar-despliegue.py).
+# No entra a ninguna cuenta ni usa claves de la base. También se lanza a mano:
+# Actions → "CD · Revisar el despliegue" → Run workflow → la dirección.
+name: CD · Revisar el despliegue
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Dirección a revisar (https://…)
+        required: true
+      entorno:
+        description: Production o Preview
+        required: true
+        default: Preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue-${{ github.event.deployment.id || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  despliegue:
+    name: El despliegue responde bien
+    # Solo cuando el despliegue terminó bien (Vercel también avisa "pending" y "failure")
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Revisar la dirección publicada
+        env:
+          # Por variable (nunca dentro del comando)
+          URL_DESPLIEGUE: ${{ github.event.deployment_status.environment_url || inputs.url }}
+          ENTORNO: ${{ github.event.deployment.environment || inputs.entorno }}
+          # Opcionales (docs/ci-cd.md): tu dominio de producción, el secreto para pasar la
+          # protección de Vercel en las direcciones de prueba y la base de producción
+          URL_PRODUCCION: ${{ vars.URL_PRODUCCION }}
+          VERCEL_BYPASS: ${{ secrets.VERCEL_BYPASS }}
+          SUPABASE_REF_PRODUCCION: ${{ vars.SUPABASE_REF_PRODUCCION }}
+        run: python3 scripts/cd/revisar-despliegue.py

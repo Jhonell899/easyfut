@@ -27,3 +27,9 @@ supabase/privado/
 # Respaldos de la base: tienen datos de clientes (se guardan fuera del proyecto, docs/respaldos.md)
 *.dump
 EasyFut-respaldos/
+
+# Prueba en navegador (solo en la CI)
+playwright-report/
+test-results/
+e2e-resultados.json
+e2e-resumen.md
