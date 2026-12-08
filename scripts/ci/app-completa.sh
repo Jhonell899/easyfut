@@ -17,7 +17,7 @@
 #   bash scripts/ci/app-completa.sh probar     # el recorrido completo en el navegador
 #   bash scripts/ci/app-completa.sh apagar
 # =============================================================================
-set -euo pipefail
+set -Eeuo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$RAIZ"
@@ -28,6 +28,9 @@ anotar() { # nivel título mensaje
   m="${m//'%'/'%25'}"; m="${m//$'\r'/'%0D'}"; m="${m//$'\n'/'%0A'}"
   echo "::$1 title=$2::$m"
 }
+
+# Si un comando falla, su línea sale en Annotations (los registros completos piden iniciar sesión)
+trap 'anotar error "app-completa.sh ${PASO:-}" "Falló en la línea $LINENO: $BASH_COMMAND"' ERR
 
 resumen() {
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then printf '%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"; else printf '%s\n' "$1"; fi
@@ -50,6 +53,7 @@ psql_listo() {
 }
 
 instalar() {
+  PASO=instalar
   # Solo en esta máquina: no se agregan a package.json
   npm install --no-save --no-audit --no-fund @playwright/test@1 qrcode@1
   npx playwright install --with-deps chromium
@@ -57,6 +61,7 @@ instalar() {
 }
 
 levantar() {
+  PASO=levantar
   psql_listo
   supabase --version
   mkdir -p "$SB_DIR"
@@ -78,7 +83,8 @@ t = p.read_text(encoding="utf-8")
 def poner(t, seccion, clave, valor):
     m = re.search(r"(?m)^\[" + re.escape(seccion) + r"\][ \t]*$", t)
     if not m:
-        sys.exit(f"config.toml no tiene [{seccion}]")
+        print(f"config.toml no tenía [{seccion}]: se agrega")
+        return t + f"\n[{seccion}]\n{clave} = {valor}\n"
     ini = m.end()
     sig = re.search(r"(?m)^\[", t[ini:])
     fin = ini + sig.start() if sig else len(t)
@@ -110,7 +116,15 @@ print("config.toml listo")
 PY
 
   # Lo que usa la app: base, cuentas, archivos, tiempo real, API y el buzón de prueba
-  supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+  local registro="${RUNNER_TEMP:-/tmp}/supabase-start.log" salida=0
+  set +e
+  supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta 2>&1 | tee "$registro"
+  salida="${PIPESTATUS[0]}"
+  set -e
+  if [ "$salida" -ne 0 ]; then
+    anotar error "supabase start" "$(grep -v '^[[:space:]]*$' "$registro" | tail -25)"
+    return 1
+  fi
 
   local estado
   estado="$(supabase status -o env 2>/dev/null)"
@@ -142,14 +156,19 @@ PY
 
 # Cuenta confirmada creada con la API de administración del Supabase local. Devuelve su id.
 crear_cuenta() { # correo clave nombre celular rol
-  local cuerpo
+  local cuerpo respuesta
   cuerpo="$(python3 -c 'import json,sys; c,k,n,t,r=sys.argv[1:6]; print(json.dumps({"email":c,"password":k,"email_confirm":True,"user_metadata":{"nombre":n,"celular":t,"rol":r}}))' "$@")"
-  curl -sS --fail-with-body -X POST "$SUPABASE_URL/auth/v1/admin/users" \
+  if ! respuesta="$(curl -sS --fail-with-body -X POST "$SUPABASE_URL/auth/v1/admin/users" \
     -H "apikey: $SB_SERVICIO" -H "Authorization: Bearer $SB_SERVICIO" -H "Content-Type: application/json" \
-    -d "$cuerpo" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])'
+    -d "$cuerpo" 2>&1)"; then
+    anotar error "Crear la cuenta $1" "$respuesta" >&2
+    return 1
+  fi
+  printf '%s' "$respuesta" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])'
 }
 
 sembrar() {
+  PASO=sembrar
   psql_listo
   local clave_d clave_a id_d id_a yape="911111111" cancha
   clave_d="Due-$(openssl rand -hex 12)"
@@ -160,7 +179,7 @@ sembrar() {
   id_d="$(crear_cuenta dueno@easyfut.test "$clave_d" "Dueño E2E" "$yape" dueno)"
   id_a="$(crear_cuenta admin@easyfut.test "$clave_a" "Admin E2E" 944444444 cliente)"
 
-  cancha="$(psql "$DB_URL" -X -q -A -t -v ON_ERROR_STOP=1 -v dueno="$id_d" -v admin="$id_a" -v yape="$yape" <<'SQL'
+  if ! cancha="$(psql "$DB_URL" -X -q -A -t -v ON_ERROR_STOP=1 -v dueno="$id_d" -v admin="$id_a" -v yape="$yape" 2>&1 <<'SQL'
 -- El dueño con su celular verificado y créditos; el admin; EasyFut sin SMS
 update usuarios set celular_verificado = celular where id = :'dueno';
 update usuarios set es_admin = true where id = :'admin';
@@ -180,7 +199,10 @@ select c.id, d, '06:00', '23:00', 50 from canchas c, generate_series(0, 6) d whe
 
 select id from canchas where slug = 'cancha-e2e';
 SQL
-)"
+)"; then
+    anotar error "Datos de prueba" "$cancha"
+    return 1
+  fi
   cancha="$(printf '%s\n' "$cancha" | tail -1 | tr -d '[:space:]')"
   [ -n "$cancha" ] || { anotar error "Datos de prueba" "No se creó la cancha de prueba."; return 1; }
 
@@ -195,6 +217,7 @@ SQL
 }
 
 probar() {
+  PASO=probar
   local codigo=0
   set +e
   npx playwright test -c e2e/playwright.config.ts
