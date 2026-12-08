@@ -109,6 +109,11 @@ la traza paso a paso (ábrela en [trace.playwright.dev](https://trace.playwright
   comprueba antes que todas corren limpias desde cero y que la app funciona con ellas.
 - **Si Vercel protege las direcciones de prueba** (*Deployment Protection*), la revisión del
   despliegue lo avisa y no falla; para que las revise, crea el secreto `VERCEL_BYPASS` (sección 3).
+- **La revisión del despliegue arranca cuando Vercel avisa a GitHub** que terminó. Esos avisos se
+  ven en la portada del repositorio, a la derecha, en *Deployments*. Si ahí no sale nada, Vercel
+  no está conectado a este repositorio (sección 3, *Vercel → Settings → Git*) y la revisión no
+  corre sola. El botón *Run workflow* para lanzarla a mano aparece cuando el workflow ya está en
+  `main` (GitHub solo lo muestra para los workflows de la rama principal).
 
 ---
 
@@ -140,7 +145,9 @@ Son ajustes de tus cuentas: los haces tú. Marca cada uno al terminar.
   (`NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`; si pruebas avisos push, también
   `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_CONTACTO` y `PUSH_CLAVE` de prueba).
   En **Production**, los de producción (`docs/publicar.md`, paso 5). Nunca los mismos en los dos.
-- [ ] **Vercel → Settings → Git**: *Production Branch* = `main`.
+- [ ] **Vercel → Settings → Git**: *Connected Git Repository* = este repositorio y *Production
+  Branch* = `main`. Comprueba que en GitHub, en la portada del repositorio, salga *Deployments*
+  después de una subida: sin eso no corre la revisión de cada despliegue.
 - [ ] **Supabase → GitHub integration** (en producción **y** en testfut: *Project Settings →
   Integrations → GitHub*). Alonso la conectó el 18-nov para usar `supabase/migrations`. Si está
   conectada con **Deploy to production** encendido, al hacer merge a `main` Supabase intentaría

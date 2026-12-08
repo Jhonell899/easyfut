@@ -58,7 +58,8 @@ jobs:
         run: bash scripts/ci/base-de-datos.sh copias
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Fija: "latest" consulta la API de GitHub y a veces choca con su límite. Subir a mano.
+          version: 3.5.0
       - name: Supabase vacío (solo en esta máquina)
         run: bash scripts/ci/base-de-datos.sh levantar
       - name: Migraciones de la 001 a la última
@@ -86,7 +87,8 @@ jobs:
         run: bash scripts/ci/app-completa.sh instalar
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Fija: "latest" consulta la API de GitHub y a veces choca con su límite. Subir a mano.
+          version: 3.5.0
       - name: Supabase vacío con buzón de prueba (Mailpit)
         run: bash scripts/ci/app-completa.sh levantar
       - name: Migraciones de la 001 a la última
