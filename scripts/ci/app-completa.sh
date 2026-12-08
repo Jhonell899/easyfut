@@ -76,8 +76,10 @@ levantar() {
   # de correos por hora (la prueba manda varios) y con la app en localhost:3000.
   # El CLI nuevo (3.x) crea supabase/config.jsonc; el antiguo, supabase/config.toml.
   # Se ajusta el que haya, con las mismas claves.
-  local archivo ajuste
-  archivo="$(ls supabase/config.jsonc supabase/config.json supabase/config.toml 2>/dev/null | head -1)"
+  local archivo="" ajuste candidato
+  for candidato in supabase/config.jsonc supabase/config.json supabase/config.toml; do
+    if [ -f "$candidato" ]; then archivo="$candidato"; break; fi
+  done
   if [ -z "$archivo" ]; then
     anotar error "Ajustar la config de Supabase" "supabase init no creó config.jsonc ni config.toml en $(pwd): $(ls -la supabase 2>&1)"
     return 1
