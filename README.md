@@ -66,7 +66,10 @@ easyfut/
 │
 ├── scripts/
 │   ├── respaldo.ps1         ← Respaldo de la base de producción (ver docs/respaldos.md)
-│   └── ci/                  ← Lo que corre GitHub Actions en cada subida (ver docs/ci-cd.md)
+│   ├── ci/                  ← Lo que corre GitHub Actions en cada subida (ver docs/ci-cd.md)
+│   └── cd/                  ← Revisión de cada despliegue de Vercel
+│
+├── e2e/                     ← Prueba de la app completa en un navegador (solo en la CI)
 │
 ├── docs/                    ← Guías (léelas cuando las necesites)
 │   ├── migraciones.md         Qué migración hace qué y cuáles ya se ejecutaron
@@ -135,7 +138,8 @@ cuenta de prueba.
 Resumen (detalle en **[docs/como-trabajar.md](docs/como-trabajar.md)**):
 
 - `main` = la versión que funciona.
-- Cada subida pasa por la CI (tipos, pruebas, build y una base de datos desechable con todas
-  las migraciones): **[docs/ci-cd.md](docs/ci-cd.md)**.
+- Cada subida pasa por la CI (tipos, pruebas, build, una base de datos desechable con todas
+  las migraciones y la app completa en un navegador) y cada despliegue se revisa solo (CD):
+  **[docs/ci-cd.md](docs/ci-cd.md)**.
 - Cada mejora en su propia rama: `mejora/nombre`, `arreglo/nombre`.
 - Ideas y errores se anotan como **Issues** en GitHub.

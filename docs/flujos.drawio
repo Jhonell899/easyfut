@@ -7,7 +7,7 @@
         <mxCell id="resumen-2" value="00 · Flujos de EasyFut" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="1100" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="resumen-3" value="Rama jhonell, hasta la migración 044. Toca una caja para ir a su página. Colores: quién hace cada paso." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+        <mxCell id="resumen-3" value="Rama jhonell, hasta la migración 045. Toca una caja para ir a su página. Colores: quién hace cada paso." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
           <mxGeometry x="40" y="60" width="1200" height="44" as="geometry" />
         </mxCell>
         <mxCell id="resumen-4" value="Jugador" style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=12;" vertex="1" parent="1">
@@ -45,6 +45,9 @@
         </mxCell>
         <mxCell id="resumen-c4" value="o 04 Efectivo con código" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0f7a55;dashed=1;fontSize=12;" vertex="1" parent="1" link="data:page/id,efectivo">
           <mxGeometry x="290" y="270" width="210" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-c6" value="o con el QR del dueño (17)" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0f7a55;dashed=1;fontSize=12;" vertex="1" parent="1" link="data:page/id,qr">
+          <mxGeometry x="540" y="270" width="210" height="46" as="geometry" />
         </mxCell>
         <mxCell id="resumen-c5" value="&lt;b&gt;12 «Falta un jugador»&lt;/b&gt;&lt;br&gt;el dueño busca gente" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;" vertex="1" parent="1" link="data:page/id,partidos">
           <mxGeometry x="1040" y="200" width="230" height="56" as="geometry" />
@@ -141,6 +144,9 @@
         </mxCell>
         <mxCell id="resumen-29" value="16 Quién ve qué" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#c9c4d8;fontSize=12;align=left;spacing=10;" vertex="1" parent="1" link="data:page/id,privacidad">
           <mxGeometry x="1320" y="800" width="380" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="resumen-29b" value="17 QR de pago" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#c9c4d8;fontSize=12;align=left;spacing=10;" vertex="1" parent="1" link="data:page/id,qr">
+          <mxGeometry x="1320" y="840" width="380" height="34" as="geometry" />
         </mxCell>
         <mxCell id="resumen-30" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="resumen-c0" target="resumen-c1">
           <mxGeometry relative="1" as="geometry" />
@@ -405,6 +411,9 @@
         </mxCell>
         <mxCell id="pago-9" value="10 min sin «Ya pagué»: vence. Si avisa tarde con n.° de operación y el horario sigue libre, se rescata; si no, el dueño devuelve el pago tardío" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="pago-5">
           <mxGeometry x="140" y="150" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="pago-31" value="Si el dueño tiene un QR aprobado: «Ver QR para pagar», solo mientras paga (página 17)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;ver_qr_pago() · migración 045&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6d28d9;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="pago-5" link="data:page/id,qr">
+          <mxGeometry x="375" y="150" width="205" height="106" as="geometry" />
         </mxCell>
         <mxCell id="pago-10" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=120;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;whiteSpace=wrap;" vertex="1" parent="1">
           <mxGeometry x="40" y="410" width="1550" height="294" as="geometry" />
@@ -1028,10 +1037,13 @@
         <mxCell id="canchas-12" value="SMS apagado: confirma su WhatsApp en la pestaña Dueños. Encendido: el dueño se verifica con código SMS&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a14b06;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="canchas-11">
           <mxGeometry x="845" y="14" width="205" height="106" as="geometry" />
         </mxCell>
+        <mxCell id="canchas-27" value="Aprueba o rechaza el QR de pago de cada dueño antes de que lo vean los jugadores (página 17)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin · migración 045&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a14b06;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="canchas-11" link="data:page/id,qr">
+          <mxGeometry x="1080" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
         <mxCell id="canchas-13" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=120;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;whiteSpace=wrap;" vertex="1" parent="1">
           <mxGeometry x="40" y="432" width="1785" height="158" as="geometry" />
         </mxCell>
-        <mxCell id="canchas-14" value="&lt;b&gt;3.&lt;/b&gt; Guarda fotos y QR subidos a EasyFut y los medios de pago en privado&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;migración 039&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="canchas-13">
+        <mxCell id="canchas-14" value="&lt;b&gt;3.&lt;/b&gt; Guarda fotos y medios de pago en privado; el QR, en la base y revisado por EasyFut (página 17)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;migraciones 039 y 045&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="canchas-13">
           <mxGeometry x="610" y="14" width="205" height="106" as="geometry" />
         </mxCell>
         <mxCell id="canchas-15" value="¿Celular confirmado?&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;migración 040&lt;/font&gt;" style="fontFamily=Helvetica;rhombus;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=11;fontColor=#1b1b1b;fontStyle=1;spacing=2;" vertex="1" parent="canchas-13">
@@ -1396,6 +1408,9 @@
         <mxCell id="admin-15" value="&lt;b&gt;Cambios de pago&lt;/b&gt;&lt;br&gt;Quién cambió el Yape o la cuenta de una cancha" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="370" y="592" width="310" height="74" as="geometry" />
         </mxCell>
+        <mxCell id="admin-27" value="&lt;b&gt;QR de pago&lt;/b&gt;&lt;br&gt;Aprueba los QR de los dueños antes de que los vean los jugadores (045)" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;align=left;spacing=10;" vertex="1" parent="1" link="data:page/id,qr">
+          <mxGeometry x="370" y="676" width="310" height="74" as="geometry" />
+        </mxCell>
         <mxCell id="admin-16" value="&lt;b&gt;Canchas y personas&lt;/b&gt;" style="fontFamily=Helvetica;rounded=1;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="700" y="120" width="310" height="40" as="geometry" />
         </mxCell>
@@ -1593,8 +1608,139 @@
         <mxCell id="privacidad-53" value="Sí (Cuentas, Jugadores, Sanciones)" style="fontFamily=Helvetica;rounded=0;whiteSpace=wrap;html=1;fillColor=#f7f6fb;strokeColor=#d9d6e3;fontColor=#1b1b1b;fontSize=12;align=center;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="930" y="508" width="250" height="44" as="geometry" />
         </mxCell>
+        <mxCell id="privacidad-60" value="&lt;b&gt;QR de pago del dueño&lt;/b&gt;" style="fontFamily=Helvetica;rounded=0;whiteSpace=wrap;html=1;fillColor=#f7f6fb;strokeColor=#d9d6e3;fontColor=#1b1b1b;fontSize=12;align=left;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="552" width="300" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="privacidad-61" value="No" style="fontFamily=Helvetica;rounded=0;whiteSpace=wrap;html=1;fillColor=#f7f6fb;strokeColor=#d9d6e3;fontColor=#b42318;fontSize=12;align=center;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="340" y="552" width="150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="privacidad-62" value="Solo al pagar su reserva, si está aprobado" style="fontFamily=Helvetica;rounded=0;whiteSpace=wrap;html=1;fillColor=#f7f6fb;strokeColor=#d9d6e3;fontColor=#1b1b1b;fontSize=12;align=center;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="490" y="552" width="220" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="privacidad-63" value="Los suyos y su estado" style="fontFamily=Helvetica;rounded=0;whiteSpace=wrap;html=1;fillColor=#f7f6fb;strokeColor=#d9d6e3;fontColor=#1b1b1b;fontSize=12;align=center;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="710" y="552" width="220" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="privacidad-64" value="Sí (para revisarlos)" style="fontFamily=Helvetica;rounded=0;whiteSpace=wrap;html=1;fillColor=#f7f6fb;strokeColor=#d9d6e3;fontColor=#1b1b1b;fontSize=12;align=center;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="930" y="552" width="250" height="44" as="geometry" />
+        </mxCell>
         <mxCell id="privacidad-54" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• Dos pasos por dispositivo: un dispositivo nuevo se confirma con el código o el botón del correo (018/025).&lt;br&gt;• Las acciones de dueño y admin solo valen con la sesión verificada en la base (026).&lt;br&gt;• Nadie borra su fila de usuarios ni su cancha desde la app; los textos que se escriben se limpian de caracteres invisibles (039/043).&lt;br&gt;• Pruebas: supabase/pruebas/flujo_completo.sql recorre todo en la base de prueba y lo deshace al final." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
-          <mxGeometry x="40" y="582" width="1200" height="118" as="geometry" />
+          <mxGeometry x="40" y="626" width="1200" height="118" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="qr" name="17 QR de pago">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="qr-2" value="17 · QR de pago" style="fontFamily=Helvetica;text;html=1;fontSize=24;fontStyle=1;align=left;verticalAlign=top;fontColor=#1b1b1b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1100" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-3" value="El dueño sube su QR de Yape o Plin, EasyFut lo revisa y el jugador lo ve solo mientras paga su reserva. La base de datos revisa cada paso: aunque alguien salte la app, no pasa (migración 045)." style="fontFamily=Helvetica;text;html=1;fontSize=14;align=left;verticalAlign=top;whiteSpace=wrap;fontColor=#555060;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="1200" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-4" value="← Volver al resumen" style="fontFamily=Helvetica;text;html=1;fontSize=12;fontStyle=4;align=right;fontColor=#6d28d9;" vertex="1" parent="1" link="data:page/id,resumen">
+          <mxGeometry x="1240" y="24" width="200" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-5" value="Dueño" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=120;fillColor=#dcf5ea;strokeColor=#0f7a55;fontColor=#0f7a55;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="116" width="1785" height="294" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-6" value="EasyFut (solo)" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=120;fillColor=#eaedf1;strokeColor=#4f5b67;fontColor=#4f5b67;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="410" width="1785" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-7" value="Jugador" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=120;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#6d28d9;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="740" width="1785" height="294" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-8" value="Admin" style="fontFamily=Helvetica;swimlane;horizontal=0;html=1;startSize=120;fillColor=#fbecd6;strokeColor=#a14b06;fontColor=#a14b06;fontStyle=1;fontSize=15;swimlaneFillColor=#ffffff;collapsible=0;rounded=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1034" width="1785" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-9" value="&lt;b&gt;1.&lt;/b&gt; Pestaña Pagos → «Subir QR»: elige la captura de su QR de Yape o Plin&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;/panel/c/[id]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="qr-5">
+          <mxGeometry x="140" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-10" value="&lt;b&gt;2.&lt;/b&gt; Su celular lee el QR y lo recorta: solo el código, en un PNG limpio y sin nada pegado&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;leerQr.ts (jsQR)&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="qr-5">
+          <mxGeometry x="375" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-11" value="No sube: no es un QR, abre una página, un teléfono o una app, o no es un QR de pago (lo dice al momento)" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="qr-5">
+          <mxGeometry x="375" y="150" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-12" value="&lt;b&gt;4.&lt;/b&gt; Ve «En revisión por EasyFut» y toca «Guardar cambios». Si su contraseña tiene más de 10 min, la escribe otra vez&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#0f7a55&quot;&gt;guardar_medios_pago()&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcf5ea;strokeColor=#0f7a55;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="qr-5">
+          <mxGeometry x="845" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-13" value="Rechazado o bloqueado: ve el motivo y sube otro. Sus jugadores no lo ven: pagan con el número" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="qr-5">
+          <mxGeometry x="1550" y="150" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-14" value="&lt;b&gt;3.&lt;/b&gt; La base lo revisa otra vez: dueño con sesión verificada, sin sanción y con celular verificado; contraseña de hace menos de 10 min; hasta 5 por día y 30 en total; PNG de 160 a 1200 px, casi cuadrado, hasta 150 KB; QR de pago (EMVCo con su código de control) o texto sin enlaces; no está en otra cuenta&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;subir_qr_pago()&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="qr-6">
+          <mxGeometry x="610" y="14" width="205" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-15" value="No lo guarda y dice por qué. «requiere_clave»: pide la contraseña y lo vuelve a intentar" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="qr-6">
+          <mxGeometry x="845" y="150" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-16" value="&lt;b&gt;5.&lt;/b&gt; Lo guarda en la base (no como archivo público) y en «Cambios de pago»: solo un QR suyo que no esté rechazado&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;validar_fotos_y_pagos()&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="qr-6">
+          <mxGeometry x="1080" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-17" value="Aprobado: se muestra a sus jugadores, solo mientras pagan una reserva (abajo)" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5b67;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="qr-6">
+          <mxGeometry x="1550" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-18" value="&lt;b&gt;9.&lt;/b&gt; La base solo lo da si: es su reserva, sigue pendiente y dentro de sus 10 min, su sesión está verificada, no está sancionado, el QR está aprobado y es el de esa cancha, y no lo abrió más de 30 veces en 1 h&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#4f5b67&quot;&gt;ver_qr_pago()&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#eaedf1;strokeColor=#4f5b67;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="qr-6">
+          <mxGeometry x="375" y="150" width="205" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-19" value="&lt;b&gt;7.&lt;/b&gt; Reserva y elige Yape o Plin (páginas 02 y 03)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/c/[cancha]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="qr-7" link="data:page/id,reservar">
+          <mxGeometry x="140" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-20" value="&lt;b&gt;8.&lt;/b&gt; En su reserva toca «Ver QR para pagar»&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;/r/[código]&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="qr-7">
+          <mxGeometry x="375" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-21" value="No lo muestra: paga con el número de arriba. También si su celular lee otra cosa en la imagen (no coincide)" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#b42318;dashed=1;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;" vertex="1" parent="qr-7">
+          <mxGeometry x="375" y="150" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-22" value="&lt;b&gt;10.&lt;/b&gt; Ve el QR hasta 10 min («Ocultar»), paga y toca «Ya pagué» (página 03)&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#6d28d9&quot;&gt;QrParaPagar&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="qr-7" link="data:page/id,pago">
+          <mxGeometry x="610" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-23" value="&lt;b&gt;6.&lt;/b&gt; Aviso «1 QR de pago por aprobar» → ve la imagen y lo que dice → Aprobar, Rechazar (con motivo) o Bloquear después. No revisa su propio QR&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size:10px&quot; color=&quot;#a14b06&quot;&gt;/admin · admin_revisar_qr()&lt;/font&gt;" style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fbecd6;strokeColor=#a14b06;fontSize=12;fontColor=#1b1b1b;arcSize=10;spacing=8;align=left;verticalAlign=middle;" vertex="1" parent="qr-8">
+          <mxGeometry x="1315" y="14" width="205" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="qr-24" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="qr-9" target="qr-10">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-25" value="no" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="qr-10" target="qr-11">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-26" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="qr-10" target="qr-14">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-27" value="sí" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.3;entryX=0.5;entryY=1;" edge="1" parent="1" source="qr-14" target="qr-12">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-28" value="no" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" edge="1" parent="1" source="qr-14" target="qr-15">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="870" y="568" /><mxPoint x="870" y="613" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-29" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="qr-12" target="qr-16">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-30" value="queda en revisión" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="qr-16" target="qr-23">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-31" value="aprueba" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.7;entryX=0.5;entryY=1;" edge="1" parent="1" source="qr-23" target="qr-17">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-32" value="rechaza o bloquea" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=1;exitY=0.3;entryX=1;entryY=0.5;" edge="1" parent="1" source="qr-23" target="qr-13">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1810" y="1080" /><mxPoint x="1810" y="319" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-33" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="qr-19" target="qr-20">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-34" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="qr-20" target="qr-18">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-35" value="sí" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3b3550;fontSize=11;fontColor=#3b3550;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="qr-18" target="qr-22">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-36" value="no" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;dashed=1;strokeColor=#b42318;fontSize=11;fontColor=#b42318;labelBackgroundColor=#ffffff;exitX=0;exitY=0.8;entryX=0;entryY=0.5;" edge="1" parent="1" source="qr-18" target="qr-21">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="400" y="693" /><mxPoint x="400" y="943" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="qr-37" value="&lt;b&gt;Reglas y casos&lt;/b&gt;&lt;br&gt;• El QR se guarda en la base (qr_pagos), no como archivo, y no se edita: para cambiarlo se sube otro y vuelve a revisión. Mientras tanto, los jugadores ven el número para pagar.&lt;br&gt;• Un QR rechazado o bloqueado deja de mostrarse al momento. El mismo QR no puede estar en dos cuentas.&lt;br&gt;• El jugador lo ve solo con su reserva abierta para pagar; el dueño, los suyos y su estado; el admin, todos (página 16).&lt;br&gt;• Lo prueban flujo_completo.sql (sección 16) y la CI «App completa (navegador)», pasos 6 a 8 (docs/ci-cd.md)." style="fontFamily=Helvetica;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e6;strokeColor=#e0c070;fontSize=12;fontColor=#1b1b1b;align=left;verticalAlign=top;spacing=12;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1222" width="1785" height="118" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
