@@ -74,7 +74,8 @@ levantar() {
 
   # Como en producción: el registro se confirma con el código del correo. Sin los límites
   # de correos por hora (la prueba manda varios) y con la app en localhost:3000.
-  python3 - supabase/config.toml <<'PY'
+  local ajuste
+  if ! ajuste="$(python3 - supabase/config.toml 2>&1 <<'PY'
 import re, sys, pathlib
 
 p = pathlib.Path(sys.argv[1])
@@ -114,6 +115,11 @@ content_path = "./supabase/plantillas/codigo_ingreso.html"
 p.write_text(t, encoding="utf-8")
 print("config.toml listo")
 PY
+)"; then
+    anotar error "Ajustar config.toml" "$ajuste $(pwd): $(ls -la supabase 2>&1)"
+    return 1
+  fi
+  echo "$ajuste"
 
   # Lo que usa la app: base, cuentas, archivos, tiempo real, API y el buzón de prueba
   local registro="${RUNNER_TEMP:-/tmp}/supabase-start.log" salida=0
