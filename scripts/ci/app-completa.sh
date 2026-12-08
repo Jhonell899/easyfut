@@ -74,49 +74,93 @@ levantar() {
 
   # Como en producción: el registro se confirma con el código del correo. Sin los límites
   # de correos por hora (la prueba manda varios) y con la app en localhost:3000.
-  local ajuste
-  if ! ajuste="$(python3 - supabase/config.toml 2>&1 <<'PY'
-import re, sys, pathlib
+  # El CLI nuevo (3.x) crea supabase/config.jsonc; el antiguo, supabase/config.toml.
+  # Se ajusta el que haya, con las mismas claves.
+  local archivo ajuste
+  archivo="$(ls supabase/config.jsonc supabase/config.json supabase/config.toml 2>/dev/null | head -1)"
+  if [ -z "$archivo" ]; then
+    anotar error "Ajustar la config de Supabase" "supabase init no creó config.jsonc ni config.toml en $(pwd): $(ls -la supabase 2>&1)"
+    return 1
+  fi
+  if ! ajuste="$(python3 - "$archivo" 2>&1 <<'PY'
+import json, re, sys, pathlib
 
 p = pathlib.Path(sys.argv[1])
 t = p.read_text(encoding="utf-8")
 
-def poner(t, seccion, clave, valor):
-    m = re.search(r"(?m)^\[" + re.escape(seccion) + r"\][ \t]*$", t)
-    if not m:
-        print(f"config.toml no tenía [{seccion}]: se agrega")
-        return t + f"\n[{seccion}]\n{clave} = {valor}\n"
-    ini = m.end()
-    sig = re.search(r"(?m)^\[", t[ini:])
-    fin = ini + sig.start() if sig else len(t)
-    bloque = t[ini:fin]
-    nuevo, n = re.subn(r"(?m)^#?[ \t]*" + re.escape(clave) + r"[ \t]*=.*$", f"{clave} = {valor}", bloque, count=1)
-    if n == 0:
-        nuevo = f"\n{clave} = {valor}" + bloque
-    return t[:ini] + nuevo + t[fin:]
+AJUSTES = [
+    (("auth", "site_url"), "http://localhost:3000"),
+    (("auth", "additional_redirect_urls"), ["http://localhost:3000/**", "http://127.0.0.1:3000/**"]),
+    (("auth", "email", "enable_confirmations"), True),
+    (("auth", "email", "max_frequency"), "1s"),
+] + [(("auth", "rate_limit", c), 1000) for c in ("email_sent", "sign_in_sign_ups", "token_verifications", "token_refresh")]
 
-t = poner(t, "auth", "site_url", '"http://localhost:3000"')
-t = poner(t, "auth", "additional_redirect_urls", '["http://localhost:3000/**", "http://127.0.0.1:3000/**"]')
-t = poner(t, "auth.email", "enable_confirmations", "true")
-t = poner(t, "auth.email", "max_frequency", '"1s"')
-for clave in ("email_sent", "sign_in_sign_ups", "token_verifications", "token_refresh"):
-    t = poner(t, "auth.rate_limit", clave, "1000")
+PLANTILLAS = {
+    "confirmation": {"subject": "Tu código de EasyFut: {{ .Token }}",
+                     "content_path": "./supabase/plantillas/confirmar_registro.html"},
+    "magic_link": {"subject": "Código para entrar a EasyFut: {{ .Token }}",
+                   "content_path": "./supabase/plantillas/codigo_ingreso.html"},
+}
 
-if "[auth.email.template.confirmation]" not in t:
-    t += '''
-[auth.email.template.confirmation]
-subject = "Tu código de EasyFut: {{ .Token }}"
-content_path = "./supabase/plantillas/confirmar_registro.html"
+def sin_comentarios(s):
+    """JSONC → JSON: quita // y /* */ fuera de las cadenas y las comas finales."""
+    fuera, i, n, cadena = [], 0, len(s), False
+    while i < n:
+        c = s[i]
+        if cadena:
+            fuera.append(c)
+            if c == "\\" and i + 1 < n:
+                fuera.append(s[i + 1]); i += 2; continue
+            if c == '"':
+                cadena = False
+            i += 1; continue
+        if c == '"':
+            cadena = True; fuera.append(c); i += 1; continue
+        if s.startswith("//", i):
+            j = s.find("\n", i); i = n if j < 0 else j; continue
+        if s.startswith("/*", i):
+            j = s.find("*/", i + 2); i = n if j < 0 else j + 2; continue
+        fuera.append(c); i += 1
+    return re.sub(r",(\s*[}\]])", r"\1", "".join(fuera))
 
-[auth.email.template.magic_link]
-subject = "Código para entrar a EasyFut: {{ .Token }}"
-content_path = "./supabase/plantillas/codigo_ingreso.html"
-'''
+if p.suffix in (".jsonc", ".json"):
+    d = json.loads(sin_comentarios(t))
+    def poner(ruta, valor):
+        nodo = d
+        for k in ruta[:-1]:
+            nodo = nodo.setdefault(k, {})
+        nodo[ruta[-1]] = valor
+    for ruta, valor in AJUSTES:
+        poner(ruta, valor)
+    for nombre, plantilla in PLANTILLAS.items():
+        poner(("auth", "email", "template", nombre), plantilla)
+    t = json.dumps(d, ensure_ascii=False, indent=2) + "\n"
+else:
+    def poner(t, seccion, clave, valor):
+        m = re.search(r"(?m)^\[" + re.escape(seccion) + r"\][ \t]*$", t)
+        if not m:
+            print(f"{p.name} no tenía [{seccion}]: se agrega")
+            return t + f"\n[{seccion}]\n{clave} = {valor}\n"
+        ini = m.end()
+        sig = re.search(r"(?m)^\[", t[ini:])
+        fin = ini + sig.start() if sig else len(t)
+        bloque = t[ini:fin]
+        nuevo, n = re.subn(r"(?m)^#?[ \t]*" + re.escape(clave) + r"[ \t]*=.*$", f"{clave} = {valor}", bloque, count=1)
+        if n == 0:
+            nuevo = f"\n{clave} = {valor}" + bloque
+        return t[:ini] + nuevo + t[fin:]
+    for ruta, valor in AJUSTES:
+        t = poner(t, ".".join(ruta[:-1]), ruta[-1], json.dumps(valor, ensure_ascii=False))
+    for nombre, plantilla in PLANTILLAS.items():
+        seccion = f"auth.email.template.{nombre}"
+        if f"[{seccion}]" not in t:
+            t += f"\n[{seccion}]\n" + "".join(f"{k} = {json.dumps(v, ensure_ascii=False)}\n" for k, v in plantilla.items())
+
 p.write_text(t, encoding="utf-8")
-print("config.toml listo")
+print(f"{p.name} listo")
 PY
 )"; then
-    anotar error "Ajustar config.toml" "$ajuste $(pwd): $(ls -la supabase 2>&1)"
+    anotar error "Ajustar la config de Supabase" "$ajuste ($archivo)"
     return 1
   fi
   echo "$ajuste"
