@@ -8,7 +8,7 @@
 //   6. Dueño: un QR con enlace se rechaza; sube su QR de pago y lo guarda
 //   7. Admin: entra con código y aprueba el QR
 //   8. Jugador: en su reserva nueva ve el QR aprobado para pagar
-import { test, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { codigoDelCorreo, contarPantallas, jugadorNuevo, pngDeQr, qrDePago, vaciarCorreos, variable } from "./ayuda";
 
 test.describe.configure({ mode: "serial" });
@@ -218,6 +218,21 @@ test("5. Dueño: entra con código en un dispositivo nuevo y confirma el pago", 
   await expect(jugador.getByText(CANCHA).first()).toBeVisible();
 });
 
+/**
+ * Cambiar a dónde llega el dinero pide la contraseña si no es reciente (requiere_clave): si sale
+ * el aviso, la escribe y confirma. Luego tiene que verse `listo` (y no un error de permiso).
+ */
+async function siPideClave(page: Page, listo: Locator, clave: string) {
+  const dialogo = page.getByRole("heading", { name: "Confirma con tu contraseña" });
+  await expect(listo.or(dialogo).first()).toBeVisible();
+  if (await dialogo.isVisible()) {
+    await page.getByLabel("Contraseña de tu cuenta").fill(clave);
+    await page.getByRole("button", { name: "Confirmar y guardar" }).click();
+    await expect(dialogo).toBeHidden();
+  }
+  await expect(listo).toBeVisible();
+}
+
 // ---------------------------------------------------------------------------
 test("6. Dueño: un QR con enlace se rechaza; sube su QR de pago y lo guarda", async ({ browser }) => {
   const page = await pantalla(browser, "dueno");
@@ -230,18 +245,13 @@ test("6. Dueño: un QR con enlace se rechaza; sube su QR de pago y lo guarda", a
   await expect(page.getByRole("alert").filter({ hasText: "no a un pago" })).toBeVisible();
 
   // El QR de cobro (EMVCo, como el de Yape o Plin)
+  // Entró con el código del correo (sin contraseña en esta sesión): la base pide la contraseña
   await archivo.setInputFiles({ name: "qr-yape.png", mimeType: "image/png", buffer: await pngDeQr(qrDePago(YAPE_DUENO)) });
-  await expect(page.getByText("En revisión por EasyFut")).toBeVisible();
+  await siPideClave(page, page.getByText("En revisión por EasyFut"), DUENO.clave);
   await expect(page.getByRole("img", { name: "Tu QR de pago" })).toBeVisible();
 
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  // Si la contraseña ya no es reciente, la base la pide otra vez (requiere_clave)
-  const clave = page.getByRole("heading", { name: "Confirma con tu contraseña" });
-  if (await clave.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await page.getByLabel("Contraseña de tu cuenta").fill(DUENO.clave);
-    await page.getByRole("button", { name: "Confirmar y guardar" }).click();
-  }
-  await expect(page.getByText("Cambios guardados.")).toBeVisible();
+  await siPideClave(page, page.getByText("Cambios guardados."), DUENO.clave);
 });
 
 // ---------------------------------------------------------------------------
