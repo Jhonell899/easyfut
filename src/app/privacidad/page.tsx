@@ -3,16 +3,15 @@ import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Política de privacidad" };
 
-// BORRADOR basado en los datos que la app realmente guarda (hasta la migración 046). Antes de
-// lanzar, revísalo con un abogado (Ley 29733 de Protección de Datos Personales y su reglamento):
-// sobre todo la edad mínima, la inscripción del banco de datos en la ANPD y los plazos. Si la app
-// empieza a guardar algo nuevo, pide otro permiso o usa otro proveedor, agrégalo aquí y cambia
-// VERSION_LEGAL (src/lib/empresa.ts).
+// Basado en los datos que la app realmente guarda (hasta la migración 046), según la Ley 29733 de
+// Protección de Datos Personales y su reglamento. Cuenta qué datos se guardan, sin detallar cómo
+// funcionan las protecciones (límites, revisiones internas). Si la app empieza a guardar algo nuevo,
+// pide otro permiso o usa otro proveedor, agrégalo aquí y cambia VERSION_LEGAL (src/lib/empresa.ts).
 const SECCIONES: Seccion[] = [
   {
     titulo: "Quién es responsable de tus datos",
     parrafos: [
-      `${EMPRESA.responsable}, RUC ${EMPRESA.ruc}${EMPRESA.domicilio ? `, con domicilio en ${EMPRESA.domicilio}` : ""}. Contacto: ${EMPRESA.contactoEmail}.`,
+      `${EMPRESA.responsable}, RUC ${EMPRESA.ruc}. Contacto: ${EMPRESA.contactoEmail}.`,
       `Tus datos forman parte del banco de datos personales «${EMPRESA.bancoDatos}»${
         EMPRESA.registroAnpd
           ? `, inscrito en el Registro Nacional de Protección de Datos Personales con el código ${EMPRESA.registroAnpd}`
@@ -27,7 +26,7 @@ const SECCIONES: Seccion[] = [
       "Tus reservas: cancha, fecha, hora, monto, forma de pago y estado; el número de operación que escribes al avisar un pago y cada paso de ese pago (aviso, confirmación, reclamo o devolución).",
       "Si eres rentador: la información de tus canchas (dirección, ubicación, fotos, horarios, precios y medios de pago), tus créditos y tus recargas con su número de operación. Si subes el QR de tu Yape o Plin, guardamos solo el código recortado (no la captura completa), lo que dice y cuándo lo revisó EasyFut.",
       "Tus mensajes: los chats con el rentador o con otros jugadores («Falta un jugador»), los reportes que haces y las conversaciones con EasyFut sobre un caso.",
-      "Seguridad: la IP y el navegador de los dispositivos desde los que entras (para la verificación en dos pasos), la IP desde la que se hace una reserva (para evitar reservas falsas), cuándo confirmaste tu contraseña y los intentos fallidos (para bloquear a quien intente adivinarla), el registro de movimientos de créditos, y las faltas y sanciones de tu cuenta.",
+      "Seguridad: la IP y el navegador desde los que usas EasyFut y un registro de la actividad de tu cuenta (accesos, movimientos de créditos, faltas y sanciones), para proteger tu cuenta y evitar fraudes.",
       "Avisos: si activas los avisos en tu celular, la dirección que da tu navegador para recibirlos.",
       "Tu ubicación: si tocas «Mostrar canchas más cercanas a mí», tu ubicación se usa en tu propio celular para calcular distancias. Para ordenar los partidos que buscan jugador se envía una ubicación aproximada (unos 100 metros) solo en ese momento: no se guarda.",
       "Tu aceptación: qué versión de estos textos aceptaste al crear tu cuenta y cuándo.",
@@ -46,7 +45,7 @@ const SECCIONES: Seccion[] = [
       "Al crear tu cuenta marcas una casilla para decir que leíste y aceptas esta política y los Términos y condiciones. Sin esa casilla no se crea la cuenta.",
       "Para crear una cuenta debes tener 14 años o más. Si tienes menos de 18, hazlo con el conocimiento de tus padres o tutores.",
       "Tu nombre, correo, celular y contraseña son necesarios para crear la cuenta y reservar: sin ellos no podemos darte el servicio. Lo demás (ubicación, avisos, fotos) es opcional.",
-      "Puedes retirar tu consentimiento cuando quieras (ver «Tus derechos»): dejamos de usar tus datos y eliminamos tu cuenta, salvo lo que debamos guardar por ley o mientras haya un reclamo abierto.",
+      "Puedes retirar tu consentimiento cuando quieras escribiéndonos (ver «Tus derechos»): dejamos de usar tus datos y eliminamos tu cuenta, salvo lo que debamos guardar por ley o mientras haya un reclamo abierto.",
       "Si algún día quisiéramos usar tus datos para algo nuevo, te lo pediremos aparte.",
     ],
   },
@@ -98,7 +97,8 @@ const SECCIONES: Seccion[] = [
   {
     titulo: "Tus derechos",
     parrafos: [
-      `Puedes pedir el acceso a tus datos (saber cuáles tenemos), su rectificación (corregirlos), su cancelación (eliminarlos, incluida tu cuenta) u oponerte a que los usemos, y también retirar tu consentimiento. Escribe a ${EMPRESA.contactoEmail} desde el correo de tu cuenta.`,
+      `Puedes pedir el acceso a tus datos (saber cuáles tenemos), su rectificación (corregirlos), su cancelación (eliminarlos) u oponerte a que los usemos, y también retirar tu consentimiento. Escribe a ${EMPRESA.contactoEmail} desde el correo de tu cuenta.`,
+      `Para eliminar tu cuenta, escríbenos a ${EMPRESA.contactoEmail} desde el correo de tu cuenta con el asunto «Eliminar mi cuenta». La eliminamos junto con tus datos, salvo lo que debamos guardar por ley o mientras haya una reserva, un pago o un reclamo pendiente, y te avisamos cuando esté hecho.`,
       "Responderemos en un máximo de 20 días hábiles si pides acceso y de 10 días hábiles si pides rectificación, cancelación u oposición, como indica el reglamento de la Ley 29733.",
       "Si no estás conforme con nuestra respuesta, puedes acudir a la Autoridad Nacional de Protección de Datos Personales.",
     ],

@@ -3,9 +3,9 @@ import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Términos y condiciones" };
 
-// BORRADOR: describe cómo funciona hoy la app (hasta la migración 046). Antes de lanzar,
-// hazlo revisar por un abogado (sobre todo la edad mínima). Si cambia cómo funciona algo, cambia
-// también este texto y VERSION_LEGAL (src/lib/empresa.ts).
+// Describe cómo funciona hoy la app (hasta la migración 046), sin detallar cómo funcionan las
+// protecciones. Si cambia cómo funciona algo, cambia también este texto y VERSION_LEGAL
+// (src/lib/empresa.ts).
 const SECCIONES: Seccion[] = [
   {
     titulo: "Qué es EasyFut",
@@ -55,7 +55,7 @@ const SECCIONES: Seccion[] = [
     titulo: "Uso correcto y sanciones",
     parrafos: [
       "No está permitido hacer reservas falsas, avisar pagos que no se hicieron, usar números de otras personas, publicar canchas que no administras, ni acosar, estafar o enviar spam en los chats.",
-      "Para proteger a los demás usuarios hay límites automáticos (por ejemplo, de reservas sin pagar y de mensajes por minuto), y los rentadores o EasyFut pueden bloquear números que incumplan estas reglas.",
+      "Para proteger a los demás usuarios hay límites automáticos, y los rentadores o EasyFut pueden bloquear números que incumplan estas reglas.",
       `EasyFut puede suspender una cuenta por acoso, estafa, spam, faltas repetidas, pagos falsos u otro incumplimiento de estas condiciones, por 3, 7 o 30 días o sin fecha de término. Mientras dure, no puedes reservar, apuntarte a partidos ni escribir en los chats; si eres rentador, tus canchas se pausan y vuelven cuando termina. En tu cuenta verás el motivo y hasta cuándo. Para reclamar, escribe a ${EMPRESA.contactoEmail}.`,
     ],
   },
