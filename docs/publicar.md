@@ -135,8 +135,9 @@ Alonso ya no está en el proyecto. Su cambio del 30-nov (`f85ebcd`) se juntó en
       (`usuarios`, `tarifas_horarias`) responden bien. En localhost: botón Lista / Mapa,
       términos y privacidad, sin errores en la consola.
 - [x] Subir `jhonell`.
-- [ ] Ver el mapa con puntos y el panel del dueño (ingresos y «N con aviso»): la única cancha
-      activa de testfut no tiene ubicación, y el panel necesita entrar con un dueño de prueba.
+- [ ] Ver el panel del dueño (ingresos y «N con aviso»): necesita entrar con un dueño de prueba.
+      (El mapa de la portada, botón Lista / Mapa, se quitó el 9-dic-2026; el mapa de cada cancha
+      y el del asistente del dueño siguen.)
 
 ## Paso 2 · Antes de tocar producción
 

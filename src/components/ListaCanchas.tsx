@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { COLUMNAS_CANCHA } from "@/lib/columnasCancha";
@@ -9,11 +8,6 @@ import { fmtFecha, hoyLima, sumarDias } from "@/lib/horario";
 import TarjetaCancha, { DEPORTES, type Cancha, type Confianza } from "@/components/TarjetaCancha";
 import { distanciaKm, puntoDe, useMiUbicacion } from "@/lib/ubicacion";
 import BuscanJugador from "@/components/BuscanJugador";
-
-const MapaCanchas = dynamic(() => import("@/components/MapaCanchas"), {
-  ssr: false,
-  loading: () => <div className="h-[420px] animate-pulse rounded-3xl bg-slate-100" />,
-});
 
 type Filtro = { clave: string; texto: string; cumple: (c: Cancha) => boolean };
 
@@ -56,7 +50,6 @@ export default function ListaCanchas({
   const [buscar, setBuscar] = useState("");
   const [distrito, setDistrito] = useState("");
   const [orden, setOrden] = useState<"recomendado" | "precio">("recomendado");
-  const [vista, setVista] = useState<"lista" | "mapa">("lista");
   const { punto, estado, pedir } = useMiUbicacion();
 
   // Paginación y búsqueda remota
@@ -398,31 +391,9 @@ export default function ListaCanchas({
           </div>
         </div>
 
-        {/* Botón de ubicación y cambio entre lista y mapa */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Botón de ubicación */}
+        <div className="flex flex-wrap items-center gap-3">
           <BotonUbicacion estado={estado} onPedir={pedir} />
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-bold" role="group" aria-label="Modo de vista">
-            <button
-              type="button"
-              onClick={() => setVista("lista")}
-              aria-pressed={vista === "lista"}
-              className={`rounded-lg px-3 py-1.5 transition-all ${
-                vista === "lista" ? "bg-white text-violet-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Lista
-            </button>
-            <button
-              type="button"
-              onClick={() => setVista("mapa")}
-              aria-pressed={vista === "mapa"}
-              className={`rounded-lg px-3 py-1.5 transition-all ${
-                vista === "mapa" ? "bg-white text-violet-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Mapa
-            </button>
-          </div>
         </div>
 
         {/* Filtros de modalidad / deporte */}
@@ -469,16 +440,12 @@ export default function ListaCanchas({
         </p>
       )}
 
-      {/* Vista Lista o Mapa Interactivo */}
-      {vista === "mapa" ? (
-        <MapaCanchas canchas={visibles.map((v) => v.c)} miUbicacion={punto} />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {visibles.map(({ c, km }) => (
-            <TarjetaCancha key={c.id} cancha={c} km={km} confianza={confianza[c.id]} libre={libres?.[c.id]} />
-          ))}
-        </div>
-      )}
+      {/* Lista de canchas */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        {visibles.map(({ c, km }) => (
+          <TarjetaCancha key={c.id} cancha={c} km={km} confianza={confianza[c.id]} libre={libres?.[c.id]} />
+        ))}
+      </div>
 
       {/* Botón para cargar más canchas */}
       {hayMas && visibles.length > 0 && (
