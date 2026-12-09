@@ -185,7 +185,8 @@ Alonso ya no está en el proyecto. Su cambio del 30-nov (`f85ebcd`) se juntó en
 - [ ] **Vercel → Settings → Environment Variables** (Production), con los valores de producción:
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la publicable), 
   `NEXT_PUBLIC_VERIFICACION_AUTOMATICA` = `0`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`,
-  `VAPID_PRIVATE_KEY`, `VAPID_CONTACTO`, `PUSH_CLAVE`.
+  `VAPID_PRIVATE_KEY`, `VAPID_CONTACTO`, `PUSH_CLAVE`. Para la privacidad (opcionales hasta
+  tenerlos): `NEXT_PUBLIC_EMPRESA_DOMICILIO` y `NEXT_PUBLIC_EMPRESA_REGISTRO_ANPD`.
   Nunca la clave secreta de Supabase.
 - [ ] Pull request **`jhonell` → `main`** en GitHub. Revisar que solo traiga lo esperado.
 - [ ] La CI y el CD en verde (`docs/ci-cd.md`): **Tipos, pruebas y build**, **Base de datos**,

@@ -7,6 +7,7 @@ import { clienteCorreo, enlaceDeVuelta } from "@/lib/clienteCorreo";
 import { registrarEnvio } from "@/lib/dispositivo";
 import { crearSecreto, guardarEspera } from "@/lib/aprobacion";
 import CampoTexto from "@/components/CampoTexto";
+import { VERSION_LEGAL } from "@/lib/empresa";
 import EsperarEnlace from "@/components/EsperarEnlace";
 
 type Tipo = "cliente" | "dueno";
@@ -61,6 +62,7 @@ export default function FormularioRegistro({
   const [celular, setCelular] = useState("");
   const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
+  const [acepta, setAcepta] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verificando, setVerificando] = useState(false);
@@ -70,7 +72,7 @@ export default function FormularioRegistro({
 
   const celularLimpio = celular.replace(/\D/g, "");
   const celularValido = /^9\d{8}$/.test(celularLimpio);
-  const valido = nombre.trim().length >= 2 && celularValido && correo && clave.length >= 8;
+  const valido = nombre.trim().length >= 2 && celularValido && correo && clave.length >= 8 && acepta;
 
   const destino = siguiente?.startsWith("/") ? siguiente : "/";
 
@@ -101,6 +103,8 @@ export default function FormularioRegistro({
           nombre: nombre.trim(),
           celular: celularLimpio,
           rol: tipo,
+          // Qué versión de los Términos y la Privacidad aceptó (la fecha es la de la cuenta)
+          acepta_legal: VERSION_LEGAL,
           ...(espera ? { huella_espera: espera.huella } : {}),
         },
         emailRedirectTo: enlaceDeVuelta(destino, { registro: true }),
@@ -236,6 +240,28 @@ export default function FormularioRegistro({
         </div>
       )}
 
+      {/* Consentimiento expreso (Ley 29733): sin marcarla no se crea la cuenta */}
+      <label className="flex items-start gap-3 rounded-xl border border-[#E3E3E3] bg-white p-3 text-sm leading-5 text-[#3F3F46]">
+        <input
+          type="checkbox"
+          checked={acepta}
+          onChange={(e) => setAcepta(e.target.checked)}
+          required
+          className="mt-0.5 h-5 w-5 shrink-0 accent-[#6D28D9]"
+        />
+        <span>
+          Tengo 14 años o más y acepto los{" "}
+          <Link href="/terminos" target="_blank" className="font-bold text-[#6D28D9] underline">
+            Términos y condiciones
+          </Link>{" "}
+          y la{" "}
+          <Link href="/privacidad" target="_blank" className="font-bold text-[#6D28D9] underline">
+            Política de privacidad
+          </Link>
+          .
+        </span>
+      </label>
+
       {error && (
         <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
           {error}
@@ -249,18 +275,6 @@ export default function FormularioRegistro({
       >
         {enviando ? "Creando cuenta…" : tipo === "dueno" ? "Crear cuenta de rentador" : "Crear cuenta"}
       </button>
-
-      <p className="text-center text-xs text-[#6B7280]">
-        Al crear tu cuenta aceptas los{" "}
-        <Link href="/terminos" target="_blank" className="underline">
-          Términos
-        </Link>{" "}
-        y la{" "}
-        <Link href="/privacidad" target="_blank" className="underline">
-          Política de privacidad
-        </Link>
-        .
-      </p>
 
       <p className="text-center text-sm text-[#5A5A5A]">
         ¿Ya tienes cuenta?{" "}

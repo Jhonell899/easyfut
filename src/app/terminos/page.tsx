@@ -3,8 +3,9 @@ import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Términos y condiciones" };
 
-// BORRADOR: describe cómo funciona hoy la app (hasta la migración 045). Antes de lanzar,
-// hazlo revisar por un abogado. Si cambia cómo funciona algo, cambia también este texto.
+// BORRADOR: describe cómo funciona hoy la app (hasta la migración 046). Antes de lanzar,
+// hazlo revisar por un abogado (sobre todo la edad mínima). Si cambia cómo funciona algo, cambia
+// también este texto y VERSION_LEGAL (src/lib/empresa.ts).
 const SECCIONES: Seccion[] = [
   {
     titulo: "Qué es EasyFut",
@@ -16,6 +17,7 @@ const SECCIONES: Seccion[] = [
   {
     titulo: "Cuentas",
     parrafos: [
+      "Para crear una cuenta debes tener 14 años o más; si tienes menos de 18, usa EasyFut con el conocimiento de tus padres o tutores. Al crearla marcas que aceptas estos términos y la Política de privacidad.",
       "Para reservar, apuntarte a un partido o publicar canchas necesitas una cuenta con tu correo confirmado. Para reservar necesitas además un celular vinculado a tu cuenta; cuando EasyFut active la verificación por SMS, ese celular debe confirmarse con un código. Un celular verificado solo puede estar en una cuenta.",
       "Para publicar canchas tu celular debe estar verificado. Cada cancha se administra solo desde la cuenta de su rentador.",
       "Cuando entras desde un dispositivo nuevo te pedimos un código que llega a tu correo. Eres responsable de la veracidad de tus datos y del uso de tu cuenta: no compartas tu contraseña ni tus códigos.",
@@ -75,7 +77,7 @@ const SECCIONES: Seccion[] = [
   {
     titulo: "Cambios y contacto",
     parrafos: [
-      "Podemos actualizar estos términos; la fecha de arriba indica la última versión. Si sigues usando EasyFut después de un cambio, se entiende que lo aceptas.",
+      "Podemos actualizar estos términos; la fecha de arriba indica la última versión. Si el cambio es importante te avisaremos en la app; si sigues usando EasyFut después del aviso, se entiende que lo aceptas.",
       `Consultas y reclamos: ${EMPRESA.contactoEmail}.`,
     ],
   },
@@ -85,7 +87,7 @@ export default function Terminos() {
   return (
     <PaginaLegal
       titulo="Términos y condiciones"
-      actualizado="diciembre de 2026"
+      actualizado="9 de diciembre de 2026"
       intro="Al usar EasyFut aceptas estas condiciones. Están escritas en lenguaje sencillo para que sepas exactamente cómo funciona."
       secciones={SECCIONES}
       otro={{ href: "/privacidad", texto: "Política de privacidad" }}

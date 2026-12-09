@@ -165,8 +165,12 @@ test("3. Jugador: crea su cuenta con el código del correo", async ({ browser })
   await page.getByLabel("Celular").fill(JUGADOR.celular);
   await page.locator('input[type="email"]').fill(JUGADOR.correo);
   await page.locator('input[autocomplete="new-password"]').fill(JUGADOR.clave);
+  // Sin aceptar los Términos y la Privacidad el botón no se activa
+  const crear = page.getByRole("button", { name: "Crear cuenta", exact: true });
+  await expect(crear).toBeDisabled();
+  await page.getByRole("checkbox", { name: /acepto los Términos y condiciones/ }).check();
   await vaciarCorreos();
-  await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+  await crear.click();
 
   const campoCodigo = page.getByLabel("Código del correo");
   await expect(campoCodigo).toBeVisible();

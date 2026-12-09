@@ -3,13 +3,22 @@ import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Política de privacidad" };
 
-// BORRADOR basado en los datos que la app realmente guarda (hasta la migración 045). Antes de
-// lanzar, revísalo con un abogado (Ley 29733 de Protección de Datos Personales). Si la app
-// empieza a guardar algo nuevo o usa otro proveedor, agrégalo aquí.
+// BORRADOR basado en los datos que la app realmente guarda (hasta la migración 046). Antes de
+// lanzar, revísalo con un abogado (Ley 29733 de Protección de Datos Personales y su reglamento):
+// sobre todo la edad mínima, la inscripción del banco de datos en la ANPD y los plazos. Si la app
+// empieza a guardar algo nuevo, pide otro permiso o usa otro proveedor, agrégalo aquí y cambia
+// VERSION_LEGAL (src/lib/empresa.ts).
 const SECCIONES: Seccion[] = [
   {
     titulo: "Quién es responsable de tus datos",
-    parrafos: [`${EMPRESA.responsable}, RUC ${EMPRESA.ruc}. Contacto: ${EMPRESA.contactoEmail}.`],
+    parrafos: [
+      `${EMPRESA.responsable}, RUC ${EMPRESA.ruc}${EMPRESA.domicilio ? `, con domicilio en ${EMPRESA.domicilio}` : ""}. Contacto: ${EMPRESA.contactoEmail}.`,
+      `Tus datos forman parte del banco de datos personales «${EMPRESA.bancoDatos}»${
+        EMPRESA.registroAnpd
+          ? `, inscrito en el Registro Nacional de Protección de Datos Personales con el código ${EMPRESA.registroAnpd}`
+          : ""
+      }, y se tratan según la Ley 29733 de Protección de Datos Personales y su reglamento.`,
+    ],
   },
   {
     titulo: "Qué datos guardamos",
@@ -18,16 +27,44 @@ const SECCIONES: Seccion[] = [
       "Tus reservas: cancha, fecha, hora, monto, forma de pago y estado; el número de operación que escribes al avisar un pago y cada paso de ese pago (aviso, confirmación, reclamo o devolución).",
       "Si eres rentador: la información de tus canchas (dirección, ubicación, fotos, horarios, precios y medios de pago), tus créditos y tus recargas con su número de operación. Si subes el QR de tu Yape o Plin, guardamos solo el código recortado (no la captura completa), lo que dice y cuándo lo revisó EasyFut.",
       "Tus mensajes: los chats con el rentador o con otros jugadores («Falta un jugador»), los reportes que haces y las conversaciones con EasyFut sobre un caso.",
-      "Seguridad: la IP y el navegador de los dispositivos desde los que entras (para la verificación en dos pasos), la IP desde la que se hace una reserva (para evitar reservas falsas), el registro de movimientos de créditos, y las faltas y sanciones de tu cuenta.",
+      "Seguridad: la IP y el navegador de los dispositivos desde los que entras (para la verificación en dos pasos), la IP desde la que se hace una reserva (para evitar reservas falsas), cuándo confirmaste tu contraseña y los intentos fallidos (para bloquear a quien intente adivinarla), el registro de movimientos de créditos, y las faltas y sanciones de tu cuenta.",
       "Avisos: si activas los avisos en tu celular, la dirección que da tu navegador para recibirlos.",
-      "Tu ubicación: si tocas \"Ver canchas cerca de mí\", tu ubicación se usa en tu propio celular para calcular distancias. Para ordenar los partidos que buscan jugador se envía una ubicación aproximada (unos 100 metros) solo en ese momento: no se guarda.",
+      "Tu ubicación: si tocas «Mostrar canchas más cercanas a mí», tu ubicación se usa en tu propio celular para calcular distancias. Para ordenar los partidos que buscan jugador se envía una ubicación aproximada (unos 100 metros) solo en ese momento: no se guarda.",
+      "Tu aceptación: qué versión de estos textos aceptaste al crear tu cuenta y cuándo.",
     ],
   },
   {
     titulo: "Para qué los usamos",
     parrafos: [
       "Para crear y proteger tu cuenta, gestionar tus reservas y pagos, que el rentador pueda contactarte y confirmar tu pago, mostrarte los partidos que buscan jugador, enviarte los códigos y avisos que pidas, atender reportes y reclamos, y prevenir abusos (reservas falsas, pagos falsos, acoso o estafas).",
-      "No vendemos tus datos ni los usamos para publicidad de terceros.",
+      "Solo pedimos los datos que la app necesita para funcionar. No los usamos para nada que no esté en esta política: no vendemos tus datos, no los usamos para publicidad (nuestra ni de terceros) y no usamos herramientas de analítica o seguimiento.",
+    ],
+  },
+  {
+    titulo: "Tu consentimiento",
+    parrafos: [
+      "Al crear tu cuenta marcas una casilla para decir que leíste y aceptas esta política y los Términos y condiciones. Sin esa casilla no se crea la cuenta.",
+      "Para crear una cuenta debes tener 14 años o más. Si tienes menos de 18, hazlo con el conocimiento de tus padres o tutores.",
+      "Tu nombre, correo, celular y contraseña son necesarios para crear la cuenta y reservar: sin ellos no podemos darte el servicio. Lo demás (ubicación, avisos, fotos) es opcional.",
+      "Puedes retirar tu consentimiento cuando quieras (ver «Tus derechos»): dejamos de usar tus datos y eliminamos tu cuenta, salvo lo que debamos guardar por ley o mientras haya un reclamo abierto.",
+      "Si algún día quisiéramos usar tus datos para algo nuevo, te lo pediremos aparte.",
+    ],
+  },
+  {
+    titulo: "Permisos que pide la app",
+    parrafos: [
+      "EasyFut pide un permiso solo cuando tocas el botón que lo necesita, y todos son opcionales: si dices que no, el resto de la app funciona igual.",
+      "Ubicación: al tocar «Mostrar canchas más cercanas a mí», para ordenar las canchas y los partidos por distancia. No la guardamos.",
+      "Notificaciones: si activas los avisos, para contarte lo que pasa con tus reservas y tus pagos aunque EasyFut esté cerrado.",
+      "Fotos y archivos (o la cámara): solo si eres rentador, al subir las fotos de tu cancha o el QR de tu Yape o Plin. Solo se sube la imagen que eliges.",
+      "Puedes quitar cualquier permiso cuando quieras desde la configuración de tu navegador o de tu celular.",
+    ],
+  },
+  {
+    titulo: "Cookies y datos en tu dispositivo",
+    parrafos: [
+      "Usamos solo las cookies y el almacenamiento que la app necesita para funcionar: mantener tu sesión abierta, recordar que este dispositivo ya se verificó con el código de tu correo y si estás en modo jugador o rentador, y guardar en tu propio dispositivo borradores y preferencias.",
+      "No usamos cookies de publicidad ni de analítica. Si borras las cookies, tendrás que volver a ingresar y verificar el dispositivo.",
     ],
   },
   {
@@ -47,7 +84,7 @@ const SECCIONES: Seccion[] = [
     parrafos: [
       "Supabase (base de datos, cuentas y fotos), Vercel (donde funciona la app), Google (envío de correos desde Gmail) y GitHub (copias de seguridad cifradas). Si activas los avisos, los entrega el servicio de tu navegador (Google, Apple, Mozilla o Microsoft). Cuando se active la verificación por SMS, los códigos los envía Twilio.",
       "OpenStreetMap muestra los mapas y, cuando un rentador escribe la dirección de su cancha, ayuda a ubicarla. Al ver un mapa, tu navegador le pide las imágenes directamente.",
-      "Estos proveedores pueden guardar o procesar datos fuera del Perú. Solo reciben lo necesario para su servicio.",
+      "Estos proveedores pueden guardar o procesar datos fuera del Perú (por ejemplo, en Estados Unidos). Solo reciben lo necesario para su servicio.",
     ],
   },
   {
@@ -61,8 +98,15 @@ const SECCIONES: Seccion[] = [
   {
     titulo: "Tus derechos",
     parrafos: [
-      `Puedes pedir acceso, corrección o eliminación de tus datos, u oponerte a su uso, escribiendo a ${EMPRESA.contactoEmail}. Responderemos dentro de los plazos de la Ley 29733.`,
+      `Puedes pedir el acceso a tus datos (saber cuáles tenemos), su rectificación (corregirlos), su cancelación (eliminarlos, incluida tu cuenta) u oponerte a que los usemos, y también retirar tu consentimiento. Escribe a ${EMPRESA.contactoEmail} desde el correo de tu cuenta.`,
+      "Responderemos en un máximo de 20 días hábiles si pides acceso y de 10 días hábiles si pides rectificación, cancelación u oposición, como indica el reglamento de la Ley 29733.",
       "Si no estás conforme con nuestra respuesta, puedes acudir a la Autoridad Nacional de Protección de Datos Personales.",
+    ],
+  },
+  {
+    titulo: "Cambios a esta política",
+    parrafos: [
+      "Si cambiamos esta política, actualizamos la fecha de arriba. Si el cambio es importante o es un uso nuevo de tus datos, te avisaremos en la app y te pediremos aceptarlo otra vez.",
     ],
   },
 ];
@@ -71,8 +115,8 @@ export default function Privacidad() {
   return (
     <PaginaLegal
       titulo="Política de privacidad"
-      actualizado="diciembre de 2026"
-      intro="Te contamos de forma clara qué datos guarda EasyFut, para qué y quién puede verlos."
+      actualizado="9 de diciembre de 2026"
+      intro="Te contamos de forma clara qué datos guarda EasyFut, para qué, quién puede verlos y cómo ejercer tus derechos."
       secciones={SECCIONES}
       otro={{ href: "/terminos", texto: "Términos y condiciones" }}
     />
