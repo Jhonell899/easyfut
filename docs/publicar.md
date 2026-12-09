@@ -99,9 +99,9 @@ flowchart TD
 - [x] Ejecutar `040_celular_con_sms.sql`, `041_vista_cuentas.sql` y `042_actividad_admin.sql` en
       testfut y volver a correr la prueba completa: **218 de 218** el 3-dic-2026.
 - [x] Ejecutar `043_buscan_jugador.sql` en testfut (3-dic-2026).
-- [ ] Ejecutar `044_sanciones.sql` en testfut.
-- [ ] Ejecutar `045_qr_de_pago.sql` en testfut.
-- [ ] Ejecutar `046_confirmar_clave.sql` en testfut (sin ella, la ventana «Confirma con tu
+- [x] Ejecutar `044_sanciones.sql` en testfut (9-dic-2026).
+- [x] Ejecutar `045_qr_de_pago.sql` en testfut (9-dic-2026).
+- [x] Ejecutar `046_confirmar_clave.sql` en testfut, 9-dic-2026 (sin ella, la ventana «Confirma con tu
       contraseña» de la app nueva no funciona).
 - [ ] Volver a correr la prueba completa con las secciones 14 («Falta un jugador»), 15
       (sanciones), 16 (QR de pago) y 17 («Confirma con tu contraseña»): debe dar **354 de 354**.
