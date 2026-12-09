@@ -55,7 +55,7 @@ Cuando ejecutes una, cambia su estado aquí (⏳ → ✅) y haz commit.
 
 **Prueba completa:** `supabase/pruebas/flujo_completo.sql` recorre todos los flujos en la base de prueba y lo deshace todo al final (sale en rojo a propósito con el resultado). Córrela después de cada migración.
 Última corrida: **218 de 218 bien ✅** en la base de prueba, con todas hasta la 042 (3-dic-2026). Con la 043 suma la sección 14 (44 pruebas más) y con la 044 la sección 15 (32 más): **294**; con la 045 la sección 16 (43 más): **337**; con la 046 la sección 17 (17 más): **354** en total.
-En la **CI** (`docs/ci-cd.md`) corre sola en cada subida sobre un Supabase vacío con todas las migraciones: **337 de 337 ✅** el 5-dic-2026, con la 044 y la 045.
+En la **CI** (`docs/ci-cd.md`) corre sola en cada subida sobre un Supabase vacío con todas las migraciones: **354 de 354 ✅** el 9-dic-2026, con la 044, la 045 y la 046 (y el recorrido en el navegador, 8 de 8).
 
 > Desde la 019, las migraciones 001–018 muestran los **nombres antiguos**. Los nombres actuales están en la 019 y en el diagrama de la base de datos.
 
