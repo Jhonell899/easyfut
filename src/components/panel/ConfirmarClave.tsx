@@ -4,10 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/sesionNavegador";
 import { BotonVerClave, useVerClave } from "@/components/ui/VerClave";
 
+// Lo que responde confirmar_clave cuando no puede comprobarla
+const ERRORES: Record<string, string> = {
+  sin_sesion: "Tu sesión expiró. Vuelve a ingresar.",
+  sin_permiso: "Por seguridad, vuelve a ingresar a tu cuenta con el código de tu correo.",
+  demasiados_intentos: "Demasiados intentos. Espera 15 minutos y vuelve a intentarlo.",
+};
+
 /**
  * Pide la contraseña de la cuenta antes de una acción delicada (cambiar a dónde
- * llega el dinero). Al acertar, la sesión queda marcada como "contraseña reciente"
- * y la base de datos permite el cambio durante 10 minutos.
+ * llega el dinero, subir el QR de pago). La base de datos la comprueba dentro de
+ * la sesión actual (confirmar_clave, migración 046): no abre otra sesión. Al
+ * acertar, esta sesión queda con "contraseña reciente" durante 10 minutos.
  */
 export default function ConfirmarClave({
   motivo,
@@ -32,22 +40,17 @@ export default function ConfirmarClave({
     if (!supabase || !clave) return;
     setOcupado(true);
     setError(null);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user?.email) {
-      setOcupado(false);
-      return setError("Tu sesión expiró. Vuelve a ingresar.");
-    }
-    const { error } = await supabase.auth.signInWithPassword({ email: user.email, password: clave });
+    const { data, error } = await supabase.rpc("confirmar_clave", { p_clave: clave });
     setOcupado(false);
-    if (error) {
+    if (error || data !== true) {
       setClave("");
+      if (!error) return setError("Contraseña incorrecta.");
+      const codigo = Object.keys(ERRORES).find((c) => error.message.includes(c));
       return setError(
-        /invalid login credentials/i.test(error.message)
-          ? "Contraseña incorrecta."
-          : /rate limit|too many/i.test(error.message)
-            ? "Demasiados intentos. Espera un momento."
+        codigo
+          ? ERRORES[codigo]
+          : /jwt expired/i.test(error.message)
+            ? ERRORES.sin_sesion
             : "No pudimos comprobar tu contraseña. Inténtalo de nuevo."
       );
     }

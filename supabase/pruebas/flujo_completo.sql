@@ -15,14 +15,16 @@
 -- sanciones de la 044 (suspender por correo con plazo, desde un reporte o a mano; chats,
 -- reservas y canchas bloqueados; se levanta sola al vencer; Jugadores con su correo) y el
 -- QR de pago de la 045 (guardado en la base, sin enlaces, con contraseña, revisado por
--- EasyFut y visible solo para el jugador mientras paga, por 10 minutos y anotado).
+-- EasyFut y visible solo para el jugador mientras paga, por 10 minutos y anotado) y
+-- «Confirma con tu contraseña» de la 046 (la base la comprueba en la misma sesión, sin
+-- abrir otra, con un tope de intentos fallidos).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 045. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 046. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -75,7 +77,21 @@ end $$;
 grant execute on function public._t_ok(text, boolean, text) to authenticated, anon;
 grant execute on function public._t_como(uuid, boolean) to authenticated, anon;
 grant execute on function public._t_sistema() to authenticated, anon;
+-- Hace de una persona en UNA sesión dada (verificada con el código del correo, sin
+-- contraseña reciente): para probar varios pasos en la misma sesión (046)
+create function public._t_como_en(p_uid uuid, p_ses uuid) returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', p_uid, 'role', 'authenticated',
+    'amr', json_build_array(json_build_object('method', 'otp', 'timestamp', extract(epoch from now())::int)),
+    'session_id', p_ses)::text, true);
+  perform set_config('request.jwt.claim.sub', p_uid::text, true);
+  execute 'set local role authenticated';
+end $$;
+
 grant execute on function public._t_como_con_clave(uuid, int) to authenticated, anon;
+grant execute on function public._t_como_en(uuid, uuid) to authenticated, anon;
 
 do $prueba$
 declare
@@ -110,6 +126,8 @@ declare
   -- 045: un jugador y una cancha para el QR de pago
   v_p7 uuid := gen_random_uuid(); v_c45 uuid; v_cod45 text;
   v_png text; v_emv1 text; v_emv2 text; v_qr1 uuid; v_qr2 uuid;
+  -- 046: dos sesiones para «Confirma con tu contraseña»
+  v_ses46 uuid := gen_random_uuid(); v_ses46b uuid := gen_random_uuid(); v_malas int;
   u record;
 begin
   -- Sin la 038 la prueba no puede correr: se avisa claro en vez de fallar a la mitad
@@ -139,6 +157,9 @@ begin
   end if;
   if to_regclass('public.qr_pagos') is null then
     raise exception 'FALTA LA MIGRACIÓN 045: ejecuta supabase/migraciones/045_qr_de_pago.sql y vuelve a correr esta prueba.';
+  end if;
+  if to_regproc('public.confirmar_clave') is null then
+    raise exception 'FALTA LA MIGRACIÓN 046: ejecuta supabase/migraciones/046_confirmar_clave.sql y vuelve a correr esta prueba.';
   end if;
 
   ---------------------------------------------------------------------------
@@ -2847,6 +2868,165 @@ begin
     perform public._t_ok('16.43 Máximo 5 QR por día por dueño', false, 'subió más de 5');
   exception when others then
     perform public._t_ok('16.43 Máximo 5 QR por día por dueño', sqlerrm like '%demasiados_qr%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  ---------------------------------------------------------------------------
+  -- 17. «Confirma con tu contraseña» (046): la base la comprueba en la misma sesión
+  ---------------------------------------------------------------------------
+  -- El dueño y el otro dueño con una contraseña de prueba (cifrada como la guarda Supabase)
+  update auth.users set encrypted_password = extensions.crypt('Clave-Prueba-046', extensions.gen_salt('bf', 4))
+   where id in (v_d, v_d2);
+
+  begin
+    perform confirmar_clave('Clave-Prueba-046');
+    perform public._t_ok('17.1 Sin sesión no se confirma la contraseña', false, 'la confirmó');
+  exception when others then
+    perform public._t_ok('17.1 Sin sesión no se confirma la contraseña', sqlerrm like '%sin_sesion%', sqlerrm);
+  end;
+
+  begin
+    execute 'set local role anon';
+    perform confirmar_clave('Clave-Prueba-046');
+    perform public._t_ok('17.2 Sin cuenta (anon) no se puede llamar', false, 'la llamó');
+  exception when others then
+    perform public._t_ok('17.2 Sin cuenta (anon) no se puede llamar', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d, false);
+    perform confirmar_clave('Clave-Prueba-046');
+    perform public._t_ok('17.3 En un dispositivo sin verificar no se confirma', false, 'la confirmó');
+  exception when others then
+    perform public._t_ok('17.3 En un dispositivo sin verificar no se confirma', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Una sesión del dueño verificada con el código del correo, sin contraseña reciente
+  begin
+    perform public._t_como_en(v_d, v_ses46);
+    v_bool := confirmar_clave('clave-mala');
+    perform public._t_ok('17.4 Con la contraseña mala responde que no (sin error)', v_bool is false,
+                         coalesce(v_bool::text, 'null'));
+  exception when others then perform public._t_ok('17.4 Con la contraseña mala responde que no', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como_en(v_d, v_ses46);
+    perform guardar_medios_pago(v_c45, medios_pago_de(v_c45));
+    perform public._t_ok('17.5 Con la contraseña mala sigue pidiendo la contraseña', false, 'guardó');
+  exception when others then
+    perform public._t_ok('17.5 Con la contraseña mala sigue pidiendo la contraseña', sqlerrm like '%requiere_clave%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como_en(v_d, v_ses46);
+    v_bool := confirmar_clave('Clave-Prueba-046');
+    perform public._t_ok('17.6 Con la contraseña correcta responde que sí', v_bool is true, coalesce(v_bool::text, 'null'));
+  exception when others then perform public._t_ok('17.6 Con la contraseña correcta responde que sí', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  select count(*) into v_n from intentos_clave where usuario_id = v_d;
+  perform public._t_ok('17.7 Al acertar se borran sus intentos fallidos', v_n = 0, v_n || ' intentos');
+
+  begin
+    perform public._t_como_en(v_d, v_ses46);
+    perform guardar_medios_pago(v_c45, medios_pago_de(v_c45));
+    perform public._t_ok('17.8 En la misma sesión ya guarda los medios de pago', true);
+  exception when others then perform public._t_ok('17.8 En la misma sesión ya guarda los medios de pago', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Lo que fallaba en la app: confirmar la contraseña y subir el QR sin cambiar de sesión
+  begin
+    perform public._t_como_en(v_d, v_ses46);
+    v_uuid := subir_qr_pago(v_png, 'PRUEBA-046-' || v_d);
+    perform public._t_ok('17.9 En la misma sesión ya sube su QR de pago', v_uuid is not null);
+  exception when others then perform public._t_ok('17.9 En la misma sesión ya sube su QR de pago', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform guardar_medios_pago(v_c45, medios_pago_de(v_c45));
+    perform public._t_ok('17.10 Otra sesión no hereda la confirmación', false, 'guardó');
+  exception when others then
+    perform public._t_ok('17.10 Otra sesión no hereda la confirmación', sqlerrm like '%requiere_clave%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Pasan 11 minutos: la confirmación ya no vale
+  update claves_confirmadas set confirmada = now() - interval '11 minutes' where session_id = v_ses46;
+  begin
+    perform public._t_como_en(v_d, v_ses46);
+    perform guardar_medios_pago(v_c45, medios_pago_de(v_c45));
+    perform public._t_ok('17.11 La confirmación vence a los 10 minutos', false, 'guardó');
+  exception when others then
+    perform public._t_ok('17.11 La confirmación vence a los 10 minutos', sqlerrm like '%requiere_clave%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    select count(*) into v_n from claves_confirmadas;
+    perform public._t_ok('17.12 Nadie lee las confirmaciones directo (ni su dueño)', false, v_n || ' filas');
+  exception when others then
+    perform public._t_ok('17.12 Nadie lee las confirmaciones directo (ni su dueño)', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    select count(*) into v_n from intentos_clave;
+    perform public._t_ok('17.13 Nadie lee los intentos fallidos directo', false, v_n || ' filas');
+  exception when others then
+    perform public._t_ok('17.13 Nadie lee los intentos fallidos directo', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Una cuenta sin contraseña guardada (el jugador de la 045) nunca confirma
+  begin
+    perform public._t_como(v_p7);
+    v_bool := confirmar_clave('cualquier-cosa');
+    perform public._t_ok('17.14 Una cuenta sin contraseña guardada nunca confirma', v_bool is false,
+                         coalesce(v_bool::text, 'null'));
+  exception when others then perform public._t_ok('17.14 Una cuenta sin contraseña guardada nunca confirma', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Tope: 5 contraseñas malas en 15 minutos bloquean, aunque después la escriba bien
+  begin
+    perform public._t_como_en(v_d2, v_ses46b);
+    v_malas := 0;
+    for v_n in 1 .. 5 loop
+      if confirmar_clave('mala-' || v_n) is false then v_malas := v_malas + 1; end if;
+    end loop;
+    perform public._t_ok('17.15 Cinco contraseñas malas: cinco veces que no', v_malas = 5, v_malas || ' de 5');
+  exception when others then perform public._t_ok('17.15 Cinco contraseñas malas', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como_en(v_d2, v_ses46b);
+    perform confirmar_clave('Clave-Prueba-046');
+    perform public._t_ok('17.16 Tras 5 intentos fallidos se bloquea (aunque ahora la escriba bien)', false, 'la confirmó');
+  exception when others then
+    perform public._t_ok('17.16 Tras 5 intentos fallidos se bloquea (aunque ahora la escriba bien)',
+                         sqlerrm like '%demasiados_intentos%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Pasan 16 minutos: puede volver a intentarlo
+  update intentos_clave set created_at = now() - interval '16 minutes' where usuario_id = v_d2;
+  begin
+    perform public._t_como_en(v_d2, v_ses46b);
+    v_bool := confirmar_clave('Clave-Prueba-046');
+    perform public._t_ok('17.17 A los 15 minutos puede volver a intentarlo', v_bool is true, coalesce(v_bool::text, 'null'));
+  exception when others then perform public._t_ok('17.17 A los 15 minutos puede volver a intentarlo', false, sqlerrm);
   end;
   perform public._t_sistema();
 

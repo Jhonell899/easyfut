@@ -2,7 +2,7 @@
 -- ¿QUÉ MIGRACIONES TIENE ESTA BASE? (solo lee: se puede correr en PRODUCCIÓN)
 --
 -- No crea, no cambia y no borra nada. Busca una pieza que crea cada migración
--- (de la 025 a la 045) y dice si está o no.
+-- (de la 025 a la 046) y dice si está o no.
 --
 -- Pégalo en Supabase → SQL Editor → Run. Sale una tabla:
 --   ✅ = ya está     ⏳ = falta ejecutarla
@@ -50,6 +50,7 @@ select m.numero as migracion,
     ('042', '042_actividad_admin.sql',                 'función admin_actividad',         to_regproc('public.admin_actividad') is not null),
     ('043', '043_buscan_jugador.sql',                  'tabla alertas_jugador',           to_regclass('public.alertas_jugador') is not null),
     ('044', '044_sanciones.sql',                       'tabla sanciones',                 to_regclass('public.sanciones') is not null),
-    ('045', '045_qr_de_pago.sql',                      'tabla qr_pagos',                  to_regclass('public.qr_pagos') is not null)
+    ('045', '045_qr_de_pago.sql',                      'tabla qr_pagos',                  to_regclass('public.qr_pagos') is not null),
+    ('046', '046_confirmar_clave.sql',                 'función confirmar_clave',         to_regproc('public.confirmar_clave') is not null)
   ) as m(numero, archivo, pieza, existe)
  order by m.numero;
