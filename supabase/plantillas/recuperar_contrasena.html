@@ -4,7 +4,7 @@
     Subject:  Código para cambiar tu contraseña de EasyFut: {{ .Token }}
     Body:     (todo este archivo)
   {{ .Token }} es el código que la persona escribe en la app (lo principal).
-  {{ .ConfirmationURL }} es el botón de abajo, por si prefiere tocarlo (sirve también en otro dispositivo).
+  Solo el código: sin botón ni enlace, para que nadie pueda engañar con un enlace falso.
 -->
 <div style="margin:0;padding:24px 0;background:#F1EFF8;font-family:Arial,Helvetica,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -26,22 +26,12 @@
             </td>
           </tr>
           <tr>
-            <td align="center" style="padding:20px 24px 8px;">
+            <td align="center" style="padding:20px 24px 24px;">
               <div style="display:inline-block;padding:16px 24px;background:#EDE9FE;border-radius:14px;
                           font-family:'Courier New',monospace;font-size:34px;font-weight:700;
                           letter-spacing:8px;color:#6D28D9;">
                 {{ .Token }}
               </div>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:12px 24px 20px;">
-              <p style="margin:0 0 10px;font-size:13px;color:#5a5a5a;">¿Prefieres no escribirlo? Toca este botón:</p>
-              <a href="{{ .ConfirmationURL }}"
-                 style="display:inline-block;padding:10px 20px;border:2px solid #6D28D9;border-radius:12px;
-                        color:#6D28D9;font-size:14px;font-weight:700;text-decoration:none;">
-                Crear contraseña nueva
-              </a>
             </td>
           </tr>
           <tr>

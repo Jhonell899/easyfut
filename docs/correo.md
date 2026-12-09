@@ -57,11 +57,11 @@ correo), **guarda** y vuelve a la lista para la siguiente.
 | **Magic link or OTP** | `supabase/plantillas/codigo_ingreso.html` | `Código para entrar a EasyFut: {{ .Token }}` |
 | **Reset password** | `supabase/plantillas/recuperar_contrasena.html` | `Código para cambiar tu contraseña de EasyFut: {{ .Token }}` |
 
-Las tres mandan un **código** (lo principal: se escribe en la pantalla "Revisa tu correo" de la
-app) y debajo un botón más pequeño por si la persona prefiere tocarlo.
+Las tres mandan **solo el código** (se escribe en la pantalla "Revisa tu correo" de la app):
+sin botón ni enlace, para que nadie pueda engañar con un correo falso que lleve a otra página.
+Si ya las habías pegado con el botón, vuelve a pegarlas (desde el 9-dic-2026 no lo traen).
 
-No cambies `{{ .Token }}` ni `{{ .ConfirmationURL }}`: Supabase los reemplaza por el código y el
-enlace de cada persona. Las otras plantillas (Invite user, Change Email Address, Reauthentication)
+No cambies `{{ .Token }}`: Supabase lo reemplaza por el código de cada persona. Las otras plantillas (Invite user, Change Email Address, Reauthentication)
 la app no las usa: pueden quedar como están.
 
 ### Que el código dure 10 minutos
