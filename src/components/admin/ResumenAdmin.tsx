@@ -86,9 +86,10 @@ export default function ResumenAdmin({ onAbrir }: { onAbrir: (seccion: string, c
 /** Los cuadros en sí (r = null mientras carga). */
 export function CuadrosResumen({ r, onAbrir }: { r: Resumen | null; onAbrir: (seccion: string, categoria?: Categoria) => void }) {
   return (
-    <section className="flex flex-col gap-2">
+    // En una tarjeta blanca: el título queda legible aunque suba sobre la cabecera verde
+    <section className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-sm">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-bold">Resumen</h2>
+        <h2 className="font-extrabold">Resumen</h2>
         <button type="button" onClick={() => onAbrir("actividad")} className="text-sm font-bold text-[#6D28D9]">
           Ver toda la actividad →
         </button>
@@ -101,8 +102,8 @@ export function CuadrosResumen({ r, onAbrir }: { r: Resumen | null; onAbrir: (se
               key={c.titulo}
               type="button"
               onClick={() => onAbrir(c.abrir.seccion, "categoria" in c.abrir ? c.abrir.categoria : undefined)}
-              className={`flex flex-col rounded-2xl p-3 text-left shadow-sm transition hover:-translate-y-0.5 ${
-                alerta ? "border border-amber-200 bg-amber-50" : "bg-white"
+              className={`flex flex-col rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 ${
+                alerta ? "border-amber-200 bg-amber-50" : "border-[#EEEBF7] bg-[#F7F5FC]"
               }`}
             >
               <span className="text-xs font-bold text-[#5A5A5A]">{c.titulo}</span>

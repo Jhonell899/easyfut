@@ -12,7 +12,7 @@ export default async function Admin() {
   if (!sesion.perfil?.es_admin) notFound();
 
   return (
-    <MarcoPanel subtitulo="EasyFut" titulo="Administración">
+    <MarcoPanel subtitulo="EasyFut" titulo="Administración" amplio>
       <PestanasAdmin />
     </MarcoPanel>
   );

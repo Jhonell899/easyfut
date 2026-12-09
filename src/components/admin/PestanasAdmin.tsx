@@ -206,6 +206,25 @@ export default function PestanasAdmin() {
         >
           ← Inicio del admin
         </button>
+        {/* Saltar a otra sección sin volver al inicio */}
+        <nav className="sin-scroll -mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1" aria-label="Otras secciones del admin">
+          {SECCIONES.map((s) => {
+            const activa = s.clave === actual.clave;
+            return (
+              <button
+                key={s.clave}
+                type="button"
+                onClick={() => abrir(s.clave)}
+                aria-current={activa ? "page" : undefined}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${
+                  activa ? "border-[#6D28D9] bg-[#6D28D9] text-white" : "border-[#E3E0EE] bg-white text-[#3F3F46] hover:border-[#C4B5FD]"
+                }`}
+              >
+                <span aria-hidden="true">{s.icono}</span> {s.titulo}
+              </button>
+            );
+          })}
+        </nav>
         <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE9FE] text-2xl" aria-hidden="true">
             {actual.icono}
@@ -266,6 +285,42 @@ export default function PestanasAdmin() {
       {/* Números del día; cada cuadro abre su detalle */}
       <ResumenAdmin onAbrir={(s, categoria) => abrir(s as Clave, categoria ?? null)} />
 
+      {/* Todas las secciones en cuadros pequeños: se ven de una vez, sin bajar */}
+      <section className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-sm" aria-label="Todas las funciones">
+        <h2 className="font-extrabold">Funciones</h2>
+        {GRUPOS.map((grupo) => (
+          <div key={grupo} className="flex flex-col gap-1.5">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-[#6B7280]">{grupo}</h3>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+              {SECCIONES.filter((s) => s.grupo === grupo).map((s) => {
+                const n = pendientes?.[s.clave] ?? 0;
+                return (
+                  <button
+                    key={s.clave}
+                    type="button"
+                    onClick={() => abrir(s.clave)}
+                    title={s.detalle}
+                    className="relative flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl border border-[#EEEBF7] bg-[#F7F5FC] px-1.5 py-2.5 text-center transition hover:border-[#C4B5FD] hover:bg-[#EDE9FE]"
+                  >
+                    <span className="text-2xl leading-none" aria-hidden="true">
+                      {s.icono}
+                    </span>
+                    <span className="text-xs font-bold leading-tight text-[#1B1B1B]">{s.titulo}</span>
+                    <span className="sr-only">: {s.detalle}</span>
+                    {n > 0 && (
+                      <span className="absolute right-1.5 top-1.5 min-w-[20px] rounded-full bg-amber-500 px-1.5 text-[11px] font-extrabold leading-5 text-white">
+                        {n}
+                        <span className="sr-only"> pendientes</span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </section>
+
       {/* Lo que hay que revisar */}
       <section className="flex flex-col gap-2">
         <h2 className="font-bold">Para revisar</h2>
@@ -284,7 +339,7 @@ export default function PestanasAdmin() {
             Todo al día. No hay nada pendiente.
           </p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">
             {avisos.map((a) => {
               const n = pendientes[a.clave] ?? 0;
               return (
@@ -292,7 +347,7 @@ export default function PestanasAdmin() {
                   <button
                     type="button"
                     onClick={() => abrir(a.clave)}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-left"
+                    className="flex h-full w-full items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-left"
                   >
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500 text-lg font-extrabold text-white">
                       {n}
@@ -314,42 +369,6 @@ export default function PestanasAdmin() {
 
       {/* Reservas en efectivo que el dueño no confirma hace más de 2 h (las digitales van en «Pagos en disputa») */}
       <AdminPagosSinConfirmar />
-
-      {/* Todas las secciones, agrupadas */}
-      {GRUPOS.map((grupo) => (
-        <section key={grupo} className="flex flex-col gap-2">
-          <h2 className="text-sm font-bold text-[#5A5A5A]">{grupo}</h2>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {SECCIONES.filter((s) => s.grupo === grupo).map((s) => {
-              const n = pendientes?.[s.clave] ?? 0;
-              return (
-                <button
-                  key={s.clave}
-                  type="button"
-                  onClick={() => abrir(s.clave)}
-                  className="flex items-center gap-3 rounded-2xl bg-white p-4 text-left shadow-sm hover:bg-[#FAFAFA]"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] text-xl" aria-hidden="true">
-                    {s.icono}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 font-bold">
-                      {s.titulo}
-                      {n > 0 && (
-                        <span className="rounded-full bg-amber-500 px-2 text-xs font-extrabold text-white">{n}</span>
-                      )}
-                    </span>
-                    <span className="block text-xs text-[#5A5A5A]">{s.detalle}</span>
-                  </span>
-                  <span className="shrink-0 text-[#C4B5FD]" aria-hidden="true">
-                    ›
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ))}
     </div>
   );
 }
