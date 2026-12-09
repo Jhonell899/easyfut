@@ -12,8 +12,8 @@ next-env.d.ts
 *.key
 *.p12
 
-# Ajustes locales de Claude Code
-.claude/settings.local.json
+# Ajustes locales del editor (no van a GitHub)
+.claude/
 
 # Vercel (conexión local con el proyecto)
 .vercel

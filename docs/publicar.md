@@ -20,7 +20,7 @@ flowchart TD
     F0 --> F1
     subgraph F1["1 · Juntar lo de Alonso en jhonell"]
       direction TB
-      B1["Traer main a jhonell<br/>(commit f85ebcd de Alonso)"] --> B2["Resolver 8 conflictos"]
+      B1["Traer main a jhonell<br/>(cambio de Alonso del 30-nov)"] --> B2["Resolver 8 conflictos"]
       B2 --> B3["tsc · npm test · build ·<br/>localhost con testfut"]
       B3 --> B4["Subir jhonell"]
     end
@@ -118,7 +118,7 @@ flowchart TD
 
 ## Paso 1 · Juntar lo de Alonso en `jhonell` ✅
 
-Alonso ya no está en el proyecto. Su cambio del 30-nov (`f85ebcd`) se juntó en `jhonell` el
+Alonso ya no está en el proyecto. Su cambio del 30-nov se juntó en `jhonell` el
 4-dic-2026, sin tocar `main` ni la rama `Alonso`:
 
 - [x] Traer `main` a `jhonell` (`git merge origin/main`): 8 archivos en conflicto.
