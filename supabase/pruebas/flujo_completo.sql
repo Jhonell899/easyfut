@@ -17,14 +17,15 @@
 -- QR de pago de la 045 (guardado en la base, sin enlaces, con contraseña, revisado por
 -- EasyFut y visible solo para el jugador mientras paga, por 10 minutos y anotado) y
 -- «Confirma con tu contraseña» de la 046 (la base la comprueba en la misma sesión, sin
--- abrir otra, con un tope de intentos fallidos).
+-- abrir otra, con un tope de intentos fallidos) y los cambios de medios de pago «por revisar»
+-- de la 047 (aviso en el admin hasta que los marca revisados).
 --
 -- AL FINAL DESHACE TODO: no queda ninguna cuenta, reserva ni movimiento.
 -- Por eso Supabase lo muestra EN ROJO, como error: es a propósito. Lee el mensaje:
 --   "RESULTADO: N de N pruebas bien ✅"  → todo funciona
 --   "RESULTADO: X de N …" y la lista ✗   → qué falló y por qué
 --
--- Requiere todas las migraciones hasta la 046. Pégalo entero en el SQL Editor → Run.
+-- Requiere todas las migraciones hasta la 047. Pégalo entero en el SQL Editor → Run.
 -- =============================================================================
 
 -- Ayudas de la prueba (se borran solas al deshacer todo)
@@ -128,6 +129,8 @@ declare
   v_png text; v_emv1 text; v_emv2 text; v_qr1 uuid; v_qr2 uuid;
   -- 046: dos sesiones para «Confirma con tu contraseña»
   v_ses46 uuid := gen_random_uuid(); v_ses46b uuid := gen_random_uuid(); v_malas int;
+  -- 047: un cambio de medios de pago
+  v_h47 uuid;
   u record;
 begin
   -- Sin la 038 la prueba no puede correr: se avisa claro en vez de fallar a la mitad
@@ -160,6 +163,10 @@ begin
   end if;
   if to_regproc('public.confirmar_clave') is null then
     raise exception 'FALTA LA MIGRACIÓN 046: ejecuta supabase/migraciones/046_confirmar_clave.sql y vuelve a correr esta prueba.';
+  end if;
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'historial_medios_pago' and column_name = 'revisado_en') then
+    raise exception 'FALTA LA MIGRACIÓN 047: ejecuta supabase/migraciones/047_cambios_pago_por_revisar.sql y vuelve a correr esta prueba.';
   end if;
 
   ---------------------------------------------------------------------------
@@ -3027,6 +3034,85 @@ begin
     v_bool := confirmar_clave('Clave-Prueba-046');
     perform public._t_ok('17.17 A los 15 minutos puede volver a intentarlo', v_bool is true, coalesce(v_bool::text, 'null'));
   exception when others then perform public._t_ok('17.17 A los 15 minutos puede volver a intentarlo', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  ---------------------------------------------------------------------------
+  -- 18. Cambios de medios de pago «por revisar» (047)
+  ---------------------------------------------------------------------------
+  -- El dueño agrega «efectivo» a la cancha del QR
+  begin
+    perform public._t_como_con_clave(v_d);
+    perform guardar_medios_pago(v_c45, medios_pago_de(v_c45) || '{"efectivo": "si"}'::jsonb);
+  exception when others then perform public._t_ok('18.0 El dueño agrega efectivo', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  select x.id into v_h47 from historial_medios_pago x
+   where x.cancha_id = v_c45 and x.despues ->> 'efectivo' = 'si' and coalesce(x.antes ->> 'efectivo', '') = ''
+   order by x.created_at desc limit 1;
+
+  begin
+    perform public._t_como(v_a);
+    select count(*) into v_n from admin_historial_medios_pago(true) h where h.id = v_h47 and h.revisado_en is null;
+    perform public._t_ok('18.1 Un medio de pago agregado queda por revisar (aviso del admin)', v_n = 1, v_n || ' filas');
+  exception when others then perform public._t_ok('18.1 Un medio de pago agregado queda por revisar', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform admin_historial_medios_pago(true);
+    perform public._t_ok('18.2 Un dueño no ve la lista del admin', false, 'la vio');
+  exception when others then
+    perform public._t_ok('18.2 Un dueño no ve la lista del admin', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    perform admin_revisar_cambios_pago(array[v_h47]);
+    perform public._t_ok('18.3 Un dueño no marca cambios como revisados', false, 'lo marcó');
+  exception when others then
+    perform public._t_ok('18.3 Un dueño no marca cambios como revisados', sqlerrm like '%sin_permiso%', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_d);
+    update historial_medios_pago set revisado_en = now() where id = v_h47;
+    perform public._t_ok('18.4 Nadie cambia el historial directo (ni su dueño)', false, 'lo cambió');
+  exception when others then
+    perform public._t_ok('18.4 Nadie cambia el historial directo (ni su dueño)', sqlstate = '42501', sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  begin
+    perform public._t_como(v_a);
+    v_n := admin_revisar_cambios_pago(array[v_h47]);
+    perform public._t_ok('18.5 El admin lo marca revisado', v_n = 1, v_n || ' marcados');
+    select count(*) into v_n from admin_historial_medios_pago(true) h where h.id = v_h47;
+    perform public._t_ok('18.6 Revisado, ya no sale en el aviso', v_n = 0, v_n || ' filas');
+    select count(*) into v_n from admin_historial_medios_pago() h
+     where h.id = v_h47 and h.revisado_en is not null and h.revisado_por = 'Admin Prueba';
+    perform public._t_ok('18.7 La lista dice cuándo y quién lo revisó', v_n = 1, v_n || ' filas');
+    v_n := admin_revisar_cambios_pago(array[v_h47]);
+    perform public._t_ok('18.8 Marcarlo otra vez no cuenta doble', v_n = 0, v_n || ' marcados');
+  exception when others then perform public._t_ok('18.5 El admin lo marca revisado', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+
+  -- Un cambio nuevo vuelve a avisar
+  begin
+    perform public._t_como_con_clave(v_d);
+    perform guardar_medios_pago(v_c45, medios_pago_de(v_c45) - 'efectivo');
+  exception when others then perform public._t_ok('18.9 El dueño quita efectivo', false, sqlerrm);
+  end;
+  perform public._t_sistema();
+  begin
+    perform public._t_como(v_a);
+    select count(*) into v_n from admin_historial_medios_pago(true) h where h.cancha_id = v_c45 and h.revisado_en is null;
+    perform public._t_ok('18.9 Un cambio nuevo vuelve a salir por revisar', v_n >= 1, v_n || ' filas');
+  exception when others then perform public._t_ok('18.9 Un cambio nuevo vuelve a salir por revisar', false, sqlerrm);
   end;
   perform public._t_sistema();
 

@@ -15,7 +15,7 @@ otra **CD**. Aquí abajo, el resumen en Mermaid (GitHub lo dibuja solo).
 ```mermaid
 flowchart LR
     A["Subo a jhonell<br/>(o pull request,<br/>o Dependabot)"] --> B["Tipos, pruebas y build"]
-    A --> C["Base de datos<br/>Supabase vacío + 001→046<br/>+ flujo_completo.sql"]
+    A --> C["Base de datos<br/>Supabase vacío + 001→047<br/>+ flujo_completo.sql"]
     A --> D["App completa (navegador)<br/>Supabase vacío + la app<br/>+ recorrido en Chromium"]
     B & C & D --> E{"¿Las 3 en verde?"}
     E -- "No" --> X["Rojo: Annotations,<br/>resumen y capturas"] --> A
